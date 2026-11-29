@@ -138,10 +138,11 @@ header.site a.logo span{color:var(--soleil)}
 header.site nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
 header.site nav a{color:#fff;text-decoration:none;font-weight:600;padding:6px 10px;border-radius:8px;font-size:.95rem}
 header.site nav a:hover,header.site nav a.actif{background:rgba(255,255,255,.15)}
-.bandeau-app{background:var(--soleil);color:#3a2a05}
-.bandeau-app .int{max-width:1060px;margin:0 auto;padding:14px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.bandeau-app p{flex:1;min-width:240px}
-.bandeau-app strong{font-size:1.05rem}
+.bandeau-app{background:var(--petrole-fonce);color:#eaf4f6}
+.bandeau-app .int{max-width:1060px;margin:0 auto;padding:8px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bandeau-app p{flex:1;min-width:240px;font-size:.92rem}
+.bandeau-app strong{color:var(--soleil);font-size:.92rem}
+.bandeau-app .btn{background:transparent;border:1.5px solid #fff;color:#fff;padding:6px 12px;font-size:.88rem}
 .bandeau-app .btns{display:flex;gap:10px;flex-wrap:wrap}
 .btn{display:inline-block;background:var(--petrole);color:#fff;padding:10px 16px;border-radius:8px;
 text-decoration:none;font-weight:700;font-size:.95rem}
@@ -219,8 +220,7 @@ def page(titre, description, contenu, actif="", og_image=""):
 <a href="/immobilier.html" class="{'actif' if actif=='immobilier' else ''}">Immobilier</a>
 </nav></div></header>
 <div class="bandeau-app"><div class="int">
-<p><strong>Créez votre compte et gérez votre fiche dans l'application FrancoPhare.</strong><br>
-Le guide des francophones en Floride — commerces, services et sorties où l'on vous accueille en français. Bientôt sur l'App Store et Google Play.</p>
+<p><strong>Bientôt sur l'App Store et Google Play.</strong> Créez votre compte dans l'application FrancoPhare pour gérer votre fiche.</p>
 <div class="btns"><a class="btn" href="{FB_URL}">Suivre FrancoPhare sur Facebook</a></div>
 </div></div>
 <main>
