@@ -832,7 +832,7 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
 <img src="/photo-plage.jpg" alt="La plage vue du ciel : le sable blanc et l'océan turquoise">
 <div class="hero-texte">
 <h1>Le guide des francophones</h1>
-<p class="sous">Des commerces et des services où l'on parle votre langue, partout dans le sud, autour de vous.</p>
+<p class="sous">Des commerces et des services où l'on parle votre langue, autour de vous.</p>
 <form class="hero-recherche" action="/repertoire.html" method="get">
 <input type="search" name="q" placeholder="Quoi ? Restaurant, avocat, garage…" aria-label="Quoi">
 <select name="v" aria-label="Où"><option value="">Partout</option>{opts_vil_hero}</select>
@@ -861,7 +861,7 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
 </div>
 <h2>FrancoPhare, c'est quoi?</h2>
 <div class="grille">
-<article class="carte"><h3>On vous accueille en français</h3><p class="note">Des commerces et des services où l'on parle votre langue, partout dans le sud.</p></article>
+<article class="carte"><h3>On vous accueille en français</h3><p class="note">Des commerces et des services où l'on parle votre langue, près de vous.</p></article>
 <article class="carte"><h3>Près de vous</h3><p class="note">Une carte des environs et, dans l'application, le tri par distance pour trouver ce qu'il vous faut autour de vous.</p></article>
 <article class="carte"><h3>La communauté</h3><p class="note">Événements, groupes d'échange, journaux francophones et petites annonces immobilières entre particuliers.</p></article>
 </div>
