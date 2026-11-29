@@ -138,7 +138,7 @@ header.site a.logo span{color:var(--soleil)}
 header.site nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
 header.site nav a{color:#fff;text-decoration:none;font-weight:600;padding:6px 10px;border-radius:8px;font-size:.95rem}
 header.site nav a:hover,header.site nav a.actif{background:rgba(255,255,255,.15)}
-.bandeau-app{background:var(--petrole-fonce);color:#eaf4f6}
+.bandeau-app{background:var(--petrole);color:#eaf4f6}
 .bandeau-app .int{max-width:1060px;margin:0 auto;padding:8px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .bandeau-app p{flex:1;min-width:240px;font-size:.92rem}
 .bandeau-app strong{color:var(--soleil);font-size:.92rem}
@@ -167,6 +167,11 @@ text-decoration:none;font-weight:700;font-size:.95rem}
 .meteo-jours{display:flex;gap:16px;flex-wrap:wrap}
 .meteo-jours div{text-align:center}
 .meteo-jours .j{color:var(--muted);font-size:.85rem}
+.sans-photo{width:100%;height:150px;border-radius:8px;margin-bottom:10px;background:var(--petrole);color:var(--soleil);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;letter-spacing:1px}
+.cats-boutons{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.cats-boutons button{font:inherit;font-weight:600;padding:9px 14px;border-radius:999px;border:2px solid var(--petrole);background:#fff;color:var(--petrole);cursor:pointer}
+.cats-boutons button.actif{background:var(--petrole);color:#fff}
+.cats-boutons button .n{opacity:.7;font-size:.85em}
 main{max-width:1060px;margin:0 auto;padding:24px 16px 56px}
 h1{color:var(--petrole-fonce);font-size:1.6rem;margin-bottom:6px}
 h2{color:var(--petrole);font-size:1.2rem;margin:28px 0 10px}
@@ -263,10 +268,19 @@ def ecrire(chemin, texte):
     chemin.parent.mkdir(parents=True, exist_ok=True)
     chemin.write_text(texte, encoding="utf-8")
 
+def initiales(nom):
+    mots = [w for w in re.split(r"\s+", nom or "") if w and w[0].isalpha()]
+    if not mots:
+        return "F"
+    return (mots[0][0] + (mots[1][0] if len(mots) > 1 else "")).upper()
+
+def visuel(img, nom):
+    if img:
+        return f'<img src="{ech(img)}" alt="" loading="lazy">'
+    return f'<span class="sans-photo">{ech(initiales(nom))}</span>'
+
 def carte_entreprise(e):
-    img = ""
-    if e.get("image"):
-        img = f'<img src="{ech(e["image"])}" alt="" loading="lazy">'
+    img = visuel(e.get("image"), e["nom"])
     note = f'<p class="note">{ech(e["note"])}</p>' if e.get("note") else ""
     verifie = ' <span class="badge verifie">✓ Vérifié</span>' if e.get("verifie") else ""
     return (f'<a class="carte" href="/entreprises/{e["slug"]}.html">{img}'
@@ -394,7 +408,10 @@ def main():
                    contenu))
 
     # ---------------------------------------------------------- accueil (répertoire)
-    opts_cat = "".join(f'<option value="{ech(c)}">{ech(c)}</option>' for c in categories)
+    nb_cat = {c: sum(1 for e in entreprises if e["categorie"] == c) for c in categories}
+    boutons_cat = ('<button type="button" data-cat="" class="actif">Toutes</button>' + "".join(
+        f'<button type="button" data-cat="{ech(c)}">{ech(c)} <span class="n">{nb_cat[c]}</span></button>'
+        for c in categories))
     opts_vil = "".join(f'<option value="{ech(v)}">{ech(v)}</option>' for v in villes)
     donnees = [{
         "n": e["nom"], "c": e["categorie"], "v": e["ville"], "s": e["slug"],
@@ -405,9 +422,9 @@ def main():
 <p class="sous-titre">{len(entreprises)} entreprises et services où l'on vous accueille en français.</p>
 <div class="filtres">
 <input type="search" id="q" placeholder="Rechercher un commerce, un service…" aria-label="Rechercher">
-<select id="cat" aria-label="Catégorie"><option value="">Toutes les catégories</option>{opts_cat}</select>
 <select id="vil" aria-label="Ville"><option value="">Toutes les villes</option>{opts_vil}</select>
 </div>
+<div class="cats-boutons" id="cats">{boutons_cat}</div>
 <p class="compteur" id="compteur"></p>
 <div class="grille" id="resultats"></div>
 <h2>Parcourir par catégorie</h2>
@@ -416,14 +433,15 @@ def main():
 <div class="pilules">{''.join(f'<a href="/villes/{vil_slug[v]}.html">{ech(v)}</a>' for v in villes)}</div>
 <script>
 var DONNEES = {donnees_json};
-var q=document.getElementById('q'), cat=document.getElementById('cat'),
+var q=document.getElementById('q'), catSel='',
     vil=document.getElementById('vil'), res=document.getElementById('resultats'),
     cpt=document.getElementById('compteur');
 function esc(s){{return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}}
+function ini(n){{var m=String(n||'').split(/\s+/).filter(function(w){{return /^[A-Za-zÀ-ÿ]/.test(w);}});return ((m[0]?m[0][0]:'F')+(m[1]?m[1][0]:'')).toUpperCase();}}
 function filtrer(){{
   var t=q.value.trim().toLowerCase();
   var liste=DONNEES.filter(function(e){{
-    if(cat.value && e.c!==cat.value) return false;
+    if(catSel && e.c!==catSel) return false;
     if(vil.value && e.v!==vil.value) return false;
     if(t && (e.n+' '+e.c+' '+e.v+' '+(e.note||'')).toLowerCase().indexOf(t)<0) return false;
     return true;
@@ -431,14 +449,18 @@ function filtrer(){{
   cpt.textContent=liste.length+' résultat(s)';
   res.innerHTML=liste.map(function(e){{
     return '<a class="carte" href="/entreprises/'+e.s+'.html">'
-      +(e.img?'<img src="'+esc(e.img)+'" alt="" loading="lazy">':'')
+      +(e.img?'<img src="'+esc(e.img)+'" alt="" loading="lazy">':'<span class="sans-photo">'+ini(e.n)+'</span>')
       +'<span class="cat">'+esc(e.c)+'</span>'
       +'<h3>'+esc(e.n)+(e.vf?' <span class="badge verifie">✓ Vérifié</span>':'')+'</h3>'
       +'<p class="ville">'+esc(e.v)+'</p>'
       +(e.note?'<p class="note">'+esc(e.note)+'</p>':'')+'</a>';
   }}).join('');
 }}
-[q,cat,vil].forEach(function(el){{el.addEventListener('input',filtrer);}});
+[q,vil].forEach(function(el){{el.addEventListener('input',filtrer);}});
+document.querySelectorAll('#cats button').forEach(function(b){{b.addEventListener('click',function(){{
+  document.querySelectorAll('#cats button').forEach(function(x){{x.classList.remove('actif');}});
+  b.classList.add('actif'); catSel=b.getAttribute('data-cat'); filtrer();
+}});}});
 var q0=new URLSearchParams(location.search).get('q'); if(q0) q.value=q0;
 filtrer();
 </script>"""
@@ -542,7 +564,7 @@ afficher();
         d = date_fr(e["debut"].strftime("%d/%m/%Y"))
         if e["fin"] != e["debut"]:
             d += " au " + date_fr(e["fin"].strftime("%d/%m/%Y"))
-        img = f'<img src="{ech(e["image"])}" alt="" loading="lazy">' if e["image"] else ""
+        img = visuel(e["image"], e["nom"])
         lien = ""
         if e["lien"]:
             lien = f'<p><a href="{ech(e["lien"])}" rel="noopener" target="_blank">Site de l\'événement</a></p>'
@@ -598,7 +620,7 @@ afficher();
     louer = [a for a in annonces if a["kind"] == "louer"]
 
     def carte_annonce(a):
-        img = f'<img src="{ech(a["photos"][0])}" alt="" loading="lazy">' if a["photos"] else ""
+        img = visuel(a["photos"][0], a["nom"]) if a["photos"] else visuel("", a["nom"])
         p = prix_fmt(a["prix"], a["unite"])
         meta = " · ".join(x for x in [
             a["ville"], f"{a['chambres']} ch." if a["chambres"] else "",
@@ -678,7 +700,7 @@ afficher();
         })
     blocs_g = []
     for g in groupes:
-        img = f'<img src="{ech(g["photo"])}" alt="" loading="lazy">' if g["photo"] else ""
+        img = visuel(g["photo"], g["nom"])
         badge = ' <span class="badge verifie">★ En vedette</span>' if g["vedette"] else ""
         desc = f'<p class="note">{ech(g["desc"])}</p>' if g["desc"] else ""
         lien = f'<p><a href="{ech(g["lien"])}" rel="noopener" target="_blank">Voir le groupe</a></p>' if g["lien"] else ""
@@ -704,7 +726,7 @@ afficher();
         })
     blocs_j = []
     for j in journaux:
-        img = f'<img src="{ech(j["image"])}" alt="" loading="lazy">' if j["image"] else ""
+        img = visuel(j["image"], j["nom"])
         desc = f'<p class="note">{ech(j["desc"])}</p>' if j["desc"] else ""
         lien = f'<p><a href="{ech(j["lien"])}" rel="noopener" target="_blank">Lire le journal</a></p>' if j["lien"] else ""
         blocs_j.append(f'<article class="carte">{img}<h3>{ech(j["nom"])}</h3>{desc}{lien}</article>')

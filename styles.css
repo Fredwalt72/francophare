@@ -12,7 +12,7 @@ header.site a.logo span{color:var(--soleil)}
 header.site nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
 header.site nav a{color:#fff;text-decoration:none;font-weight:600;padding:6px 10px;border-radius:8px;font-size:.95rem}
 header.site nav a:hover,header.site nav a.actif{background:rgba(255,255,255,.15)}
-.bandeau-app{background:var(--petrole-fonce);color:#eaf4f6}
+.bandeau-app{background:var(--petrole);color:#eaf4f6}
 .bandeau-app .int{max-width:1060px;margin:0 auto;padding:8px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .bandeau-app p{flex:1;min-width:240px;font-size:.92rem}
 .bandeau-app strong{color:var(--soleil);font-size:.92rem}
@@ -41,6 +41,11 @@ text-decoration:none;font-weight:700;font-size:.95rem}
 .meteo-jours{display:flex;gap:16px;flex-wrap:wrap}
 .meteo-jours div{text-align:center}
 .meteo-jours .j{color:var(--muted);font-size:.85rem}
+.sans-photo{width:100%;height:150px;border-radius:8px;margin-bottom:10px;background:var(--petrole);color:var(--soleil);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;letter-spacing:1px}
+.cats-boutons{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.cats-boutons button{font:inherit;font-weight:600;padding:9px 14px;border-radius:999px;border:2px solid var(--petrole);background:#fff;color:var(--petrole);cursor:pointer}
+.cats-boutons button.actif{background:var(--petrole);color:#fff}
+.cats-boutons button .n{opacity:.7;font-size:.85em}
 main{max-width:1060px;margin:0 auto;padding:24px 16px 56px}
 h1{color:var(--petrole-fonce);font-size:1.6rem;margin-bottom:6px}
 h2{color:var(--petrole);font-size:1.2rem;margin:28px 0 10px}
