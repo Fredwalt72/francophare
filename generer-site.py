@@ -440,8 +440,8 @@ filtrer();
 </div>
 <p class="compteur" id="compteur-carte"></p>
 <div id="carte"></div>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<script src="vendor/leaflet/leaflet.js"></script>
 <script>
 var POINTS = {json.dumps(points, ensure_ascii=False)};
 var VILLES = {json.dumps(centres_villes, ensure_ascii=False)};
