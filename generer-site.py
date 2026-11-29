@@ -202,7 +202,7 @@ text-decoration:none;color:inherit;display:block}
 .hero-recherche{background:#fff;border-radius:14px;padding:10px;display:flex;gap:8px;flex-wrap:wrap;width:min(680px,100%);margin-top:16px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
 .hero-recherche input[type=search]{flex:2;min-width:150px;font:inherit;padding:11px 12px;border:1px solid var(--bord);border-radius:8px}
 .hero-recherche select{flex:1;min-width:130px;font:inherit;padding:11px 12px;border:1px solid var(--bord);border-radius:8px;background:#fff}
-.hero-texte .carte-banniere{margin-top:16px;text-align:left}
+.hero-texte .carte-banniere{margin-top:16px;text-align:left;background:rgba(10,92,110,.72);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(3px)}
 .hero-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
 .hero-chips a{background:#fff;color:var(--petrole-fonce);text-decoration:none;font-weight:600;padding:8px 13px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .hero-chips a .n{background:var(--petrole);color:#fff;border-radius:999px;padding:1px 8px;margin-left:5px;font-size:.85em}
@@ -841,12 +841,12 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
 <select name="v" aria-label="Où"><option value="">Partout</option>{opts_vil_hero}</select>
 <button class="btn" type="submit">Rechercher</button>
 </form>
-<p class="meteo-ligne" id="meteo-accueil"></p>
 <a class="carte-banniere" href="/carte.html">
 <span class="cb-titre">🗺️ La carte des francophones</span>
 <span class="cb-texte">{nb_epingles} entreprises épinglées sur la carte — touchez pour l'ouvrir, avec le filtre par rayon autour de vous.</span>
 <span class="cb-cta">Ouvrir la carte →</span>
 </a>
+<p class="meteo-ligne" id="meteo-accueil"></p>
 </div>
 </div>
 <h2>Prochains événements</h2>
