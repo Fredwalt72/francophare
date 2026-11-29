@@ -75,7 +75,10 @@ text-decoration:none;color:inherit;display:block}
 .hero-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
 .hero-chips a{background:#fff;color:var(--petrole-fonce);text-decoration:none;font-weight:600;padding:8px 13px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .hero-chips a .n{background:var(--petrole);color:#fff;border-radius:999px;padding:1px 8px;margin-left:5px;font-size:.85em}
-#carte-accueil{height:330px;border-radius:12px;border:1px solid var(--bord)}
+.carte-banniere{display:block;background:var(--petrole);color:#fff;text-decoration:none;border-radius:12px;padding:18px;margin:14px 0 4px}
+.carte-banniere .cb-titre{display:block;font-size:1.25rem;font-weight:800;margin-bottom:4px}
+.carte-banniere .cb-texte{display:block;opacity:.92}
+.carte-banniere .cb-cta{display:inline-block;margin-top:10px;background:var(--soleil);color:var(--petrole-fonce);font-weight:700;padding:8px 14px;border-radius:8px}
 .badge{display:inline-block;background:var(--petrole);color:#fff;font-size:.8rem;font-weight:700;
 padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
 .badge.verifie{background:#2e7d32}

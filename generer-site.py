@@ -202,7 +202,10 @@ text-decoration:none;color:inherit;display:block}
 .hero-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
 .hero-chips a{background:#fff;color:var(--petrole-fonce);text-decoration:none;font-weight:600;padding:8px 13px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .hero-chips a .n{background:var(--petrole);color:#fff;border-radius:999px;padding:1px 8px;margin-left:5px;font-size:.85em}
-#carte-accueil{height:330px;border-radius:12px;border:1px solid var(--bord)}
+.carte-banniere{display:block;background:var(--petrole);color:#fff;text-decoration:none;border-radius:12px;padding:18px;margin:14px 0 4px}
+.carte-banniere .cb-titre{display:block;font-size:1.25rem;font-weight:800;margin-bottom:4px}
+.carte-banniere .cb-texte{display:block;opacity:.92}
+.carte-banniere .cb-cta{display:inline-block;margin-top:10px;background:var(--soleil);color:var(--petrole-fonce);font-weight:700;padding:8px 14px;border-radius:8px}
 .badge{display:inline-block;background:var(--petrole);color:#fff;font-size:.8rem;font-weight:700;
 padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
 .badge.verifie{background:#2e7d32}
@@ -810,7 +813,7 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
     chips = "".join(
         f'<a href="/repertoire.html?cat={quote(c)}">{ech(c)}<span class="n">{nb_cat[c]}</span></a>'
         for c in grandes_cats)
-    points_json = json.dumps(points, ensure_ascii=False)
+    nb_epingles = len(points)
     contenu = f"""<div class="hero-photo">
 <img src="/photo-accueil.jpg" alt="La côte de la Floride vue du ciel : l'Intracoastal, les palmiers et l'océan">
 <div class="hero-texte">
@@ -824,21 +827,11 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
 <div class="hero-chips">{chips}</div>
 </div>
 </div>
-<h2>La carte des francophones</h2>
-<div id="carte-accueil"></div>
-<p style="margin-top:8px"><a href="/carte.html">La carte plein écran, avec le filtre par rayon →</a></p>
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<script src="vendor/leaflet/leaflet.js"></script>
-<script>
-var POINTS_ACCUEIL = {points_json};
-var carteA = L.map('carte-accueil', {{scrollWheelZoom: false}}).setView([27.3, -81.7], 6);
-L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}}).addTo(carteA);
-POINTS_ACCUEIL.forEach(function(p){{
-  L.marker([p.lat, p.lng]).addTo(carteA).bindPopup(
-    '<strong>'+p.n+'</strong><br>'+p.c+' · '+p.v
-    +'<br><a href="/entreprises/'+p.s+'.html">Voir la fiche</a>');
-}});
-</script>
+<a class="carte-banniere" href="/carte.html">
+<span class="cb-titre">🗺️ La carte des francophones</span>
+<span class="cb-texte">{nb_epingles} entreprises épinglées sur la carte de la Floride — touchez pour l'ouvrir, avec le filtre par rayon autour de vous.</span>
+<span class="cb-cta">Ouvrir la carte →</span>
+</a>
 <h2>En ce moment à Fort Lauderdale</h2>
 <div class="meteo-bande" id="meteo-accueil"><span class="note">Chargement de la météo…</span></div>
 <p style="margin-top:8px"><a href="/meteo.html">La météo des autres villes de Floride →</a></p>
