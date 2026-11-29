@@ -164,6 +164,8 @@ text-decoration:none;font-weight:700;font-size:.95rem}
 .vedette-zone img{width:100%;height:210px;object-fit:cover;display:block}
 .vedette-zone .txt{padding:12px 16px}
 .vedette-zone .txt h3{color:var(--petrole-fonce)}
+.meteo-ligne{margin-top:14px;color:#fff;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+.meteo-ligne a{color:#fff;text-decoration:none}
 .meteo-bande{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:14px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .meteo-bande .temp{font-size:2rem;font-weight:800;color:var(--petrole-fonce)}
 .meteo-jours{display:flex;gap:16px;flex-wrap:wrap}
@@ -834,6 +836,7 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
 <button class="btn" type="submit">Rechercher</button>
 </form>
 <div class="hero-chips">{chips}</div>
+<p class="meteo-ligne" id="meteo-accueil"></p>
 </div>
 </div>
 <a class="carte-banniere" href="/carte.html">
@@ -841,9 +844,6 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
 <span class="cb-texte">{nb_epingles} entreprises épinglées sur la carte de la Floride — touchez pour l'ouvrir, avec le filtre par rayon autour de vous.</span>
 <span class="cb-cta">Ouvrir la carte →</span>
 </a>
-<h2>En ce moment à Fort Lauderdale</h2>
-<div class="meteo-bande" id="meteo-accueil"><span class="note">Chargement de la météo…</span></div>
-<p style="margin-top:8px"><a href="/meteo.html">La météo des autres villes de Floride →</a></p>
 <h2>Prochains événements</h2>
 <div class="grille" id="prochains"></div>
 <p><a href="/evenements.html">Tous les événements →</a></p>
@@ -853,7 +853,6 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
 <a class="tuile-app" href="/carte.html"><span class="ic">🗺️</span><span class="lb">Carte</span></a>
 <a class="tuile-app" href="/evenements.html"><span class="ic">🎟️</span><span class="lb">Événements</span></a>
 <a class="tuile-app" href="/immobilier.html"><span class="ic">🏠</span><span class="lb">Immobilier</span></a>
-<a class="tuile-app" href="/meteo.html"><span class="ic">🌤️</span><span class="lb">Météo</span></a>
 <a class="tuile-app" href="/groupes.html"><span class="ic">👥</span><span class="lb">Groupes</span></a>
 <a class="tuile-app" href="/journaux.html"><span class="ic">📰</span><span class="lb">Journaux</span></a>
 </div>
@@ -868,9 +867,9 @@ function esc(s){{return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')
 var LIBM={{0:"Ensoleillé",1:"Plutôt ensoleillé",2:"Partiellement nuageux",3:"Couvert",45:"Brouillard",48:"Brouillard givrant",51:"Bruine légère",53:"Bruine",55:"Bruine forte",61:"Pluie légère",63:"Pluie",65:"Pluie forte",71:"Neige légère",73:"Neige",75:"Neige forte",80:"Averses légères",81:"Averses",82:"Averses violentes",95:"Orage",96:"Orage et grêle",99:"Orage et grêle"}};
 fetch("{url_meteo_fll}").then(function(r){{return r.json();}}).then(function(v){{
   var el=document.getElementById('meteo-accueil');
-  el.innerHTML='<span class="temp">'+Math.round(v.current.temperature_2m)+' °C</span><span><strong>Fort Lauderdale</strong> — '+(LIBM[v.current.weather_code]||'')+'<br>Aujourd\\'hui : max '+Math.round(v.daily.temperature_2m_max[0])+'°, min '+Math.round(v.daily.temperature_2m_min[0])+'°</span>';
+  el.innerHTML='<a href="/meteo.html">🌤️ Fort Lauderdale · '+Math.round(v.current.temperature_2m)+' °C — '+(LIBM[v.current.weather_code]||'')+' · max '+Math.round(v.daily.temperature_2m_max[0])+'°, min '+Math.round(v.daily.temperature_2m_min[0])+'°</a>';
 }}).catch(function(){{
-  document.getElementById('meteo-accueil').innerHTML='<span class="note">Météo momentanément indisponible — <a href="/meteo.html">voir la page Météo</a>.</span>';
+  document.getElementById('meteo-accueil').innerHTML='';
 }});
 var EVT={evt_json};
 (function(){{
