@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Météo de la Floride | FrancoPhare</title>
+<meta name="description" content="La météo en direct des villes francophones de Floride : Fort Lauderdale, Miami, West Palm Beach, Orlando, Tampa, Naples. FrancoPhare.">
+<meta property="og:title" content="Météo de la Floride | FrancoPhare">
+<meta property="og:description" content="La météo en direct des villes francophones de Floride : Fort Lauderdale, Miami, West Palm Beach, Orlando, Tampa, Naples. FrancoPhare.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FrancoPhare">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="site"><div class="barre">
+<a class="logo" href="/">Franco<span>Phare</span></a>
+<nav>
+<a href="/" class="">Accueil</a>
+<a href="/repertoire.html" class="">Répertoire</a>
+<a href="/carte.html" class="">Carte</a>
+<a href="/evenements.html" class="">Événements</a>
+<a href="/immobilier.html" class="">Immobilier</a>
+<a href="/meteo.html" class="actif">Météo</a>
+<a href="/groupes.html" class="">Groupes</a>
+<a href="/journaux.html" class="">Journaux</a>
+</nav></div></header>
+<div class="bandeau-app"><div class="int">
+<p><strong>Bientôt sur l'App Store et Google Play.</strong> Créez votre compte dans l'application FrancoPhare pour gérer votre fiche.</p>
+<div class="btns"><a class="btn" href="https://www.facebook.com/1511412032058088">Suivre FrancoPhare sur Facebook</a></div>
+</div></div>
+<main>
+<h1>Météo de la Floride</h1>
+<p class="sous-titre">Le temps qu'il fait, en direct, dans les villes où vivent les francophones. Source : Open-Meteo.</p>
+<div class="grille"><article class="carte" id="meteo-0"><h3>Fort Lauderdale</h3><p class="note">Chargement de la météo…</p></article><article class="carte" id="meteo-1"><h3>Miami</h3><p class="note">Chargement de la météo…</p></article><article class="carte" id="meteo-2"><h3>West Palm Beach</h3><p class="note">Chargement de la météo…</p></article><article class="carte" id="meteo-3"><h3>Orlando</h3><p class="note">Chargement de la météo…</p></article><article class="carte" id="meteo-4"><h3>Tampa</h3><p class="note">Chargement de la météo…</p></article><article class="carte" id="meteo-5"><h3>Naples</h3><p class="note">Chargement de la météo…</p></article></div>
+<script>
+var LIBM={0:"Ensoleillé",1:"Plutôt ensoleillé",2:"Partiellement nuageux",3:"Couvert",45:"Brouillard",48:"Brouillard givrant",51:"Bruine légère",53:"Bruine",55:"Bruine forte",61:"Pluie légère",63:"Pluie",65:"Pluie forte",71:"Neige légère",73:"Neige",75:"Neige forte",80:"Averses légères",81:"Averses",82:"Averses violentes",95:"Orage",96:"Orage et grêle",99:"Orage et grêle"};
+var NOMS=["Fort Lauderdale", "Miami", "West Palm Beach", "Orlando", "Tampa", "Naples"];
+fetch("https://api.open-meteo.com/v1/forecast?latitude=26.1224,25.7617,26.7056,28.5383,27.9506,26.142&longitude=-80.1373,-80.1918,-80.0364,-81.3792,-82.4572,-81.7948&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=America%2FNew_York&forecast_days=4").then(function(r){return r.json();}).then(function(d){
+  if(!Array.isArray(d)) d=[d];
+  d.forEach(function(v,i){
+    var el=document.getElementById('meteo-'+i); if(!el) return;
+    var jours=v.daily.time.map(function(t,j){
+      var jr=new Date(t+'T12:00:00').toLocaleDateString('fr-CA',{weekday:'short'});
+      return '<div><div class="j">'+jr+'</div><strong>'+Math.round(v.daily.temperature_2m_max[j])+'°</strong> / '+Math.round(v.daily.temperature_2m_min[j])+'°<div class="j">'+(LIBM[v.daily.weather_code[j]]||'')+'</div></div>';
+    }).join('');
+    el.innerHTML='<h3>'+NOMS[i]+'</h3><p><span style="font-size:1.7rem;font-weight:800;color:var(--petrole-fonce)">'+Math.round(v.current.temperature_2m)+' °C</span> — '+(LIBM[v.current.weather_code]||'')+'</p><div class="meteo-jours">'+jours+'</div>';
+  });
+}).catch(function(){
+  document.querySelectorAll('[id^="meteo-"]').forEach(function(el){var n=el.querySelector('.note'); if(n) n.textContent='Météo momentanément indisponible.';});
+});
+</script>
+</main>
+<footer>
+<p><a href="/suppression-compte.html">Supprimer votre compte FrancoPhare</a> · <a href="https://fredwalt72.github.io/politiques-confidentialite/incontournable-floride.html">Politique de confidentialité</a></p>
+<p>Une question, un commerce à proposer ? <a href="mailto:contact@francophare.com">contact@francophare.com</a></p>
+<p>FrancoPhare est une application de <a href="https://fredwalt72.github.io/">Waltzing Technologie</a>, Roberval, Québec, Canada.</p>
+</footer>
+</body>
+</html>

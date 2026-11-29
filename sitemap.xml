@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://francophare.com/</loc></url>
+  <url><loc>https://francophare.com/repertoire.html</loc></url>
   <url><loc>https://francophare.com/carte.html</loc></url>
   <url><loc>https://francophare.com/evenements.html</loc></url>
   <url><loc>https://francophare.com/immobilier.html</loc></url>
+  <url><loc>https://francophare.com/meteo.html</loc></url>
+  <url><loc>https://francophare.com/groupes.html</loc></url>
+  <url><loc>https://francophare.com/journaux.html</loc></url>
   <url><loc>https://francophare.com/suppression-compte.html</loc></url>
   <url><loc>https://francophare.com/entreprises/galaxy-title-fort-lauderdale.html</loc></url>
   <url><loc>https://francophare.com/entreprises/property-title-inc-pembroke-pines.html</loc></url>

@@ -148,6 +148,25 @@ header.site nav a:hover,header.site nav a.actif{background:rgba(255,255,255,.15)
 text-decoration:none;font-weight:700;font-size:.95rem}
 .btn.soleil{background:#fff;color:var(--petrole-fonce)}
 .btn.secondaire{background:#fff;color:var(--petrole);border:2px solid var(--petrole)}
+.hero{text-align:center;padding:26px 0 6px}
+.hero img{height:92px;width:auto}
+.hero h1{font-size:1.9rem;margin:8px 0 4px}
+.hero .accroche{color:var(--muted);max-width:560px;margin:0 auto 16px}
+.recherche-accueil{display:flex;gap:8px;max-width:560px;margin:0 auto}
+.recherche-accueil input{flex:1;font:inherit;padding:12px;border:1px solid var(--bord);border-radius:8px;min-width:0}
+.sections{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:18px 0}
+.carte-section{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:16px 14px;text-decoration:none;color:var(--texte);display:block}
+.carte-section h3{color:var(--petrole-fonce);font-size:1.05rem;margin-bottom:2px}
+.carte-section p{color:var(--muted);font-size:.9rem}
+.vedette-zone{background:#fff;border:1px solid var(--bord);border-radius:12px;overflow:hidden;text-decoration:none;color:var(--texte);display:block;transition:opacity .5s}
+.vedette-zone img{width:100%;height:210px;object-fit:cover;display:block}
+.vedette-zone .txt{padding:12px 16px}
+.vedette-zone .txt h3{color:var(--petrole-fonce)}
+.meteo-bande{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:14px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.meteo-bande .temp{font-size:2rem;font-weight:800;color:var(--petrole-fonce)}
+.meteo-jours{display:flex;gap:16px;flex-wrap:wrap}
+.meteo-jours div{text-align:center}
+.meteo-jours .j{color:var(--muted);font-size:.85rem}
 main{max-width:1060px;margin:0 auto;padding:24px 16px 56px}
 h1{color:var(--petrole-fonce);font-size:1.6rem;margin-bottom:6px}
 h2{color:var(--petrole);font-size:1.2rem;margin:28px 0 10px}
@@ -214,10 +233,14 @@ def page(titre, description, contenu, actif="", og_image=""):
 <header class="site"><div class="barre">
 <a class="logo" href="/">Franco<span>Phare</span></a>
 <nav>
-<a href="/" class="{'actif' if actif=='accueil' else ''}">Répertoire</a>
+<a href="/" class="{'actif' if actif=='accueil' else ''}">Accueil</a>
+<a href="/repertoire.html" class="{'actif' if actif=='repertoire' else ''}">Répertoire</a>
 <a href="/carte.html" class="{'actif' if actif=='carte' else ''}">Carte</a>
 <a href="/evenements.html" class="{'actif' if actif=='evenements' else ''}">Événements</a>
 <a href="/immobilier.html" class="{'actif' if actif=='immobilier' else ''}">Immobilier</a>
+<a href="/meteo.html" class="{'actif' if actif=='meteo' else ''}">Météo</a>
+<a href="/groupes.html" class="{'actif' if actif=='groupes' else ''}">Groupes</a>
+<a href="/journaux.html" class="{'actif' if actif=='journaux' else ''}">Journaux</a>
 </nav></div></header>
 <div class="bandeau-app"><div class="int">
 <p><strong>Bientôt sur l'App Store et Google Play.</strong> Créez votre compte dans l'application FrancoPhare pour gérer votre fiche.</p>
@@ -273,6 +296,8 @@ def main():
     _, evt = lire_onglet("Evenements")
     _, ven = lire_onglet("Vendre")
     _, lou = lire_onglet("Louer")
+    _, grp = lire_onglet("Groupes")
+    _, jrn = lire_onglet("Journaux")
 
     slugs = Slugs()
     entreprises = []
@@ -331,7 +356,7 @@ def main():
         meta = f"{e['nom']}, {e['categorie'].lower()} à {e['ville'] or 'en Floride'} où l'on vous accueille en français. FrancoPhare, le guide des francophones en Floride."
         if e["adresse"]:
             meta = f"{e['nom']}, {e['categorie'].lower()} à {e['ville'] or 'en Floride'} — {e['adresse']}."
-        contenu = f"""<p><a href="/">← Répertoire</a> · <a href="/categories/{cat_slug[e['categorie']]}.html">{ech(e['categorie'])}</a></p>
+        contenu = f"""<p><a href="/repertoire.html">← Répertoire</a> · <a href="/categories/{cat_slug[e['categorie']]}.html">{ech(e['categorie'])}</a></p>
 <div class="fiche">
 <span class="cat">{ech(e['categorie'])}</span>
 <h1>{ech(e['nom'])}{verifie}</h1>
@@ -414,12 +439,13 @@ function filtrer(){{
   }}).join('');
 }}
 [q,cat,vil].forEach(function(el){{el.addEventListener('input',filtrer);}});
+var q0=new URLSearchParams(location.search).get('q'); if(q0) q.value=q0;
 filtrer();
 </script>"""
-    ecrire("index.html", page(
-        "FrancoPhare — Le guide des francophones en Floride",
+    ecrire("repertoire.html", page(
+        "Répertoire des francophones en Floride | FrancoPhare",
         f"Répertoire de {len(entreprises)} commerces et services francophones en Floride : restauration, santé, immobilier, construction et plus. FrancoPhare, le guide des francophones en Floride.",
-        contenu, actif="accueil"))
+        contenu, actif="repertoire"))
 
     # ---------------------------------------------------------- carte
     points = [{"n": e["nom"], "c": e["categorie"], "v": e["ville"],
@@ -638,8 +664,192 @@ afficher();
             f"{a['nom']} ({kind_lib.lower()}) en Floride : {a['desc'][:140]}" if a["desc"] else f"{a['nom']} ({kind_lib.lower()}) en Floride. FrancoPhare.",
             contenu, og_image=a["photos"][0] if a["photos"] else ""))
 
+    # ---------------------------------------------------------- groupes
+    groupes = []
+    for r in grp:
+        nom = (r.get("Nom") or "").strip()
+        if not nom:
+            continue
+        groupes.append({
+            "nom": nom, "lien": (r.get("Lien") or "").strip(),
+            "desc": (r.get("Description") or "").strip(),
+            "photo": (r.get("Photo") or "").strip(),
+            "vedette": (r.get("Vedette") or "").strip() not in ("", "0"),
+        })
+    blocs_g = []
+    for g in groupes:
+        img = f'<img src="{ech(g["photo"])}" alt="" loading="lazy">' if g["photo"] else ""
+        badge = ' <span class="badge verifie">★ En vedette</span>' if g["vedette"] else ""
+        desc = f'<p class="note">{ech(g["desc"])}</p>' if g["desc"] else ""
+        lien = f'<p><a href="{ech(g["lien"])}" rel="noopener" target="_blank">Voir le groupe</a></p>' if g["lien"] else ""
+        blocs_g.append(f'<article class="carte">{img}<h3>{ech(g["nom"])}{badge}</h3>{desc}{lien}</article>')
+    contenu = f"""<h1>Groupes Facebook francophones</h1>
+<p class="sous-titre">{len(groupes)} groupe(s) où les francophones de Floride échangent, s'entraident et partagent leurs bons plans.</p>
+<div class="grille">{''.join(blocs_g)}</div>"""
+    ecrire("groupes.html", page(
+        "Groupes Facebook francophones en Floride | FrancoPhare",
+        f"Les groupes Facebook des francophones en Floride : {len(groupes)} communautés de snowbirds et d'expatriés. FrancoPhare.",
+        contenu, actif="groupes"))
+
+    # ---------------------------------------------------------- journaux
+    journaux = []
+    for r in jrn:
+        nom = (r.get("Name") or "").strip()
+        if not nom:
+            continue
+        journaux.append({
+            "nom": nom, "image": (r.get("image") or "").strip(),
+            "desc": (r.get("Description") or "").strip(),
+            "lien": (r.get("Lien") or "").strip(),
+        })
+    blocs_j = []
+    for j in journaux:
+        img = f'<img src="{ech(j["image"])}" alt="" loading="lazy">' if j["image"] else ""
+        desc = f'<p class="note">{ech(j["desc"])}</p>' if j["desc"] else ""
+        lien = f'<p><a href="{ech(j["lien"])}" rel="noopener" target="_blank">Lire le journal</a></p>' if j["lien"] else ""
+        blocs_j.append(f'<article class="carte">{img}<h3>{ech(j["nom"])}</h3>{desc}{lien}</article>')
+    contenu = f"""<h1>Journaux francophones de Floride</h1>
+<p class="sous-titre">{len(journaux)} média(s) en français qui racontent la Floride.</p>
+<div class="grille">{''.join(blocs_j)}</div>"""
+    ecrire("journaux.html", page(
+        "Journaux francophones de Floride | FrancoPhare",
+        f"Les journaux et médias francophones de Floride : {len(journaux)} publications en français. FrancoPhare.",
+        contenu, actif="journaux"))
+
+    # ---------------------------------------------------------- météo
+    villes_meteo = [("Fort Lauderdale", 26.1224, -80.1373), ("Miami", 25.7617, -80.1918),
+                    ("West Palm Beach", 26.7056, -80.0364), ("Orlando", 28.5383, -81.3792),
+                    ("Tampa", 27.9506, -82.4572), ("Naples", 26.1420, -81.7948)]
+    lats = ",".join(str(v[1]) for v in villes_meteo)
+    lons = ",".join(str(v[2]) for v in villes_meteo)
+    url_meteo = ("https://api.open-meteo.com/v1/forecast?latitude=" + lats + "&longitude=" + lons
+                 + "&current=temperature_2m,weather_code"
+                 + "&daily=temperature_2m_max,temperature_2m_min,weather_code"
+                 + "&timezone=America%2FNew_York&forecast_days=4")
+    noms_meteo = json.dumps([v[0] for v in villes_meteo], ensure_ascii=False)
+    cartes_meteo = "".join(
+        f'<article class="carte" id="meteo-{i}"><h3>{ech(v[0])}</h3><p class="note">Chargement de la météo…</p></article>'
+        for i, v in enumerate(villes_meteo))
+    contenu = f"""<h1>Météo de la Floride</h1>
+<p class="sous-titre">Le temps qu'il fait, en direct, dans les villes où vivent les francophones. Source : Open-Meteo.</p>
+<div class="grille">{cartes_meteo}</div>
+<script>
+var LIBM={{0:"Ensoleillé",1:"Plutôt ensoleillé",2:"Partiellement nuageux",3:"Couvert",45:"Brouillard",48:"Brouillard givrant",51:"Bruine légère",53:"Bruine",55:"Bruine forte",61:"Pluie légère",63:"Pluie",65:"Pluie forte",71:"Neige légère",73:"Neige",75:"Neige forte",80:"Averses légères",81:"Averses",82:"Averses violentes",95:"Orage",96:"Orage et grêle",99:"Orage et grêle"}};
+var NOMS={noms_meteo};
+fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
+  if(!Array.isArray(d)) d=[d];
+  d.forEach(function(v,i){{
+    var el=document.getElementById('meteo-'+i); if(!el) return;
+    var jours=v.daily.time.map(function(t,j){{
+      var jr=new Date(t+'T12:00:00').toLocaleDateString('fr-CA',{{weekday:'short'}});
+      return '<div><div class="j">'+jr+'</div><strong>'+Math.round(v.daily.temperature_2m_max[j])+'°</strong> / '+Math.round(v.daily.temperature_2m_min[j])+'°<div class="j">'+(LIBM[v.daily.weather_code[j]]||'')+'</div></div>';
+    }}).join('');
+    el.innerHTML='<h3>'+NOMS[i]+'</h3><p><span style="font-size:1.7rem;font-weight:800;color:var(--petrole-fonce)">'+Math.round(v.current.temperature_2m)+' °C</span> — '+(LIBM[v.current.weather_code]||'')+'</p><div class="meteo-jours">'+jours+'</div>';
+  }});
+}}).catch(function(){{
+  document.querySelectorAll('[id^="meteo-"]').forEach(function(el){{var n=el.querySelector('.note'); if(n) n.textContent='Météo momentanément indisponible.';}});
+}});
+</script>"""
+    ecrire("meteo.html", page(
+        "Météo de la Floride | FrancoPhare",
+        "La météo en direct des villes francophones de Floride : Fort Lauderdale, Miami, West Palm Beach, Orlando, Tampa, Naples. FrancoPhare.",
+        contenu, actif="meteo"))
+
+    # ---------------------------------------------------------- accueil
+    def _img_ok(u):
+        return u.lower().split("?")[0].endswith((".jpg", ".jpeg", ".png"))
+    ved = [e for e in entreprises if e["image"] and _img_ok(e["image"])]
+    if len(ved) < 6:
+        ved = [e for e in entreprises if e["image"]]
+    ved_json = json.dumps([{"n": e["nom"], "c": e["categorie"], "v": e["ville"],
+                            "s": e["slug"], "img": e["image"]} for e in ved],
+                          ensure_ascii=False)
+    evt_json = json.dumps([{
+        "nom": e["nom"], "lieu": e["lieu"], "heure": e["heure"],
+        "debut": e["debut"].isoformat(), "fin": e["fin"].isoformat(),
+        "label": date_fr(e["debut"].strftime("%d/%m/%Y")) + (
+            " au " + date_fr(e["fin"].strftime("%d/%m/%Y")) if e["fin"] != e["debut"] else ""),
+    } for e in evenements], ensure_ascii=False)
+    url_meteo_fll = ("https://api.open-meteo.com/v1/forecast?latitude=26.1224&longitude=-80.1373"
+                     "&current=temperature_2m,weather_code"
+                     "&daily=temperature_2m_max,temperature_2m_min"
+                     "&timezone=America%2FNew_York&forecast_days=1")
+    contenu = f"""<div class="hero">
+<img src="/logo.png" alt="FrancoPhare">
+<h1>Le guide des francophones en Floride</h1>
+<p class="accroche">Commerces, services, sorties et bons plans où l'on vous accueille en français — de Fort Lauderdale à West Palm Beach.</p>
+<form class="recherche-accueil" action="/repertoire.html" method="get">
+<input type="search" name="q" placeholder="Rechercher un commerce, un service…" aria-label="Rechercher">
+<button class="btn" type="submit">Rechercher</button>
+</form>
+</div>
+<h2>En ce moment à Fort Lauderdale</h2>
+<div class="meteo-bande" id="meteo-accueil"><span class="note">Chargement de la météo…</span></div>
+<p style="margin-top:8px"><a href="/meteo.html">La météo des autres villes de Floride →</a></p>
+<h2>Entreprises en vedette</h2>
+<a class="vedette-zone" id="vedette" href="/repertoire.html"><div class="txt">Chargement…</div></a>
+<h2>Prochains événements</h2>
+<div class="grille" id="prochains"></div>
+<p><a href="/evenements.html">Tous les événements →</a></p>
+<h2>Explorer FrancoPhare</h2>
+<div class="sections">
+<a class="carte-section" href="/repertoire.html"><h3>Répertoire</h3><p><span class="n">{len(entreprises)}</span> entreprises</p></a>
+<a class="carte-section" href="/carte.html"><h3>Carte</h3><p><span class="n">{len(points)}</span> épingles</p></a>
+<a class="carte-section" href="/evenements.html"><h3>Événements</h3><p><span class="n">{len(evenements)}</span> à venir</p></a>
+<a class="carte-section" href="/immobilier.html"><h3>Immobilier</h3><p><span class="n">{len(vendre)}</span> à vendre · <span class="n">{len(louer)}</span> à louer</p></a>
+<a class="carte-section" href="/meteo.html"><h3>Météo</h3><p>6 villes, en direct</p></a>
+<a class="carte-section" href="/groupes.html"><h3>Groupes</h3><p><span class="n">{len(groupes)}</span> communautés Facebook</p></a>
+<a class="carte-section" href="/journaux.html"><h3>Journaux</h3><p><span class="n">{len(journaux)}</span> médias en français</p></a>
+</div>
+<h2>FrancoPhare, c'est quoi?</h2>
+<div class="grille">
+<article class="carte"><h3>On vous accueille en français</h3><p class="note">Des commerces et des services où l'on parle votre langue, partout dans le sud de la Floride.</p></article>
+<article class="carte"><h3>Près de vous</h3><p class="note">Une carte des environs et, dans l'application, le tri par distance pour trouver ce qu'il vous faut autour de vous.</p></article>
+<article class="carte"><h3>La communauté</h3><p class="note">Événements, groupes d'échange, journaux francophones et petites annonces immobilières entre particuliers.</p></article>
+</div>
+<script>
+function esc(s){{return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}}
+var LIBM={{0:"Ensoleillé",1:"Plutôt ensoleillé",2:"Partiellement nuageux",3:"Couvert",45:"Brouillard",48:"Brouillard givrant",51:"Bruine légère",53:"Bruine",55:"Bruine forte",61:"Pluie légère",63:"Pluie",65:"Pluie forte",71:"Neige légère",73:"Neige",75:"Neige forte",80:"Averses légères",81:"Averses",82:"Averses violentes",95:"Orage",96:"Orage et grêle",99:"Orage et grêle"}};
+fetch("{url_meteo_fll}").then(function(r){{return r.json();}}).then(function(v){{
+  var el=document.getElementById('meteo-accueil');
+  el.innerHTML='<span class="temp">'+Math.round(v.current.temperature_2m)+' °C</span><span><strong>Fort Lauderdale</strong> — '+(LIBM[v.current.weather_code]||'')+'<br>Aujourd\\'hui : max '+Math.round(v.daily.temperature_2m_max[0])+'°, min '+Math.round(v.daily.temperature_2m_min[0])+'°</span>';
+}}).catch(function(){{
+  document.getElementById('meteo-accueil').innerHTML='<span class="note">Météo momentanément indisponible — <a href="/meteo.html">voir la page Météo</a>.</span>';
+}});
+var VED={ved_json};
+(function(){{
+  var zone=document.getElementById('vedette'); if(!zone||!VED.length) return;
+  for(var i=VED.length-1;i>0;i--){{var j=Math.floor(Math.random()*(i+1));var t=VED[i];VED[i]=VED[j];VED[j]=t;}}
+  var idx=0;
+  function montrer(){{
+    var e=VED[idx%VED.length]; idx++;
+    zone.style.opacity=0;
+    setTimeout(function(){{
+      zone.href='/entreprises/'+e.s+'.html';
+      zone.innerHTML='<img src="'+esc(e.img)+'" alt=""><div class="txt"><span class="cat">'+esc(e.c)+'</span><h3>'+esc(e.n)+'</h3><p class="ville">'+esc(e.v)+'</p></div>';
+      zone.style.opacity=1;
+    }},400);
+  }}
+  montrer(); setInterval(montrer,5000);
+}})();
+var EVT={evt_json};
+(function(){{
+  var zone=document.getElementById('prochains'); if(!zone) return;
+  var ajd=new Date(); ajd.setHours(0,0,0,0);
+  var liste=EVT.filter(function(e){{return new Date(e.fin+'T23:59:59')>=ajd;}}).slice(0,3);
+  zone.innerHTML=liste.map(function(e){{
+    return '<a class="carte" href="/evenements.html"><p class="evt-date">'+esc(e.label)+(e.heure?' · '+esc(e.heure):'')+'</p><h3>'+esc(e.nom)+'</h3><p class="ville">'+esc(e.lieu)+'</p></a>';
+  }}).join('')||'<p class="note">Aucun événement à venir pour le moment.</p>';
+}})();
+</script>"""
+    ecrire("index.html", page(
+        "FrancoPhare — Le guide des francophones en Floride",
+        f"FrancoPhare : le guide des francophones en Floride. {len(entreprises)} commerces et services où l'on vous accueille en français, carte, événements, immobilier, météo, groupes et journaux.",
+        contenu, actif="accueil"))
+
     # ---------------------------------------------------------- sitemap
-    urls = ["/", "/carte.html", "/evenements.html", "/immobilier.html",
+    urls = ["/", "/repertoire.html", "/carte.html", "/evenements.html", "/immobilier.html",
+            "/meteo.html", "/groupes.html", "/journaux.html",
             "/suppression-compte.html"]
     urls += [f"/entreprises/{e['slug']}.html" for e in entreprises]
     urls += [f"/categories/{cat_slug[c]}.html" for c in categories]
