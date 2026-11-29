@@ -878,7 +878,7 @@ var EVT={evt_json};
 (function(){{
   var zone=document.getElementById('prochains'); if(!zone) return;
   var ajd=new Date(); ajd.setHours(0,0,0,0);
-  var liste=EVT.filter(function(e){{return new Date(e.fin+'T23:59:59')>=ajd;}}).slice(0,6);
+  var liste=EVT.filter(function(e){{return new Date(e.fin+'T23:59:59')>=ajd;}});
   zone.innerHTML=liste.map(function(e){{
     return '<a class="carte" href="/evenements.html">'+(e.img?'<img src="'+esc(e.img)+'" alt="" loading="lazy">':'<div class="sans-photo">'+e.ini+'</div>')+'<p class="evt-date">'+esc(e.label)+(e.heure?' · '+esc(e.heure):'')+'</p><h3>'+esc(e.nom)+'</h3><p class="ville">'+esc(e.lieu)+'</p></a>';
   }}).join('')||'<p class="note">Aucun événement à venir pour le moment.</p>';
