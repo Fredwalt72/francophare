@@ -22,6 +22,7 @@ import json
 import re
 import subprocess
 import unicodedata
+from urllib.parse import quote
 from datetime import date
 from pathlib import Path
 
@@ -190,7 +191,18 @@ text-decoration:none;color:inherit;display:block}
 .carte .ville{color:var(--muted);font-size:.95rem}
 .carte .note{font-size:.95rem;margin-top:6px}
 .carte img{width:100%;height:150px;object-fit:contain;background:#fff;border-radius:8px;margin-bottom:10px}
-.photo-accueil{width:100%;height:auto;border-radius:12px;display:block;margin:6px 0 4px}
+.hero-photo{position:relative;border-radius:12px;overflow:hidden;margin:6px 0 4px;min-height:480px;display:flex}
+.hero-photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-texte{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px 16px;background:linear-gradient(rgba(6,54,66,.05),rgba(6,54,66,.45));color:#fff}
+.hero-texte h1{color:#fff;font-size:2rem;margin:0 0 8px;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.hero-texte .sous{background:rgba(6,54,66,.72);border-radius:10px;padding:8px 14px;max-width:560px}
+.hero-recherche{background:#fff;border-radius:14px;padding:10px;display:flex;gap:8px;flex-wrap:wrap;width:min(680px,100%);margin-top:16px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.hero-recherche input[type=search]{flex:2;min-width:150px;font:inherit;padding:11px 12px;border:1px solid var(--bord);border-radius:8px}
+.hero-recherche select{flex:1;min-width:130px;font:inherit;padding:11px 12px;border:1px solid var(--bord);border-radius:8px;background:#fff}
+.hero-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.hero-chips a{background:#fff;color:var(--petrole-fonce);text-decoration:none;font-weight:600;padding:8px 13px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.hero-chips a .n{background:var(--petrole);color:#fff;border-radius:999px;padding:1px 8px;margin-left:5px;font-size:.85em}
+#carte-accueil{height:330px;border-radius:12px;border:1px solid var(--bord)}
 .badge{display:inline-block;background:var(--petrole);color:#fff;font-size:.8rem;font-weight:700;
 padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
 .badge.verifie{background:#2e7d32}
@@ -462,7 +474,11 @@ document.querySelectorAll('#cats button').forEach(function(b){{b.addEventListene
   document.querySelectorAll('#cats button').forEach(function(x){{x.classList.remove('actif');}});
   b.classList.add('actif'); catSel=b.getAttribute('data-cat'); filtrer();
 }});}});
-var q0=new URLSearchParams(location.search).get('q'); if(q0) q.value=q0;
+var params=new URLSearchParams(location.search);
+var q0=params.get('q'); if(q0) q.value=q0;
+var v0=params.get('v'); if(v0) vil.value=v0;
+var c0=params.get('cat');
+if(c0){{ catSel=c0; document.querySelectorAll('#cats button').forEach(function(x){{ x.classList.toggle('actif', x.getAttribute('data-cat')===c0); }}); }}
 filtrer();
 </script>"""
     ecrire("repertoire.html", page(
@@ -789,16 +805,40 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
                      "&current=temperature_2m,weather_code"
                      "&daily=temperature_2m_max,temperature_2m_min"
                      "&timezone=America%2FNew_York&forecast_days=1")
-    contenu = f"""<div class="hero">
-<img src="/logo.png" alt="FrancoPhare">
+    opts_vil_hero = "".join(f'<option value="{ech(v)}">{ech(v)}</option>' for v in villes)
+    grandes_cats = sorted(categories, key=lambda c: -nb_cat[c])[:5]
+    chips = "".join(
+        f'<a href="/repertoire.html?cat={quote(c)}">{ech(c)}<span class="n">{nb_cat[c]}</span></a>'
+        for c in grandes_cats)
+    points_json = json.dumps(points, ensure_ascii=False)
+    contenu = f"""<div class="hero-photo">
+<img src="/photo-accueil.jpg" alt="La côte de la Floride vue du ciel : l'Intracoastal, les palmiers et l'océan">
+<div class="hero-texte">
 <h1>Le guide des francophones en Floride</h1>
-<p class="accroche">Commerces, services, sorties et bons plans où l'on vous accueille en français — de Fort Lauderdale à West Palm Beach.</p>
-<form class="recherche-accueil" action="/repertoire.html" method="get">
-<input type="search" name="q" placeholder="Rechercher un commerce, un service…" aria-label="Rechercher">
+<p class="sous">{len(entreprises)} commerces et services où l'on vous accueille en français. Trouvez les vôtres, près de vous.</p>
+<form class="hero-recherche" action="/repertoire.html" method="get">
+<input type="search" name="q" placeholder="Quoi ? Restaurant, avocat, garage…" aria-label="Quoi">
+<select name="v" aria-label="Où"><option value="">Partout en Floride</option>{opts_vil_hero}</select>
 <button class="btn" type="submit">Rechercher</button>
 </form>
+<div class="hero-chips">{chips}</div>
 </div>
-<img class="photo-accueil" src="/accueil-floride.jpg" alt="La côte de la Floride : l'Intracoastal, les palmiers et l'océan">
+</div>
+<h2>La carte des francophones</h2>
+<div id="carte-accueil"></div>
+<p style="margin-top:8px"><a href="/carte.html">La carte plein écran, avec le filtre par rayon →</a></p>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<script src="vendor/leaflet/leaflet.js"></script>
+<script>
+var POINTS_ACCUEIL = {points_json};
+var carteA = L.map('carte-accueil', {{scrollWheelZoom: false}}).setView([27.3, -81.7], 6);
+L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}}).addTo(carteA);
+POINTS_ACCUEIL.forEach(function(p){{
+  L.marker([p.lat, p.lng]).addTo(carteA).bindPopup(
+    '<strong>'+p.n+'</strong><br>'+p.c+' · '+p.v
+    +'<br><a href="/entreprises/'+p.s+'.html">Voir la fiche</a>');
+}});
+</script>
 <h2>En ce moment à Fort Lauderdale</h2>
 <div class="meteo-bande" id="meteo-accueil"><span class="note">Chargement de la météo…</span></div>
 <p style="margin-top:8px"><a href="/meteo.html">La météo des autres villes de Floride →</a></p>

@@ -72,7 +72,11 @@ document.querySelectorAll('#cats button').forEach(function(b){b.addEventListener
   document.querySelectorAll('#cats button').forEach(function(x){x.classList.remove('actif');});
   b.classList.add('actif'); catSel=b.getAttribute('data-cat'); filtrer();
 });});
-var q0=new URLSearchParams(location.search).get('q'); if(q0) q.value=q0;
+var params=new URLSearchParams(location.search);
+var q0=params.get('q'); if(q0) q.value=q0;
+var v0=params.get('v'); if(v0) vil.value=v0;
+var c0=params.get('cat');
+if(c0){ catSel=c0; document.querySelectorAll('#cats button').forEach(function(x){ x.classList.toggle('actif', x.getAttribute('data-cat')===c0); }); }
 filtrer();
 </script>
 </main>

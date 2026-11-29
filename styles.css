@@ -64,7 +64,18 @@ text-decoration:none;color:inherit;display:block}
 .carte .ville{color:var(--muted);font-size:.95rem}
 .carte .note{font-size:.95rem;margin-top:6px}
 .carte img{width:100%;height:150px;object-fit:contain;background:#fff;border-radius:8px;margin-bottom:10px}
-.photo-accueil{width:100%;height:auto;border-radius:12px;display:block;margin:6px 0 4px}
+.hero-photo{position:relative;border-radius:12px;overflow:hidden;margin:6px 0 4px;min-height:480px;display:flex}
+.hero-photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-texte{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px 16px;background:linear-gradient(rgba(6,54,66,.05),rgba(6,54,66,.45));color:#fff}
+.hero-texte h1{color:#fff;font-size:2rem;margin:0 0 8px;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.hero-texte .sous{background:rgba(6,54,66,.72);border-radius:10px;padding:8px 14px;max-width:560px}
+.hero-recherche{background:#fff;border-radius:14px;padding:10px;display:flex;gap:8px;flex-wrap:wrap;width:min(680px,100%);margin-top:16px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.hero-recherche input[type=search]{flex:2;min-width:150px;font:inherit;padding:11px 12px;border:1px solid var(--bord);border-radius:8px}
+.hero-recherche select{flex:1;min-width:130px;font:inherit;padding:11px 12px;border:1px solid var(--bord);border-radius:8px;background:#fff}
+.hero-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.hero-chips a{background:#fff;color:var(--petrole-fonce);text-decoration:none;font-weight:600;padding:8px 13px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.hero-chips a .n{background:var(--petrole);color:#fff;border-radius:999px;padding:1px 8px;margin-left:5px;font-size:.85em}
+#carte-accueil{height:330px;border-radius:12px;border:1px solid var(--bord)}
 .badge{display:inline-block;background:var(--petrole);color:#fff;font-size:.8rem;font-weight:700;
 padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
 .badge.verifie{background:#2e7d32}
