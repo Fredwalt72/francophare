@@ -818,7 +818,7 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
 <img src="/photo-accueil.jpg" alt="La côte de la Floride vue du ciel : l'Intracoastal, les palmiers et l'océan">
 <div class="hero-texte">
 <h1>Le guide des francophones en Floride</h1>
-<p class="sous">{len(entreprises)} commerces et services où l'on vous accueille en français. Trouvez les vôtres, près de vous.</p>
+<p class="sous">Des commerces et des services où l'on parle votre langue, partout dans le sud, autour de vous.</p>
 <form class="hero-recherche" action="/repertoire.html" method="get">
 <input type="search" name="q" placeholder="Quoi ? Restaurant, avocat, garage…" aria-label="Quoi">
 <select name="v" aria-label="Où"><option value="">Partout en Floride</option>{opts_vil_hero}</select>
