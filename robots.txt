@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://francophare.com/sitemap.xml
