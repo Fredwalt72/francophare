@@ -205,7 +205,10 @@ text-decoration:none;color:inherit;display:block}
 .hero-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
 .hero-chips a{background:#fff;color:var(--petrole-fonce);text-decoration:none;font-weight:600;padding:8px 13px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .hero-chips a .n{background:var(--petrole);color:#fff;border-radius:999px;padding:1px 8px;margin-left:5px;font-size:.85em}
-.grille-app{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.grille-app{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+@media (max-width:640px){.tuile-app{padding:10px 4px}.tuile-app .ic{width:42px;height:42px;font-size:21px}.tuile-app .lb{font-size:.8rem}}
+.defile{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+.defile .carte{flex:0 0 270px;scroll-snap-align:start}
 .tuile-app{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:16px 8px;text-align:center;text-decoration:none;color:var(--texte);display:block;box-shadow:0 1px 3px rgba(7,65,79,.08)}
 .tuile-app .ic{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;background:#E1EEF0;font-size:26px;margin:0 auto 6px}
 .tuile-app .lb{font-weight:600;font-size:.95rem}
@@ -392,10 +395,10 @@ def main():
         verifie = ' <span class="badge verifie">✓ Vérifié</span>' if e["verifie"] else ""
         img = f'<img class="hero" src="{ech(e["image"])}" alt="{ech(e["nom"])}" loading="lazy">' if e["image"] else ""
         desc = f'<p class="desc">{ech(e["note"])}</p>' if e["note"] else ""
-        titre = f"{e['nom']} — {e['ville'] or 'Floride'} | FrancoPhare"
-        meta = f"{e['nom']}, {e['categorie'].lower()} à {e['ville'] or 'en Floride'} où l'on vous accueille en français. FrancoPhare, le guide des francophones en Floride."
+        titre = f"{e['nom']} — {e['ville']} | FrancoPhare" if e["ville"] else f"{e['nom']} | FrancoPhare"
+        meta = f"{e['nom']}, {e['categorie'].lower()} à {e['ville']} où l'on vous accueille en français. FrancoPhare, le guide des francophones." if e["ville"] else f"{e['nom']}, {e['categorie'].lower()} où l'on vous accueille en français. FrancoPhare, le guide des francophones."
         if e["adresse"]:
-            meta = f"{e['nom']}, {e['categorie'].lower()} à {e['ville'] or 'en Floride'} — {e['adresse']}."
+            meta = f"{e['nom']}, {e['categorie'].lower()} à {e['ville']} — {e['adresse']}." if e["ville"] else f"{e['nom']} — {e['adresse']}."
         contenu = f"""<p><a href="/repertoire.html">← Répertoire</a> · <a href="/categories/{cat_slug[e['categorie']]}.html">{ech(e['categorie'])}</a></p>
 <div class="fiche">
 <span class="cat">{ech(e['categorie'])}</span>
@@ -413,11 +416,11 @@ def main():
         items.sort(key=lambda e: (e["ville"], e["nom"]))
         cartes = "".join(carte_entreprise(e) for e in items)
         contenu = f"""<h1>{ech(c)}</h1>
-<p class="sous-titre">{len(items)} entreprise(s) où l'on vous accueille en français, en Floride.</p>
+<p class="sous-titre">{len(items)} entreprise(s) où l'on vous accueille en français.</p>
 <div class="grille">{cartes}</div>"""
         ecrire(f"categories/{cat_slug[c]}.html",
-              page(f"{c} en Floride | FrancoPhare",
-                   f"{c} en Floride où l'on parle français : {len(items)} adresses du guide FrancoPhare.",
+              page(f"{c} | FrancoPhare",
+                   f"{c} où l'on parle français : {len(items)} adresses du guide FrancoPhare.",
                    contenu))
 
     # ---------------------------------------------------------- pages ville
@@ -426,11 +429,11 @@ def main():
         items.sort(key=lambda e: (e["categorie"], e["nom"]))
         cartes = "".join(carte_entreprise(e) for e in items)
         contenu = f"""<h1>Commerces francophones à {ech(v)}</h1>
-<p class="sous-titre">{len(items)} entreprise(s) à {ech(v)}, en Floride, où l'on vous accueille en français.</p>
+<p class="sous-titre">{len(items)} entreprise(s) à {ech(v)}, où l'on vous accueille en français.</p>
 <div class="grille">{cartes}</div>"""
         ecrire(f"villes/{vil_slug[v]}.html",
-              page(f"Commerces francophones à {v} (Floride) | FrancoPhare",
-                   f"Commerces et services francophones à {v}, en Floride : {len(items)} adresses du guide FrancoPhare.",
+              page(f"Commerces francophones à {v} | FrancoPhare",
+                   f"Commerces et services francophones à {v} : {len(items)} adresses du guide FrancoPhare.",
                    contenu))
 
     # ---------------------------------------------------------- accueil (répertoire)
@@ -444,7 +447,7 @@ def main():
         "note": e["note"], "img": e["image"], "vf": e["verifie"],
     } for e in entreprises]
     donnees_json = json.dumps(donnees, ensure_ascii=False)
-    contenu = f"""<h1>Répertoire des francophones en Floride</h1>
+    contenu = f"""<h1>Répertoire des francophones</h1>
 <p class="sous-titre">{len(entreprises)} entreprises et services où l'on vous accueille en français.</p>
 <div class="filtres">
 <input type="search" id="q" placeholder="Rechercher un commerce, un service…" aria-label="Rechercher">
@@ -495,8 +498,8 @@ if(c0){{ catSel=c0; document.querySelectorAll('#cats button').forEach(function(x
 filtrer();
 </script>"""
     ecrire("repertoire.html", page(
-        "Répertoire des francophones en Floride | FrancoPhare",
-        f"Répertoire de {len(entreprises)} commerces et services francophones en Floride : restauration, santé, immobilier, construction et plus. FrancoPhare, le guide des francophones en Floride.",
+        "Répertoire des francophones | FrancoPhare",
+        f"Répertoire de {len(entreprises)} commerces et services francophones : restauration, santé, immobilier, construction et plus. FrancoPhare, le guide des francophones.",
         contenu, actif="repertoire"))
 
     # ---------------------------------------------------------- carte
@@ -512,7 +515,7 @@ filtrer();
     contenu = f"""<h1>Carte des commerces francophones</h1>
 <p class="sous-titre">{len(points)} entreprises géolocalisées. Touchez une épingle pour voir la fiche.</p>
 <div class="filtres">
-<select id="ville-centre" aria-label="Ville de départ"><option value="">Toute la Floride</option>{opts_vil_carte}</select>
+<select id="ville-centre" aria-label="Ville de départ"><option value="">Partout</option>{opts_vil_carte}</select>
 <select id="rayon" aria-label="Rayon"><option value="0">Sans limite de rayon</option><option value="10">10 km</option><option value="25">25 km</option><option value="50">50 km</option><option value="100">100 km</option></select>
 <button class="btn" id="geo" type="button">Autour de moi</button>
 </div>
@@ -564,8 +567,8 @@ document.getElementById('geo').addEventListener('click', function(){{
 afficher();
 </script>"""
     ecrire("carte.html", page(
-        "Carte des commerces francophones en Floride | FrancoPhare",
-        f"Carte interactive de {len(points)} commerces et services francophones en Floride, avec filtre par rayon. FrancoPhare.",
+        "Carte des commerces francophones | FrancoPhare",
+        f"Carte interactive de {len(points)} commerces et services francophones, avec filtre par rayon. FrancoPhare.",
         contenu, actif="carte"))
 
     # ---------------------------------------------------------- événements
@@ -610,11 +613,11 @@ afficher();
 {('<p class="note">' + ech(e['billets']) + '</p>') if e['billets'] else ''}
 {lien}</article>""")
     contenu = f"""<h1>Événements à venir</h1>
-<p class="sous-titre">{len(evenements)} événement(s) francophones et à ne pas manquer, en Floride.</p>
+<p class="sous-titre">{len(evenements)} événement(s) francophones et à ne pas manquer.</p>
 <div class="grille">{''.join(blocs)}</div>"""
     ecrire("evenements.html", page(
-        "Événements francophones en Floride | FrancoPhare",
-        f"Événements à venir en Floride pour les francophones : {len(evenements)} sorties, spectacles et festivals. FrancoPhare.",
+        "Événements francophones | FrancoPhare",
+        f"Événements à venir pour les francophones : {len(evenements)} sorties, spectacles et festivals. FrancoPhare.",
         contenu, actif="evenements"))
 
     # ---------------------------------------------------------- immobilier
@@ -660,14 +663,14 @@ afficher();
                 f'<h3>{ech(a["nom"])}</h3><p class="ville">{ech(meta)}</p></a>')
 
     contenu = f"""<h1>Immobilier</h1>
-<p class="sous-titre">Annonces de la communauté francophone en Floride : à vendre et à louer.</p>
+<p class="sous-titre">Annonces de la communauté francophone : à vendre et à louer.</p>
 <h2>À vendre ({len(vendre)})</h2>
 <div class="grille">{''.join(carte_annonce(a) for a in vendre)}</div>
 <h2>À louer ({len(louer)})</h2>
 <div class="grille">{''.join(carte_annonce(a) for a in louer)}</div>"""
     ecrire("immobilier.html", page(
-        "Immobilier francophone en Floride — à vendre et à louer | FrancoPhare",
-        f"Immobilier en Floride pour les francophones : {len(vendre)} propriété(s) à vendre et {len(louer)} à louer. FrancoPhare.",
+        "Immobilier francophone — à vendre et à louer | FrancoPhare",
+        f"Immobilier pour les francophones : {len(vendre)} propriété(s) à vendre et {len(louer)} à louer. FrancoPhare.",
         contenu, actif="immobilier"))
 
     for a in annonces:
@@ -713,7 +716,7 @@ afficher();
 </div>"""
         ecrire(f"immobilier/{a['slug']}.html", page(
             f"{a['nom']} — {kind_lib} | FrancoPhare",
-            f"{a['nom']} ({kind_lib.lower()}) en Floride : {a['desc'][:140]}" if a["desc"] else f"{a['nom']} ({kind_lib.lower()}) en Floride. FrancoPhare.",
+            f"{a['nom']} ({kind_lib.lower()}) : {a['desc'][:140]}" if a["desc"] else f"{a['nom']} ({kind_lib.lower()}). FrancoPhare.",
             contenu, og_image=a["photos"][0] if a["photos"] else ""))
 
     # ---------------------------------------------------------- groupes
@@ -736,11 +739,11 @@ afficher();
         lien = f'<p><a href="{ech(g["lien"])}" rel="noopener" target="_blank">Voir le groupe</a></p>' if g["lien"] else ""
         blocs_g.append(f'<article class="carte">{img}<h3>{ech(g["nom"])}{badge}</h3>{desc}{lien}</article>')
     contenu = f"""<h1>Groupes Facebook francophones</h1>
-<p class="sous-titre">{len(groupes)} groupe(s) où les francophones de Floride échangent, s'entraident et partagent leurs bons plans.</p>
+<p class="sous-titre">{len(groupes)} groupe(s) où les francophones échangent, s'entraident et partagent leurs bons plans.</p>
 <div class="grille">{''.join(blocs_g)}</div>"""
     ecrire("groupes.html", page(
-        "Groupes Facebook francophones en Floride | FrancoPhare",
-        f"Les groupes Facebook des francophones en Floride : {len(groupes)} communautés de snowbirds et d'expatriés. FrancoPhare.",
+        "Groupes Facebook francophones | FrancoPhare",
+        f"Les groupes Facebook des francophones : {len(groupes)} communautés de snowbirds et d'expatriés. FrancoPhare.",
         contenu, actif="groupes"))
 
     # ---------------------------------------------------------- journaux
@@ -760,12 +763,12 @@ afficher();
         desc = f'<p class="note">{ech(j["desc"])}</p>' if j["desc"] else ""
         lien = f'<p><a href="{ech(j["lien"])}" rel="noopener" target="_blank">Lire le journal</a></p>' if j["lien"] else ""
         blocs_j.append(f'<article class="carte">{img}<h3>{ech(j["nom"])}</h3>{desc}{lien}</article>')
-    contenu = f"""<h1>Journaux francophones de Floride</h1>
-<p class="sous-titre">{len(journaux)} média(s) en français qui racontent la Floride.</p>
+    contenu = f"""<h1>Journaux francophones</h1>
+<p class="sous-titre">{len(journaux)} média(s) en français pour la communauté francophone.</p>
 <div class="grille">{''.join(blocs_j)}</div>"""
     ecrire("journaux.html", page(
-        "Journaux francophones de Floride | FrancoPhare",
-        f"Les journaux et médias francophones de Floride : {len(journaux)} publications en français. FrancoPhare.",
+        "Journaux francophones | FrancoPhare",
+        f"Les journaux et médias francophones : {len(journaux)} publications en français. FrancoPhare.",
         contenu, actif="journaux"))
 
     # ---------------------------------------------------------- météo
@@ -782,7 +785,7 @@ afficher();
     cartes_meteo = "".join(
         f'<article class="carte" id="meteo-{i}"><h3>{ech(v[0])}</h3><p class="note">Chargement de la météo…</p></article>'
         for i, v in enumerate(villes_meteo))
-    contenu = f"""<h1>Météo de la Floride</h1>
+    contenu = f"""<h1>Météo</h1>
 <p class="sous-titre">Le temps qu'il fait, en direct, dans les villes où vivent les francophones. Source : Open-Meteo.</p>
 <div class="grille">{cartes_meteo}</div>
 <script>
@@ -803,8 +806,8 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
 }});
 </script>"""
     ecrire("meteo.html", page(
-        "Météo de la Floride | FrancoPhare",
-        "La météo en direct des villes francophones de Floride : Fort Lauderdale, Miami, West Palm Beach, Orlando, Tampa, Naples. FrancoPhare.",
+        "Météo | FrancoPhare",
+        "La météo en direct : Fort Lauderdale, Miami, West Palm Beach, Orlando, Tampa, Naples. FrancoPhare.",
         contenu, actif="meteo"))
 
     # ---------------------------------------------------------- accueil
@@ -826,13 +829,13 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
         for c in grandes_cats)
     nb_epingles = len(points)
     contenu = f"""<div class="hero-photo">
-<img src="/photo-plage.jpg" alt="La plage de la Floride vue du ciel : le sable blanc et l'océan turquoise">
+<img src="/photo-plage.jpg" alt="La plage vue du ciel : le sable blanc et l'océan turquoise">
 <div class="hero-texte">
-<h1>Le guide des francophones en Floride</h1>
+<h1>Le guide des francophones</h1>
 <p class="sous">Des commerces et des services où l'on parle votre langue, partout dans le sud, autour de vous.</p>
 <form class="hero-recherche" action="/repertoire.html" method="get">
 <input type="search" name="q" placeholder="Quoi ? Restaurant, avocat, garage…" aria-label="Quoi">
-<select name="v" aria-label="Où"><option value="">Partout en Floride</option>{opts_vil_hero}</select>
+<select name="v" aria-label="Où"><option value="">Partout</option>{opts_vil_hero}</select>
 <button class="btn" type="submit">Rechercher</button>
 </form>
 <div class="hero-chips">{chips}</div>
@@ -841,11 +844,11 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
 </div>
 <a class="carte-banniere" href="/carte.html">
 <span class="cb-titre">🗺️ La carte des francophones</span>
-<span class="cb-texte">{nb_epingles} entreprises épinglées sur la carte de la Floride — touchez pour l'ouvrir, avec le filtre par rayon autour de vous.</span>
+<span class="cb-texte">{nb_epingles} entreprises épinglées sur la carte — touchez pour l'ouvrir, avec le filtre par rayon autour de vous.</span>
 <span class="cb-cta">Ouvrir la carte →</span>
 </a>
 <h2>Prochains événements</h2>
-<div class="grille" id="prochains"></div>
+<div class="defile" id="prochains"></div>
 <p><a href="/evenements.html">Tous les événements →</a></p>
 <h2>Parcourir</h2>
 <div class="grille-app">
@@ -858,7 +861,7 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
 </div>
 <h2>FrancoPhare, c'est quoi?</h2>
 <div class="grille">
-<article class="carte"><h3>On vous accueille en français</h3><p class="note">Des commerces et des services où l'on parle votre langue, partout dans le sud de la Floride.</p></article>
+<article class="carte"><h3>On vous accueille en français</h3><p class="note">Des commerces et des services où l'on parle votre langue, partout dans le sud.</p></article>
 <article class="carte"><h3>Près de vous</h3><p class="note">Une carte des environs et, dans l'application, le tri par distance pour trouver ce qu'il vous faut autour de vous.</p></article>
 <article class="carte"><h3>La communauté</h3><p class="note">Événements, groupes d'échange, journaux francophones et petites annonces immobilières entre particuliers.</p></article>
 </div>
@@ -875,15 +878,15 @@ var EVT={evt_json};
 (function(){{
   var zone=document.getElementById('prochains'); if(!zone) return;
   var ajd=new Date(); ajd.setHours(0,0,0,0);
-  var liste=EVT.filter(function(e){{return new Date(e.fin+'T23:59:59')>=ajd;}}).slice(0,3);
+  var liste=EVT.filter(function(e){{return new Date(e.fin+'T23:59:59')>=ajd;}}).slice(0,6);
   zone.innerHTML=liste.map(function(e){{
     return '<a class="carte" href="/evenements.html">'+(e.img?'<img src="'+esc(e.img)+'" alt="" loading="lazy">':'<div class="sans-photo">'+e.ini+'</div>')+'<p class="evt-date">'+esc(e.label)+(e.heure?' · '+esc(e.heure):'')+'</p><h3>'+esc(e.nom)+'</h3><p class="ville">'+esc(e.lieu)+'</p></a>';
   }}).join('')||'<p class="note">Aucun événement à venir pour le moment.</p>';
 }})();
 </script>"""
     ecrire("index.html", page(
-        "FrancoPhare — Le guide des francophones en Floride",
-        f"FrancoPhare : le guide des francophones en Floride. {len(entreprises)} commerces et services où l'on vous accueille en français, carte, événements, immobilier, météo, groupes et journaux.",
+        "FrancoPhare — Le guide des francophones",
+        f"FrancoPhare : le guide des francophones. {len(entreprises)} commerces et services où l'on vous accueille en français, carte, événements, immobilier, météo, groupes et journaux.",
         contenu, actif="accueil"))
 
     # ---------------------------------------------------------- sitemap
