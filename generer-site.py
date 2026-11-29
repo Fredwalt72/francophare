@@ -202,6 +202,10 @@ text-decoration:none;color:inherit;display:block}
 .hero-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
 .hero-chips a{background:#fff;color:var(--petrole-fonce);text-decoration:none;font-weight:600;padding:8px 13px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .hero-chips a .n{background:var(--petrole);color:#fff;border-radius:999px;padding:1px 8px;margin-left:5px;font-size:.85em}
+.grille-app{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tuile-app{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:16px 8px;text-align:center;text-decoration:none;color:var(--texte);display:block;box-shadow:0 1px 3px rgba(7,65,79,.08)}
+.tuile-app .ic{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;background:#E1EEF0;font-size:26px;margin:0 auto 6px}
+.tuile-app .lb{font-weight:600;font-size:.95rem}
 .carte-banniere{display:block;background:var(--petrole);color:#fff;text-decoration:none;border-radius:12px;padding:18px;margin:14px 0 4px}
 .carte-banniere .cb-titre{display:block;font-size:1.25rem;font-weight:800;margin-bottom:4px}
 .carte-banniere .cb-texte{display:block;opacity:.92}
@@ -838,15 +842,15 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
 <h2>Prochains événements</h2>
 <div class="grille" id="prochains"></div>
 <p><a href="/evenements.html">Tous les événements →</a></p>
-<h2>Explorer FrancoPhare</h2>
-<div class="sections">
-<a class="carte-section" href="/repertoire.html"><h3>Répertoire</h3><p><span class="n">{len(entreprises)}</span> entreprises</p></a>
-<a class="carte-section" href="/carte.html"><h3>Carte</h3><p><span class="n">{len(points)}</span> épingles</p></a>
-<a class="carte-section" href="/evenements.html"><h3>Événements</h3><p><span class="n">{len(evenements)}</span> à venir</p></a>
-<a class="carte-section" href="/immobilier.html"><h3>Immobilier</h3><p><span class="n">{len(vendre)}</span> à vendre · <span class="n">{len(louer)}</span> à louer</p></a>
-<a class="carte-section" href="/meteo.html"><h3>Météo</h3><p>6 villes, en direct</p></a>
-<a class="carte-section" href="/groupes.html"><h3>Groupes</h3><p><span class="n">{len(groupes)}</span> communautés Facebook</p></a>
-<a class="carte-section" href="/journaux.html"><h3>Journaux</h3><p><span class="n">{len(journaux)}</span> médias en français</p></a>
+<h2>Parcourir</h2>
+<div class="grille-app">
+<a class="tuile-app" href="/repertoire.html"><span class="ic">💼</span><span class="lb">Répertoire</span></a>
+<a class="tuile-app" href="/carte.html"><span class="ic">🗺️</span><span class="lb">Carte</span></a>
+<a class="tuile-app" href="/evenements.html"><span class="ic">🎟️</span><span class="lb">Événements</span></a>
+<a class="tuile-app" href="/immobilier.html"><span class="ic">🏠</span><span class="lb">Immobilier</span></a>
+<a class="tuile-app" href="/meteo.html"><span class="ic">🌤️</span><span class="lb">Météo</span></a>
+<a class="tuile-app" href="/groupes.html"><span class="ic">👥</span><span class="lb">Groupes</span></a>
+<a class="tuile-app" href="/journaux.html"><span class="ic">📰</span><span class="lb">Journaux</span></a>
 </div>
 <h2>FrancoPhare, c'est quoi?</h2>
 <div class="grille">
