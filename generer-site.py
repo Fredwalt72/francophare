@@ -189,21 +189,22 @@ text-decoration:none;color:inherit;display:block}
 .carte .cat{color:var(--soleil);font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.4px}
 .carte .ville{color:var(--muted);font-size:.95rem}
 .carte .note{font-size:.95rem;margin-top:6px}
-.carte img{width:100%;height:150px;object-fit:cover;border-radius:8px;margin-bottom:10px}
+.carte img{width:100%;height:150px;object-fit:contain;background:#fff;border-radius:8px;margin-bottom:10px}
+.photo-accueil{width:100%;height:auto;border-radius:12px;display:block;margin:6px 0 4px}
 .badge{display:inline-block;background:var(--petrole);color:#fff;font-size:.8rem;font-weight:700;
 padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
 .badge.verifie{background:#2e7d32}
 .fiche{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:22px}
 .fiche .cat{color:var(--soleil);font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.4px}
 .fiche h1{margin-top:4px}
-.fiche img.hero{width:100%;max-height:320px;object-fit:cover;border-radius:10px;margin:14px 0}
+.fiche img.hero{width:100%;max-height:320px;object-fit:contain;border-radius:10px;margin:14px 0}
 .fiche dl{display:grid;grid-template-columns:130px 1fr;gap:6px 14px;margin:16px 0}
 .fiche dt{color:var(--muted);font-size:.92rem}
 .fiche dd{overflow-wrap:anywhere}
 .fiche .desc{margin:14px 0;white-space:pre-line}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
 .galerie{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:14px}
-.galerie img{width:100%;height:130px;object-fit:cover;border-radius:8px}
+.galerie img{width:100%;height:130px;object-fit:contain;background:#fff;border-radius:8px}
 .liste-liens{list-style:none}
 .liste-liens li{margin:8px 0}
 .liste-liens a{font-weight:600}
@@ -778,14 +779,6 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
         contenu, actif="meteo"))
 
     # ---------------------------------------------------------- accueil
-    def _img_ok(u):
-        return u.lower().split("?")[0].endswith((".jpg", ".jpeg", ".png"))
-    ved = [e for e in entreprises if e["image"] and _img_ok(e["image"])]
-    if len(ved) < 6:
-        ved = [e for e in entreprises if e["image"]]
-    ved_json = json.dumps([{"n": e["nom"], "c": e["categorie"], "v": e["ville"],
-                            "s": e["slug"], "img": e["image"]} for e in ved],
-                          ensure_ascii=False)
     evt_json = json.dumps([{
         "nom": e["nom"], "lieu": e["lieu"], "heure": e["heure"],
         "debut": e["debut"].isoformat(), "fin": e["fin"].isoformat(),
@@ -805,11 +798,10 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
 <button class="btn" type="submit">Rechercher</button>
 </form>
 </div>
+<img class="photo-accueil" src="/accueil-floride.jpg" alt="La côte de la Floride : l'Intracoastal, les palmiers et l'océan">
 <h2>En ce moment à Fort Lauderdale</h2>
 <div class="meteo-bande" id="meteo-accueil"><span class="note">Chargement de la météo…</span></div>
 <p style="margin-top:8px"><a href="/meteo.html">La météo des autres villes de Floride →</a></p>
-<h2>Entreprises en vedette</h2>
-<a class="vedette-zone" id="vedette" href="/repertoire.html"><div class="txt">Chargement…</div></a>
 <h2>Prochains événements</h2>
 <div class="grille" id="prochains"></div>
 <p><a href="/evenements.html">Tous les événements →</a></p>
@@ -838,22 +830,6 @@ fetch("{url_meteo_fll}").then(function(r){{return r.json();}}).then(function(v){
 }}).catch(function(){{
   document.getElementById('meteo-accueil').innerHTML='<span class="note">Météo momentanément indisponible — <a href="/meteo.html">voir la page Météo</a>.</span>';
 }});
-var VED={ved_json};
-(function(){{
-  var zone=document.getElementById('vedette'); if(!zone||!VED.length) return;
-  for(var i=VED.length-1;i>0;i--){{var j=Math.floor(Math.random()*(i+1));var t=VED[i];VED[i]=VED[j];VED[j]=t;}}
-  var idx=0;
-  function montrer(){{
-    var e=VED[idx%VED.length]; idx++;
-    zone.style.opacity=0;
-    setTimeout(function(){{
-      zone.href='/entreprises/'+e.s+'.html';
-      zone.innerHTML='<img src="'+esc(e.img)+'" alt=""><div class="txt"><span class="cat">'+esc(e.c)+'</span><h3>'+esc(e.n)+'</h3><p class="ville">'+esc(e.v)+'</p></div>';
-      zone.style.opacity=1;
-    }},400);
-  }}
-  montrer(); setInterval(montrer,5000);
-}})();
 var EVT={evt_json};
 (function(){{
   var zone=document.getElementById('prochains'); if(!zone) return;
