@@ -18,6 +18,7 @@ Pages produites :
   immobilier/<slug>.html   une page par annonce
   sitemap.xml, robots.txt, styles.css
 """
+import hashlib
 import json
 import re
 import subprocess
@@ -239,6 +240,9 @@ footer p{margin-top:6px}
 @media (max-width:560px){.fiche dl{grid-template-columns:1fr;gap:0}.fiche dt{margin-top:8px}}
 """
 
+CSS_V = hashlib.md5(CSS.encode("utf-8")).hexdigest()[:8]
+
+
 def page(titre, description, contenu, actif="", og_image=""):
     og = (f'<meta property="og:image" content="{ech(og_image)}">\n' if og_image else "")
     return f"""<!DOCTYPE html>
@@ -252,7 +256,7 @@ def page(titre, description, contenu, actif="", og_image=""):
 <meta property="og:description" content="{ech(description)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FrancoPhare">
-{og}<link rel="stylesheet" href="/styles.css">
+{og}<link rel="stylesheet" href="/styles.css?v={CSS_V}">
 </head>
 <body>
 <header class="site"><div class="barre">
@@ -804,6 +808,7 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
     # ---------------------------------------------------------- accueil
     evt_json = json.dumps([{
         "nom": e["nom"], "lieu": e["lieu"], "heure": e["heure"],
+        "img": e["image"], "ini": initiales(e["nom"]),
         "debut": e["debut"].isoformat(), "fin": e["fin"].isoformat(),
         "label": date_fr(e["debut"].strftime("%d/%m/%Y")) + (
             " au " + date_fr(e["fin"].strftime("%d/%m/%Y")) if e["fin"] != e["debut"] else ""),
@@ -819,7 +824,7 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
         for c in grandes_cats)
     nb_epingles = len(points)
     contenu = f"""<div class="hero-photo">
-<img src="/photo-accueil.jpg" alt="La côte de la Floride vue du ciel : l'Intracoastal, les palmiers et l'océan">
+<img src="/photo-plage.jpg" alt="La plage de la Floride vue du ciel : le sable blanc et l'océan turquoise">
 <div class="hero-texte">
 <h1>Le guide des francophones en Floride</h1>
 <p class="sous">Des commerces et des services où l'on parle votre langue, partout dans le sud, autour de vous.</p>
@@ -873,7 +878,7 @@ var EVT={evt_json};
   var ajd=new Date(); ajd.setHours(0,0,0,0);
   var liste=EVT.filter(function(e){{return new Date(e.fin+'T23:59:59')>=ajd;}}).slice(0,3);
   zone.innerHTML=liste.map(function(e){{
-    return '<a class="carte" href="/evenements.html"><p class="evt-date">'+esc(e.label)+(e.heure?' · '+esc(e.heure):'')+'</p><h3>'+esc(e.nom)+'</h3><p class="ville">'+esc(e.lieu)+'</p></a>';
+    return '<a class="carte" href="/evenements.html">'+(e.img?'<img src="'+esc(e.img)+'" alt="" loading="lazy">':'<div class="sans-photo">'+e.ini+'</div>')+'<p class="evt-date">'+esc(e.label)+(e.heure?' · '+esc(e.heure):'')+'</p><h3>'+esc(e.nom)+'</h3><p class="ville">'+esc(e.lieu)+'</p></a>';
   }}).join('')||'<p class="note">Aucun événement à venir pour le moment.</p>';
 }})();
 </script>"""
