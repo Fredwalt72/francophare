@@ -249,7 +249,13 @@ CSS_V = hashlib.md5(CSS.encode("utf-8")).hexdigest()[:8]
 
 
 def page(titre, description, contenu, actif="", og_image=""):
-    og = (f'<meta property="og:image" content="{ech(og_image)}">\n' if og_image else "")
+    if not og_image:
+        og_image = f"{BASE_URL}/partage.jpg"
+    og = f'<meta property="og:image" content="{ech(og_image)}">\n'
+    if og_image.endswith("partage.jpg"):
+        og += ('<meta property="og:image:width" content="1200">\n'
+               '<meta property="og:image:height" content="630">\n')
+    og += '<meta name="twitter:card" content="summary_large_image">\n'
     return f"""<!DOCTYPE html>
 <html lang="fr">
 <head>
