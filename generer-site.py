@@ -206,7 +206,7 @@ text-decoration:none;color:inherit;display:block}
 .hero-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
 .hero-chips a{background:#fff;color:var(--petrole-fonce);text-decoration:none;font-weight:600;padding:8px 13px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .hero-chips a .n{background:var(--petrole);color:#fff;border-radius:999px;padding:1px 8px;margin-left:5px;font-size:.85em}
-.grille-app{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.grille-app{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 @media (max-width:640px){.tuile-app{padding:10px 4px}.tuile-app .ic{width:42px;height:42px;font-size:21px}.tuile-app .lb{font-size:.8rem}}
 .defile{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
 .defile .carte{flex:0 0 270px;scroll-snap-align:start}
@@ -442,6 +442,20 @@ def main():
               page(f"Commerces francophones à {v} | FrancoPhare",
                    f"Commerces et services francophones à {v} : {len(items)} adresses du guide FrancoPhare.",
                    contenu))
+
+    # ---------------------------------------------------------- transport
+    contenu = """<h1>Transport de véhicules</h1>
+<p class="sous-titre">Un véhicule à faire transporter sur une remorque, ou une place libre sur la tienne ? Le babillard Transport de FrancoPhare jumelle les deux, entre francophones.</p>
+<div class="grille">
+<article class="carte"><h3>J'ai de la place pour transporter un véhicule</h3><p class="note">Ta remorque a de la place libre sur un trajet ? Crée ton annonce dans l'espace des offres de l'application.</p></article>
+<article class="carte"><h3>Je veux faire transporter mon véhicule</h3><p class="note">Tu cherches quelqu'un pour transporter ton véhicule ? Crée ton annonce dans l'espace des demandes de l'application.</p></article>
+</div>
+<p>Les annonces sont anonymes : seul le trajet, la date et le rayon s'affichent — jamais un nom ni un téléphone. Aucun prix n'est affiché : il se discute en privé, après le contact. Les coordonnées ne sont montrées qu'aux comptes entreprise validés par notre équipe.</p>
+<p>Les annonces se créent et se consultent dans l'application FrancoPhare, bientôt sur l'App Store et Google Play.</p>"""
+    ecrire("transport.html", page(
+        "Transport de véhicules | FrancoPhare",
+        "Le babillard Transport de FrancoPhare : faire transporter un véhicule sur une remorque, ou offrir une place libre sur la sienne. Annonces anonymes entre francophones.",
+        contenu, actif=""))
 
     # ---------------------------------------------------------- accueil (répertoire)
     nb_cat = {c: sum(1 for e in entreprises if e["categorie"] == c) for c in categories}
@@ -860,6 +874,8 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
 <a class="tuile-app" href="/immobilier.html"><span class="ic">🏠</span><span class="lb">Immobilier</span></a>
 <a class="tuile-app" href="/groupes.html"><span class="ic">👥</span><span class="lb">Groupes</span></a>
 <a class="tuile-app" href="/journaux.html"><span class="ic">📰</span><span class="lb">Journaux</span></a>
+<a class="tuile-app" href="/meteo.html"><span class="ic">🌤️</span><span class="lb">Météo</span></a>
+<a class="tuile-app" href="/transport.html"><span class="ic">🚗</span><span class="lb">Transport</span></a>
 </div>
 <h2>FrancoPhare, c'est quoi?</h2>
 <div class="grille">
@@ -893,7 +909,7 @@ var EVT={evt_json};
 
     # ---------------------------------------------------------- sitemap
     urls = ["/", "/repertoire.html", "/carte.html", "/evenements.html", "/immobilier.html",
-            "/meteo.html", "/groupes.html", "/journaux.html",
+            "/meteo.html", "/groupes.html", "/journaux.html", "/transport.html",
             "/suppression-compte.html"]
     urls += [f"/entreprises/{e['slug']}.html" for e in entreprises]
     urls += [f"/categories/{cat_slug[c]}.html" for c in categories]
