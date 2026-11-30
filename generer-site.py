@@ -447,8 +447,8 @@ def main():
     contenu = """<h1>Transport de véhicules</h1>
 <p class="sous-titre">Un véhicule à faire transporter sur une remorque, ou une place libre sur la tienne ? Le babillard Transport de FrancoPhare jumelle les deux, entre francophones.</p>
 <div class="grille">
-<article class="carte"><h3>J'ai de la place pour transporter un véhicule</h3><p class="note">Ta remorque a de la place libre sur un trajet ? Crée ton annonce dans l'espace des offres de l'application.</p></article>
-<article class="carte"><h3>Je veux faire transporter mon véhicule</h3><p class="note">Tu cherches quelqu'un pour transporter ton véhicule ? Crée ton annonce dans l'espace des demandes de l'application.</p></article>
+<article class="carte"><img src="/transport-offre.png" alt="" style="width:110px;height:110px;object-fit:contain;display:block;margin:0 auto 8px"><h3>J'ai de la place pour transporter un véhicule</h3><p class="note">Ta remorque a de la place libre sur un trajet ? Crée ton annonce dans l'espace des offres de l'application.</p></article>
+<article class="carte"><img src="/transport-demande.png" alt="" style="width:110px;height:110px;object-fit:contain;display:block;margin:0 auto 8px"><h3>Je veux faire transporter mon véhicule</h3><p class="note">Tu cherches quelqu'un pour transporter ton véhicule ? Crée ton annonce dans l'espace des demandes de l'application.</p></article>
 </div>
 <p>Les annonces sont anonymes : seul le trajet, la date et le rayon s'affichent — jamais un nom ni un téléphone. Aucun prix n'est affiché : il se discute en privé, après le contact. Les coordonnées ne sont montrées qu'aux comptes entreprise validés par notre équipe.</p>
 <p>Les annonces se créent et se consultent dans l'application FrancoPhare, bientôt sur l'App Store et Google Play.</p>"""
