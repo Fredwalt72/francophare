@@ -116,3 +116,13 @@ footer{background:var(--petrole-fonce);color:#fff;padding:28px 16px;text-align:c
 footer a{color:var(--soleil)}
 footer p{margin-top:6px}
 @media (max-width:560px){.fiche dl{grid-template-columns:1fr;gap:0}.fiche dt{margin-top:8px}}
+.bandeau-defilant{background:var(--soleil);color:#20303a;overflow:hidden;white-space:nowrap}
+.bandeau-defilant .piste{display:inline-flex;gap:56px;padding:6px 0;animation:defile 30s linear infinite;will-change:transform}
+.bandeau-defilant .seg{display:inline-flex;align-items:center;gap:8px;font-size:.92rem;font-weight:600}
+.bandeau-defilant .seg img{width:28px;height:28px;border-radius:6px;object-fit:cover}
+@keyframes defile{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.accueil-plein{position:fixed;inset:0;background:rgba(8,42,54,.74);display:flex;align-items:center;justify-content:center;z-index:60;padding:18px}
+.accueil-plein[hidden]{display:none}
+.accueil-plein .carte{background:#fff;color:#20303a;max-width:520px;border-radius:14px;padding:26px 24px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.accueil-plein .carte p{font-size:1.05rem;line-height:1.55}
+.accueil-plein .carte button{margin-top:16px;background:var(--petrole);color:#fff;border:0;border-radius:8px;padding:10px 24px;font-size:1rem;cursor:pointer}

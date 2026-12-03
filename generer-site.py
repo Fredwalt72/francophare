@@ -6,7 +6,8 @@
 Usage : python3 generer-site.py
 Ne publie RIEN : tout est écrit localement dans le dépôt. Aucun git push ici.
 
-Onglets lus : REPERTOIRE, Evenements, Vendre, Louer.
+Onglets lus : REPERTOIRE, Evenements, Vendre, Louer, Groupes, Journaux, Config
+(Config = bandeau défilant + message d'accueil, les mêmes clés que l'app).
 Pages produites :
   index.html               répertoire (recherche + filtres catégorie / ville)
   entreprises/<slug>.html  une page par entreprise (309)
@@ -244,9 +245,80 @@ footer{background:var(--petrole-fonce);color:#fff;padding:28px 16px;text-align:c
 footer a{color:var(--soleil)}
 footer p{margin-top:6px}
 @media (max-width:560px){.fiche dl{grid-template-columns:1fr;gap:0}.fiche dt{margin-top:8px}}
+.bandeau-defilant{background:var(--soleil);color:#20303a;overflow:hidden;white-space:nowrap}
+.bandeau-defilant .piste{display:inline-flex;gap:56px;padding:6px 0;animation:defile 30s linear infinite;will-change:transform}
+.bandeau-defilant .seg{display:inline-flex;align-items:center;gap:8px;font-size:.92rem;font-weight:600}
+.bandeau-defilant .seg img{width:28px;height:28px;border-radius:6px;object-fit:cover}
+@keyframes defile{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.accueil-plein{position:fixed;inset:0;background:rgba(8,42,54,.74);display:flex;align-items:center;justify-content:center;z-index:60;padding:18px}
+.accueil-plein[hidden]{display:none}
+.accueil-plein .carte{background:#fff;color:#20303a;max-width:520px;border-radius:14px;padding:26px 24px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.accueil-plein .carte p{font-size:1.05rem;line-height:1.55}
+.accueil-plein .carte button{margin-top:16px;background:var(--petrole);color:#fff;border:0;border-radius:8px;padding:10px 24px;font-size:1rem;cursor:pointer}
 """
 
 CSS_V = hashlib.md5(CSS.encode("utf-8")).hexdigest()[:8]
+
+# Bandeau défilant et message d'accueil : alimentés par l'onglet Config du
+# classeur, exactement comme l'application (annexion site <-> app, 2026-12-03).
+BANDEAU_HTML = ""
+ACCUEIL_HTML = ""
+
+
+def construire_bandeau(config):
+    """Segments du bandeau : MessageAccueil (maison) d'abord, puis chaque ligne
+    de BandeauCommanditaires (« url https de la photo | texte » : la photo
+    défile AVEC le texte ; ligne sans « | » ou URL non https = texte seul)."""
+    segments = []
+    maison = (config.get("MessageAccueil") or "").strip()
+    if maison:
+        segments.append((None, maison))
+    for ligne in (config.get("BandeauCommanditaires") or "").splitlines():
+        ligne = ligne.strip()
+        if not ligne:
+            continue
+        if "|" in ligne:
+            url, texte = ligne.split("|", 1)
+            url, texte = url.strip(), texte.strip()
+            if not texte:
+                continue
+            segments.append((url if url.startswith("https://") else None, texte))
+        else:
+            segments.append((None, ligne))
+    if not segments:
+        return ""
+
+    def seg_html(seg):
+        url, texte = seg
+        img = f'<img src="{ech(url)}" alt="">' if url else ""
+        return f'<span class="seg">{img}{ech(texte)}</span>'
+
+    piste = "".join(seg_html(s) for s in segments)
+    total = sum(len(t) for _, t in segments)
+    duree = max(12, int(total * 0.28))
+    return (f'<div class="bandeau-defilant"><div class="piste" '
+            f'style="animation-duration:{duree}s">{piste}{piste}</div></div>')
+
+
+def construire_accueil(config):
+    """Message d'accueil (MessagePleinEcran) montré à l'entrée de la page
+    d'accueil du site, une fois par session, comme à l'ouverture de l'app."""
+    texte = (config.get("MessagePleinEcran") or "").strip()
+    if not texte:
+        return ""
+    bouton = (config.get("BoutonPleinEcran") or "").strip() or "Entrer"
+    return f"""<div class="accueil-plein" id="accueilPlein" hidden>
+<div class="carte"><p>{ech(texte)}</p>
+<button type="button" id="accueilPleinBtn">{ech(bouton)}</button></div></div>
+<script>
+try{{
+if(!sessionStorage.getItem("fp_accueil_vu")){{
+var a=document.getElementById("accueilPlein");a.hidden=false;
+document.getElementById("accueilPleinBtn").addEventListener("click",function(){{
+a.hidden=true;sessionStorage.setItem("fp_accueil_vu","1");}});
+}}
+}}catch(e){{}}
+</script>"""
 
 
 def page(titre, description, contenu, actif="", og_image=""):
@@ -283,7 +355,7 @@ def page(titre, description, contenu, actif="", og_image=""):
 <a href="/groupes.html" class="{'actif' if actif=='groupes' else ''}">Groupes</a>
 <a href="/journaux.html" class="{'actif' if actif=='journaux' else ''}">Journaux</a>
 </nav></div></header>
-<div class="bandeau-app"><div class="int">
+{BANDEAU_HTML}<div class="bandeau-app"><div class="int">
 <p><strong>Bientôt sur l'App Store et Google Play.</strong> Créez votre compte dans l'application FrancoPhare pour gérer votre fiche.</p>
 <div class="btns"><a class="btn" href="{FB_URL}">Suivre FrancoPhare sur Facebook</a></div>
 </div></div>
@@ -295,7 +367,7 @@ def page(titre, description, contenu, actif="", og_image=""):
 <p>Une question, un commerce à proposer ? <a href="mailto:{CONTACT}">{CONTACT}</a></p>
 <p>FrancoPhare est une application de <a href="https://fredwalt72.github.io/">Waltzing Technologie</a>, Roberval, Québec, Canada.</p>
 </footer>
-</body>
+{ACCUEIL_HTML}</body>
 </html>
 """
 
@@ -348,6 +420,12 @@ def main():
     _, lou = lire_onglet("Louer")
     _, grp = lire_onglet("Groupes")
     _, jrn = lire_onglet("Journaux")
+    _, cfg = lire_onglet("Config")
+    config = {(r.get("Cle") or "").strip(): (r.get("Valeur") or "") for r in cfg}
+    global BANDEAU_HTML, ACCUEIL_HTML
+    BANDEAU_HTML = construire_bandeau(config)
+    accueil_html = construire_accueil(config)
+    ACCUEIL_HTML = ""
 
     slugs = Slugs()
     entreprises = []
@@ -367,8 +445,8 @@ def main():
             "courriel": (r.get("Courriel") or "").strip(),
             "site": (r.get("Site Internet") or "").strip(),
             "verifie": (r.get("Vérifié") or "").strip().lower() == "oui",
-            "lat": (r.get("Latitude") or "").strip(),
-            "lng": (r.get("Longitude") or "").strip(),
+            "lat": (r.get("Latitude") or "").strip().replace(",", "."),
+            "lng": (r.get("Longitude") or "").strip().replace(",", "."),
             "lien_google": (r.get("Lien Google") or "").strip(),
         })
     for e in entreprises:
@@ -902,10 +980,12 @@ var EVT={evt_json};
   }}).join('')||'<p class="note">Aucun événement à venir pour le moment.</p>';
 }})();
 </script>"""
+    ACCUEIL_HTML = accueil_html
     ecrire("index.html", page(
         "FrancoPhare — Le guide des francophones",
         f"FrancoPhare : le guide des francophones. {len(entreprises)} commerces et services où l'on vous accueille en français, carte, événements, immobilier, météo, groupes et journaux.",
         contenu, actif="accueil"))
+    ACCUEIL_HTML = ""
 
     # ---------------------------------------------------------- sitemap
     urls = ["/", "/repertoire.html", "/carte.html", "/evenements.html", "/immobilier.html",
