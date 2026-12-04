@@ -341,6 +341,14 @@ def page(titre, description, contenu, actif="", og_image=""):
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FrancoPhare">
 {og}<link rel="stylesheet" href="/styles.css?v={CSS_V}">
+<!-- Google Analytics (GA4) — propriété FrancoPhare, ajoutée le 2026-12-03 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-VNRCF1794F"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){{dataLayer.push(arguments);}}
+gtag('js', new Date());
+gtag('config', 'G-VNRCF1794F');
+</script>
 </head>
 <body>
 <header class="site"><div class="barre">
