@@ -221,6 +221,8 @@ text-decoration:none;color:inherit;display:block}
 .badge{display:inline-block;background:var(--petrole);color:#fff;font-size:.8rem;font-weight:700;
 padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
 .badge.verifie{background:#2e7d32}
+.badge.pionnier{background:#E8A33D;color:#3a2703}
+.badge.pionnier img{width:14px;height:14px;vertical-align:-2px;margin-right:3px}
 .fiche{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:22px}
 .fiche .cat{color:var(--soleil);font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.4px}
 .fiche h1{margin-top:4px}
@@ -399,9 +401,10 @@ def carte_entreprise(e):
     img = visuel(e.get("image"), e["nom"])
     note = f'<p class="note">{ech(e["note"])}</p>' if e.get("note") else ""
     verifie = ' <span class="badge verifie">✓ Vérifié</span>' if e.get("verifie") else ""
+    pionnier = ' <span class="badge pionnier"><img src="/badge-pionnier.png" alt="">Pionnier</span>' if e.get("pionnier") else ""
     return (f'<a class="carte" href="/entreprises/{e["slug"]}.html">{img}'
             f'<span class="cat">{ech(e["categorie"])}</span>'
-            f'<h3>{ech(e["nom"])}{verifie}</h3>'
+            f'<h3>{ech(e["nom"])}{verifie}{pionnier}</h3>'
             f'<p class="ville">{ech(e["ville"])}</p>{note}</a>')
 
 def liens_entreprise(e):
@@ -453,6 +456,7 @@ def main():
             "courriel": (r.get("Courriel") or "").strip(),
             "site": (r.get("Site Internet") or "").strip(),
             "verifie": (r.get("Vérifié") or "").strip().lower() == "oui",
+            "pionnier": (r.get("Pionnier") or "").strip().lower() == "oui",
             "lat": (r.get("Latitude") or "").strip().replace(",", "."),
             "lng": (r.get("Longitude") or "").strip().replace(",", "."),
             "lien_google": (r.get("Lien Google") or "").strip(),
@@ -486,6 +490,7 @@ def main():
         if e["langue"]:
             lignes.append(f"<dt>Langue</dt><dd>{ech(e['langue'])}</dd>")
         verifie = ' <span class="badge verifie">✓ Vérifié</span>' if e["verifie"] else ""
+        pionnier = ' <span class="badge pionnier"><img src="/badge-pionnier.png" alt="">Pionnier</span>' if e.get("pionnier") else ""
         img = f'<img class="hero" src="{ech(e["image"])}" alt="{ech(e["nom"])}" loading="lazy">' if e["image"] else ""
         desc = f'<p class="desc">{ech(e["note"])}</p>' if e["note"] else ""
         titre = f"{e['nom']} — {e['ville']} | FrancoPhare" if e["ville"] else f"{e['nom']} | FrancoPhare"
@@ -495,7 +500,7 @@ def main():
         contenu = f"""<p><a href="/repertoire.html">← Répertoire</a> · <a href="/categories/{cat_slug[e['categorie']]}.html">{ech(e['categorie'])}</a></p>
 <div class="fiche">
 <span class="cat">{ech(e['categorie'])}</span>
-<h1>{ech(e['nom'])}{verifie}</h1>
+<h1>{ech(e['nom'])}{verifie}{pionnier}</h1>
 {img}{desc}
 <dl>{''.join(lignes)}</dl>
 <div class="actions">{liens_entreprise(e)}</div>
@@ -506,7 +511,7 @@ def main():
     # ---------------------------------------------------------- pages catégorie
     for c in categories:
         items = [e for e in entreprises if e["categorie"] == c]
-        items.sort(key=lambda e: (e["ville"], e["nom"]))
+        items.sort(key=lambda e: (not e["verifie"], e["ville"], e["nom"]))
         cartes = "".join(carte_entreprise(e) for e in items)
         contenu = f"""<h1>{ech(c)}</h1>
 <p class="sous-titre">{len(items)} entreprise(s) où l'on vous accueille en français.</p>
@@ -519,7 +524,7 @@ def main():
     # ---------------------------------------------------------- pages ville
     for v in villes:
         items = [e for e in entreprises if e["ville"] == v]
-        items.sort(key=lambda e: (e["categorie"], e["nom"]))
+        items.sort(key=lambda e: (not e["verifie"], e["categorie"], e["nom"]))
         cartes = "".join(carte_entreprise(e) for e in items)
         contenu = f"""<h1>Commerces francophones à {ech(v)}</h1>
 <p class="sous-titre">{len(items)} entreprise(s) à {ech(v)}, où l'on vous accueille en français.</p>
@@ -551,7 +556,7 @@ def main():
     opts_vil = "".join(f'<option value="{ech(v)}">{ech(v)}</option>' for v in villes)
     donnees = [{
         "n": e["nom"], "c": e["categorie"], "v": e["ville"], "s": e["slug"],
-        "note": e["note"], "img": e["image"], "vf": e["verifie"],
+        "note": e["note"], "img": e["image"], "vf": e["verifie"], "pn": e["pionnier"],
     } for e in entreprises]
     donnees_json = json.dumps(donnees, ensure_ascii=False)
     contenu = f"""<h1>Répertoire des francophones</h1>
@@ -582,12 +587,13 @@ function filtrer(){{
     if(t && (e.n+' '+e.c+' '+e.v+' '+(e.note||'')).toLowerCase().indexOf(t)<0) return false;
     return true;
   }});
+  liste.sort(function(a,b){{return (b.vf?1:0)-(a.vf?1:0);}});
   cpt.textContent=liste.length+' résultat(s)';
   res.innerHTML=liste.map(function(e){{
     return '<a class="carte" href="/entreprises/'+e.s+'.html">'
       +(e.img?'<img src="'+esc(e.img)+'" alt="" loading="lazy">':'<span class="sans-photo">'+ini(e.n)+'</span>')
       +'<span class="cat">'+esc(e.c)+'</span>'
-      +'<h3>'+esc(e.n)+(e.vf?' <span class="badge verifie">✓ Vérifié</span>':'')+'</h3>'
+      +'<h3>'+esc(e.n)+(e.vf?' <span class="badge verifie">✓ Vérifié</span>':'')+(e.pn?' <span class="badge pionnier"><img src="/badge-pionnier.png" alt="">Pionnier</span>':'')+'</h3>'
       +'<p class="ville">'+esc(e.v)+'</p>'
       +(e.note?'<p class="note">'+esc(e.note)+'</p>':'')+'</a>';
   }}).join('');
