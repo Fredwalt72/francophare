@@ -336,6 +336,7 @@ def page(titre, description, contenu, actif="", og_image=""):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="/logo.png">
 <title>{ech(titre)}</title>
 <meta name="description" content="{ech(description)}">
 <meta property="og:title" content="{ech(titre)}">
