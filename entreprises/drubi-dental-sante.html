@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">SANTÉ</span>
 <h1>Drubi Dental</h1>
 <img class="hero" src="https://drubidental.com/wp-content/uploads/2019/05/office-pic-now.jpg" alt="Drubi Dental" loading="lazy">
-<dl><dt>Adresse</dt><dd>5359 Lyons Road, Coconut Creek, FL</dd><dt>Téléphone</dt><dd><a href="tel:+19545708870">954 570 8870</a></dd><dt>Courriel</dt><dd><a href="mailto:drubidental@gmail.com">drubidental@gmail.com</a></dd><dt>Site web</dt><dd><a href="https://drubidental.com" rel="noopener" target="_blank">drubidental.com</a></dd></dl>
-<div class="actions"><a class="btn" href="tel:+19545708870">Appeler 954 570 8870</a><a class="btn secondaire" href="https://drubidental.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:drubidental@gmail.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.29671,-80.18669" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Adresse</dt><dd>5359 Lyons Road, Coconut Creek, FL</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDU3MCA4ODcw">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:drubidental@gmail.com">drubidental@gmail.com</a></dd><dt>Site web</dt><dd><a href="https://drubidental.com" rel="noopener" target="_blank">drubidental.com</a></dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDU3MCA4ODcw">Appeler</a><a class="btn secondaire" href="https://drubidental.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:drubidental@gmail.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.29671,-80.18669" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -54,5 +54,18 @@ gtag('config', 'G-VNRCF1794F');
 <p>Une question, un commerce à proposer ? <a href="mailto:contact@francophare.com">contact@francophare.com</a></p>
 <p>FrancoPhare est une application de <a href="https://fredwalt72.github.io/">Waltzing Technologie</a>, Roberval, Québec, Canada.</p>
 </footer>
+<script>
+document.querySelectorAll('.tel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var t=atob(a.dataset.t);
+    var chiffres=t.replace(/\D/g,'');
+    if(chiffres.length===10)chiffres='1'+chiffres;
+    a.textContent=t;
+    a.href='tel:+'+chiffres;
+    a.classList.remove('tel-masque');
+  },{once:true});
+});
+</script>
 </body>
 </html>

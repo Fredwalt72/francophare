@@ -47,8 +47,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">LOISIRS</span>
 <h1>Beach Club Boat Rental</h1>
 <p class="desc">Location de ponton privé — sorties sandbars, BBQ à bord, snorkeling, tours de jour et au coucher du soleil</p>
-<dl><dt>Ville</dt><dd><a href="/villes/saint-sauveur.html">Saint-Sauveur</a></dd><dt>Téléphone</dt><dd><a href="tel:+51496868719543679438">514-968-6871 / 954-367-9438</a></dd><dt>Langue</dt><dd>fr</dd></dl>
-<div class="actions"><a class="btn" href="tel:+51496868719543679438">Appeler 514-968-6871 / 954-367-9438</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/saint-sauveur.html">Saint-Sauveur</a></dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="NTE0LTk2OC02ODcxIC8gOTU0LTM2Ny05NDM4">Afficher le numéro</a></dd><dt>Langue</dt><dd>fr</dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="NTE0LTk2OC02ODcxIC8gOTU0LTM2Ny05NDM4">Appeler</a></div>
 </div>
 </main>
 <footer>
@@ -56,5 +56,18 @@ gtag('config', 'G-VNRCF1794F');
 <p>Une question, un commerce à proposer ? <a href="mailto:contact@francophare.com">contact@francophare.com</a></p>
 <p>FrancoPhare est une application de <a href="https://fredwalt72.github.io/">Waltzing Technologie</a>, Roberval, Québec, Canada.</p>
 </footer>
+<script>
+document.querySelectorAll('.tel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var t=atob(a.dataset.t);
+    var chiffres=t.replace(/\D/g,'');
+    if(chiffres.length===10)chiffres='1'+chiffres;
+    a.textContent=t;
+    a.href='tel:+'+chiffres;
+    a.classList.remove('tel-masque');
+  },{once:true});
+});
+</script>
 </body>
 </html>

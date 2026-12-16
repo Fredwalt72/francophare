@@ -46,8 +46,8 @@ gtag('config', 'G-VNRCF1794F');
 <h1>Condo — Lauderdale Lakes (Hawaiian Gardens)</h1>
 <img class="hero" src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/photos-lauzier-web/A12129087-1.jpg" alt="Condo — Lauderdale Lakes (Hawaiian Gardens)" loading="lazy"><div class="galerie"><img src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/photos-lauzier-web/A12129087-2.jpg" alt="" loading="lazy"><img src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/photos-lauzier-web/A12129087-3.jpg" alt="" loading="lazy"><img src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/photos-lauzier-web/A12129087-4.jpg" alt="" loading="lazy"><img src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/photos-lauzier-web/A12129087-5.jpg" alt="" loading="lazy"></div>
 <p class="desc">Condo de 2 chambres et 2 salles de bain au dernier étage, unité de coin, phase 6 de Hawaiian Gardens. 944 pi². (Annonce d'André Lauzier, Charles Rutenberg Realty — MLS A12129087)</p>
-<dl><dt>Ville</dt><dd>Lauderdale Lakes</dd><dt>Adresse</dt><dd>4805 NW 35th St #601, Lauderdale Lakes, FL 33319</dd><dt>Chambres</dt><dd>2</dd><dt>Agent</dt><dd>André Lauzier</dd><dt>Téléphone</dt><dd><a href="tel:+19543474317">954 347 4317</a></dd><dt>Courriel</dt><dd><a href="mailto:aventurandre@gmail.com">aventurandre@gmail.com</a></dd></dl>
-<div class="actions"><a class="btn" href="tel:+19543474317">Appeler</a><a class="btn secondaire" href="mailto:aventurandre@gmail.com">Écrire au propriétaire</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=4805 NW 35th St #601, Lauderdale Lakes, FL 33319" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd>Lauderdale Lakes</dd><dt>Adresse</dt><dd>4805 NW 35th St #601, Lauderdale Lakes, FL 33319</dd><dt>Chambres</dt><dd>2</dd><dt>Agent</dt><dd>André Lauzier</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDM0NyA0MzE3">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:aventurandre@gmail.com">aventurandre@gmail.com</a></dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDM0NyA0MzE3">Appeler</a><a class="btn secondaire" href="mailto:aventurandre@gmail.com">Écrire au propriétaire</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=4805 NW 35th St #601, Lauderdale Lakes, FL 33319" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -55,5 +55,18 @@ gtag('config', 'G-VNRCF1794F');
 <p>Une question, un commerce à proposer ? <a href="mailto:contact@francophare.com">contact@francophare.com</a></p>
 <p>FrancoPhare est une application de <a href="https://fredwalt72.github.io/">Waltzing Technologie</a>, Roberval, Québec, Canada.</p>
 </footer>
+<script>
+document.querySelectorAll('.tel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var t=atob(a.dataset.t);
+    var chiffres=t.replace(/\D/g,'');
+    if(chiffres.length===10)chiffres='1'+chiffres;
+    a.textContent=t;
+    a.href='tel:+'+chiffres;
+    a.classList.remove('tel-masque');
+  },{once:true});
+});
+</script>
 </body>
 </html>

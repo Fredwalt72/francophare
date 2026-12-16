@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">BEAUTÉ</span>
 <h1>Divine Hair &amp; Spa</h1>
 <img class="hero" src="http://divinehairandspa.com/files/7587/119437-Divine%20Hair%20%26%20Spa_curves.jpg" alt="Divine Hair &amp; Spa" loading="lazy"><p class="desc">Corinne</p>
-<dl><dt>Ville</dt><dd><a href="/villes/fort-lauderdale.html">Fort Lauderdale</a></dd><dt>Adresse</dt><dd>2840 E Commercial Blvd, Fort Lauderdale, FL, USA</dd><dt>Téléphone</dt><dd><a href="tel:+19542492674">954 249 2674</a></dd><dt>Courriel</dt><dd><a href="mailto:valsixty@msn.com">valsixty@msn.com</a></dd></dl>
-<div class="actions"><a class="btn" href="tel:+19542492674">Appeler 954 249 2674</a><a class="btn secondaire" href="mailto:valsixty@msn.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.1896179,-80.1082606" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/fort-lauderdale.html">Fort Lauderdale</a></dd><dt>Adresse</dt><dd>2840 E Commercial Blvd, Fort Lauderdale, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDI0OSAyNjc0">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:valsixty@msn.com">valsixty@msn.com</a></dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDI0OSAyNjc0">Appeler</a><a class="btn secondaire" href="mailto:valsixty@msn.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.1896179,-80.1082606" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -54,5 +54,18 @@ gtag('config', 'G-VNRCF1794F');
 <p>Une question, un commerce à proposer ? <a href="mailto:contact@francophare.com">contact@francophare.com</a></p>
 <p>FrancoPhare est une application de <a href="https://fredwalt72.github.io/">Waltzing Technologie</a>, Roberval, Québec, Canada.</p>
 </footer>
+<script>
+document.querySelectorAll('.tel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var t=atob(a.dataset.t);
+    var chiffres=t.replace(/\D/g,'');
+    if(chiffres.length===10)chiffres='1'+chiffres;
+    a.textContent=t;
+    a.href='tel:+'+chiffres;
+    a.classList.remove('tel-masque');
+  },{once:true});
+});
+</script>
 </body>
 </html>

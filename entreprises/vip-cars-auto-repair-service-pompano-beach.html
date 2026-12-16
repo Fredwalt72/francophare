@@ -47,8 +47,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">AUTOMOBILE</span>
 <h1>VIP Cars Auto Repair &amp; Service</h1>
 <p class="desc">Garage — mécanique générale, pneus, freins, climatisation, diagnostics. Service en français annoncé : appeler avant de se déplacer pour confirmer la présence d'un employé francophone.</p>
-<dl><dt>Ville</dt><dd><a href="/villes/pompano-beach.html">Pompano Beach</a></dd><dt>Adresse</dt><dd>1215 S Dixie Hwy E, Pompano Beach, FL 33060</dd><dt>Téléphone</dt><dd><a href="tel:+19543661737">954-366-1737</a></dd><dt>Langue</dt><dd>fr</dd></dl>
-<div class="actions"><a class="btn" href="tel:+19543661737">Appeler 954-366-1737</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.21447,-80.13175" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/pompano-beach.html">Pompano Beach</a></dd><dt>Adresse</dt><dd>1215 S Dixie Hwy E, Pompano Beach, FL 33060</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0LTM2Ni0xNzM3">Afficher le numéro</a></dd><dt>Langue</dt><dd>fr</dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0LTM2Ni0xNzM3">Appeler</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.21447,-80.13175" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -56,5 +56,18 @@ gtag('config', 'G-VNRCF1794F');
 <p>Une question, un commerce à proposer ? <a href="mailto:contact@francophare.com">contact@francophare.com</a></p>
 <p>FrancoPhare est une application de <a href="https://fredwalt72.github.io/">Waltzing Technologie</a>, Roberval, Québec, Canada.</p>
 </footer>
+<script>
+document.querySelectorAll('.tel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var t=atob(a.dataset.t);
+    var chiffres=t.replace(/\D/g,'');
+    if(chiffres.length===10)chiffres='1'+chiffres;
+    a.textContent=t;
+    a.href='tel:+'+chiffres;
+    a.classList.remove('tel-masque');
+  },{once:true});
+});
+</script>
 </body>
 </html>

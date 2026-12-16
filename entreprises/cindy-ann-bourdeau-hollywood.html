@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">IMMOBILIER</span>
 <h1>Cindy Ann Bourdeau</h1>
 <img class="hero" src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/silhouettes/silhouette-femme.png" alt="Cindy Ann Bourdeau" loading="lazy">
-<dl><dt>Ville</dt><dd><a href="/villes/hollywood.html">Hollywood</a></dd><dt>Adresse</dt><dd>1901 Harrison St, Hollywood, FL, USA</dd><dt>Téléphone</dt><dd><a href="tel:+13052060217">305 206 0217</a></dd><dt>Courriel</dt><dd><a href="mailto:info@cindyannbourdeau.com">info@cindyannbourdeau.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
-<div class="actions"><a class="btn" href="tel:+13052060217">Appeler 305 206 0217</a><a class="btn secondaire" href="mailto:info@cindyannbourdeau.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.010612,-80.145116" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/hollywood.html">Hollywood</a></dd><dt>Adresse</dt><dd>1901 Harrison St, Hollywood, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="MzA1IDIwNiAwMjE3">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:info@cindyannbourdeau.com">info@cindyannbourdeau.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="MzA1IDIwNiAwMjE3">Appeler</a><a class="btn secondaire" href="mailto:info@cindyannbourdeau.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.010612,-80.145116" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -54,5 +54,18 @@ gtag('config', 'G-VNRCF1794F');
 <p>Une question, un commerce à proposer ? <a href="mailto:contact@francophare.com">contact@francophare.com</a></p>
 <p>FrancoPhare est une application de <a href="https://fredwalt72.github.io/">Waltzing Technologie</a>, Roberval, Québec, Canada.</p>
 </footer>
+<script>
+document.querySelectorAll('.tel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var t=atob(a.dataset.t);
+    var chiffres=t.replace(/\D/g,'');
+    if(chiffres.length===10)chiffres='1'+chiffres;
+    a.textContent=t;
+    a.href='tel:+'+chiffres;
+    a.classList.remove('tel-masque');
+  },{once:true});
+});
+</script>
 </body>
 </html>

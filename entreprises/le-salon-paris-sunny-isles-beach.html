@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">BEAUTÉ</span>
 <h1>Le Salon Paris</h1>
 <img class="hero" src="http://static1.squarespace.com/static/5a257cfdcd39c3746f167dec/t/69d6ad746892561c57b53ba2/1775676788709/hair-beauty-salon-sunny-isles-beach.png?format=1500w" alt="Le Salon Paris" loading="lazy">
-<dl><dt>Ville</dt><dd><a href="/villes/sunny-isles-beach.html">Sunny Isles Beach</a></dd><dt>Adresse</dt><dd>18130 Collins Ave, Sunny Isles Beach, FL 33160</dd><dt>Téléphone</dt><dd><a href="tel:+13057059028">+1 (305) 705-9028</a></dd><dt>Courriel</dt><dd><a href="mailto:lesalonsunnyisles@gmail.com">lesalonsunnyisles@gmail.com</a></dd><dt>Site web</dt><dd><a href="https://lesalonsunnyisles.com" rel="noopener" target="_blank">lesalonsunnyisles.com</a></dd></dl>
-<div class="actions"><a class="btn" href="tel:+13057059028">Appeler +1 (305) 705-9028</a><a class="btn secondaire" href="https://lesalonsunnyisles.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:lesalonsunnyisles@gmail.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=25.94432,-80.12219" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/sunny-isles-beach.html">Sunny Isles Beach</a></dd><dt>Adresse</dt><dd>18130 Collins Ave, Sunny Isles Beach, FL 33160</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="KzEgKDMwNSkgNzA1LTkwMjg=">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:lesalonsunnyisles@gmail.com">lesalonsunnyisles@gmail.com</a></dd><dt>Site web</dt><dd><a href="https://lesalonsunnyisles.com" rel="noopener" target="_blank">lesalonsunnyisles.com</a></dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="KzEgKDMwNSkgNzA1LTkwMjg=">Appeler</a><a class="btn secondaire" href="https://lesalonsunnyisles.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:lesalonsunnyisles@gmail.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=25.94432,-80.12219" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -54,5 +54,18 @@ gtag('config', 'G-VNRCF1794F');
 <p>Une question, un commerce à proposer ? <a href="mailto:contact@francophare.com">contact@francophare.com</a></p>
 <p>FrancoPhare est une application de <a href="https://fredwalt72.github.io/">Waltzing Technologie</a>, Roberval, Québec, Canada.</p>
 </footer>
+<script>
+document.querySelectorAll('.tel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var t=atob(a.dataset.t);
+    var chiffres=t.replace(/\D/g,'');
+    if(chiffres.length===10)chiffres='1'+chiffres;
+    a.textContent=t;
+    a.href='tel:+'+chiffres;
+    a.classList.remove('tel-masque');
+  },{once:true});
+});
+</script>
 </body>
 </html>

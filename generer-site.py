@@ -79,6 +79,11 @@ def ech(s):
     return (s or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;") \
         .replace('"', "&quot;")
 
+def tel_masque(tel):
+    """Numéro encodé base64, révélé au clic par JS (anti-robots)."""
+    import base64
+    return base64.b64encode((tel or "").encode()).decode()
+
 def tel_href(tel):
     chiffres = re.sub(r"\D", "", tel or "")
     if not chiffres:
@@ -378,7 +383,20 @@ gtag('config', 'G-VNRCF1794F');
 <p>Une question, un commerce à proposer ? <a href="mailto:{CONTACT}">{CONTACT}</a></p>
 <p>FrancoPhare est une application de <a href="https://fredwalt72.github.io/">Waltzing Technologie</a>, Roberval, Québec, Canada.</p>
 </footer>
-{ACCUEIL_HTML}</body>
+{ACCUEIL_HTML}<script>
+document.querySelectorAll('.tel-masque').forEach(function(a){{
+  a.addEventListener('click',function(ev){{
+    ev.preventDefault();
+    var t=atob(a.dataset.t);
+    var chiffres=t.replace(/\D/g,'');
+    if(chiffres.length===10)chiffres='1'+chiffres;
+    a.textContent=t;
+    a.href='tel:+'+chiffres;
+    a.classList.remove('tel-masque');
+  }},{{once:true}});
+}});
+</script>
+</body>
 </html>
 """
 
@@ -411,7 +429,7 @@ def carte_entreprise(e):
 def liens_entreprise(e):
     out = []
     if e.get("tel"):
-        out.append(f'<a class="btn" href="{tel_href(e["tel"])}">Appeler {ech(e["tel"])}</a>')
+        out.append(f'<a class="btn tel-masque" href="#" data-t="{tel_masque(e["tel"])}">Appeler</a>')
     if e.get("site"):
         out.append(f'<a class="btn secondaire" href="{ech(site_href(e["site"]))}" rel="noopener" target="_blank">Site web</a>')
     if e.get("courriel"):
@@ -483,7 +501,7 @@ def main():
         if e["adresse"]:
             lignes.append(f"<dt>Adresse</dt><dd>{ech(e['adresse'])}</dd>")
         if e["tel"]:
-            lignes.append(f"<dt>Téléphone</dt><dd><a href=\"{tel_href(e['tel'])}\">{ech(e['tel'])}</a></dd>")
+            lignes.append(f'<dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="{tel_masque(e["tel"])}">Afficher le numéro</a></dd>')
         if e["courriel"]:
             lignes.append(f"<dt>Courriel</dt><dd><a href=\"mailto:{ech(e['courriel'])}\">{ech(e['courriel'])}</a></dd>")
         if e["site"]:
@@ -801,7 +819,7 @@ afficher();
         if a["agent"]:
             lignes.append(f"<dt>Agent</dt><dd>{ech(a['agent'])}</dd>")
         if a["tel"]:
-            lignes.append(f"<dt>Téléphone</dt><dd><a href=\"{tel_href(a['tel'])}\">{ech(a['tel'])}</a></dd>")
+            lignes.append(f'<dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="{tel_masque(a["tel"])}">Afficher le numéro</a></dd>')
         if a["courriel"]:
             lignes.append(f"<dt>Courriel</dt><dd><a href=\"mailto:{ech(a['courriel'])}\">{ech(a['courriel'])}</a></dd>")
         galerie = ""
@@ -811,7 +829,7 @@ afficher();
         hero = f'<img class="hero" src="{ech(a["photos"][0])}" alt="{ech(a["nom"])}" loading="lazy">' if a["photos"] else ""
         actions = []
         if a["tel"]:
-            actions.append(f'<a class="btn" href="{tel_href(a["tel"])}">Appeler</a>')
+            actions.append(f'<a class="btn tel-masque" href="#" data-t="{tel_masque(a["tel"])}">Appeler</a>')
         if a["courriel"]:
             actions.append(f'<a class="btn secondaire" href="mailto:{ech(a["courriel"])}">Écrire au propriétaire</a>')
         if a["lien_fb"]:

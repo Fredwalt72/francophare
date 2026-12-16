@@ -47,8 +47,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">RESTAURATION</span>
 <h1>À la Bonne Fourchette Royal Gourmet</h1>
 <p class="desc">Traiteur québécois (Katia Pessa) — plats maison à emporter, événements privés ; kiosque dimanche 9 h à 11 h au Frenchie's</p>
-<dl><dt>Ville</dt><dd><a href="/villes/hallandale-beach.html">Hallandale Beach</a></dd><dt>Adresse</dt><dd>3190 W Hallandale Beach Blvd, Hallandale Beach, FL, USA</dd><dt>Téléphone</dt><dd><a href="tel:+15142643452">514 264 3452</a></dd><dt>Langue</dt><dd>fr</dd></dl>
-<div class="actions"><a class="btn" href="tel:+15142643452">Appeler 514 264 3452</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=25.98445,-80.17218" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/hallandale-beach.html">Hallandale Beach</a></dd><dt>Adresse</dt><dd>3190 W Hallandale Beach Blvd, Hallandale Beach, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="NTE0IDI2NCAzNDUy">Afficher le numéro</a></dd><dt>Langue</dt><dd>fr</dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="NTE0IDI2NCAzNDUy">Appeler</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=25.98445,-80.17218" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -56,5 +56,18 @@ gtag('config', 'G-VNRCF1794F');
 <p>Une question, un commerce à proposer ? <a href="mailto:contact@francophare.com">contact@francophare.com</a></p>
 <p>FrancoPhare est une application de <a href="https://fredwalt72.github.io/">Waltzing Technologie</a>, Roberval, Québec, Canada.</p>
 </footer>
+<script>
+document.querySelectorAll('.tel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var t=atob(a.dataset.t);
+    var chiffres=t.replace(/\D/g,'');
+    if(chiffres.length===10)chiffres='1'+chiffres;
+    a.textContent=t;
+    a.href='tel:+'+chiffres;
+    a.classList.remove('tel-masque');
+  },{once:true});
+});
+</script>
 </body>
 </html>

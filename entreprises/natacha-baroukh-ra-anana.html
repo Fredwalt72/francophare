@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">IMMOBILIER</span>
 <h1>Natacha Baroukh</h1>
 <img class="hero" src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/silhouettes/silhouette-femme.png" alt="Natacha Baroukh" loading="lazy"><p class="desc">Agente immobilière francophone, Keller Williams Ra'anana. Source : annonce Keller Williams Ra'anana (photo reçue le 2026-11-30)</p>
-<dl><dt>Ville</dt><dd><a href="/villes/ra-anana.html">Ra'anana</a></dd><dt>Adresse</dt><dd>Centre de Ra'anana, Israël</dd><dt>Téléphone</dt><dd><a href="tel:+972546755702">+972 54-675-5702</a></dd><dt>Langue</dt><dd>fr</dd></dl>
-<div class="actions"><a class="btn" href="tel:+972546755702">Appeler +972 54-675-5702</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=32.18954,34.86651" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/ra-anana.html">Ra'anana</a></dd><dt>Adresse</dt><dd>Centre de Ra'anana, Israël</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="Kzk3MiA1NC02NzUtNTcwMg==">Afficher le numéro</a></dd><dt>Langue</dt><dd>fr</dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="Kzk3MiA1NC02NzUtNTcwMg==">Appeler</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=32.18954,34.86651" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -54,5 +54,18 @@ gtag('config', 'G-VNRCF1794F');
 <p>Une question, un commerce à proposer ? <a href="mailto:contact@francophare.com">contact@francophare.com</a></p>
 <p>FrancoPhare est une application de <a href="https://fredwalt72.github.io/">Waltzing Technologie</a>, Roberval, Québec, Canada.</p>
 </footer>
+<script>
+document.querySelectorAll('.tel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var t=atob(a.dataset.t);
+    var chiffres=t.replace(/\D/g,'');
+    if(chiffres.length===10)chiffres='1'+chiffres;
+    a.textContent=t;
+    a.href='tel:+'+chiffres;
+    a.classList.remove('tel-masque');
+  },{once:true});
+});
+</script>
 </body>
 </html>

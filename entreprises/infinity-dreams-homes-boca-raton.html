@@ -47,8 +47,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">ENTRETIEN</span>
 <h1>Infinity Dreams Homes</h1>
 <p class="desc">Peinture intérieure professionnelle pour condos et maisons — travail soigné, licencié et assuré, en Floride à l’année. Entreprise de rénovation et de design (Infinity Dreams LLC).</p>
-<dl><dt>Ville</dt><dd><a href="/villes/boca-raton.html">Boca Raton</a></dd><dt>Adresse</dt><dd>6731 Portside Drive, Boca Raton, FL 33496</dd><dt>Téléphone</dt><dd><a href="tel:+15613448669">561-344-8669</a></dd><dt>Site web</dt><dd><a href="https://infinitydreamshomes.com" rel="noopener" target="_blank">infinitydreamshomes.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
-<div class="actions"><a class="btn" href="tel:+15613448669">Appeler 561-344-8669</a><a class="btn secondaire" href="https://infinitydreamshomes.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.42127,-80.15073" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/boca-raton.html">Boca Raton</a></dd><dt>Adresse</dt><dd>6731 Portside Drive, Boca Raton, FL 33496</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="NTYxLTM0NC04NjY5">Afficher le numéro</a></dd><dt>Site web</dt><dd><a href="https://infinitydreamshomes.com" rel="noopener" target="_blank">infinitydreamshomes.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="NTYxLTM0NC04NjY5">Appeler</a><a class="btn secondaire" href="https://infinitydreamshomes.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.42127,-80.15073" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -56,5 +56,18 @@ gtag('config', 'G-VNRCF1794F');
 <p>Une question, un commerce à proposer ? <a href="mailto:contact@francophare.com">contact@francophare.com</a></p>
 <p>FrancoPhare est une application de <a href="https://fredwalt72.github.io/">Waltzing Technologie</a>, Roberval, Québec, Canada.</p>
 </footer>
+<script>
+document.querySelectorAll('.tel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var t=atob(a.dataset.t);
+    var chiffres=t.replace(/\D/g,'');
+    if(chiffres.length===10)chiffres='1'+chiffres;
+    a.textContent=t;
+    a.href='tel:+'+chiffres;
+    a.classList.remove('tel-masque');
+  },{once:true});
+});
+</script>
 </body>
 </html>

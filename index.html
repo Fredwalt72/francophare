@@ -120,5 +120,18 @@ document.getElementById("accueilPleinBtn").addEventListener("click",function(){
 a.hidden=true;sessionStorage.setItem("fp_accueil_vu","1");});
 }
 }catch(e){}
-</script></body>
+</script><script>
+document.querySelectorAll('.tel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var t=atob(a.dataset.t);
+    var chiffres=t.replace(/\D/g,'');
+    if(chiffres.length===10)chiffres='1'+chiffres;
+    a.textContent=t;
+    a.href='tel:+'+chiffres;
+    a.classList.remove('tel-masque');
+  },{once:true});
+});
+</script>
+</body>
 </html>

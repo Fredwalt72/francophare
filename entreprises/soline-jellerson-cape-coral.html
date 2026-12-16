@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">IMMOBILIER</span>
 <h1>Soline Jellerson</h1>
 <img class="hero" src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/silhouettes/silhouette-femme.png" alt="Soline Jellerson" loading="lazy"><p class="desc">Côte ouest : Cape Coral, Fort Myers, Naples, Sarasota, Tampa Bay. Source : Courrier des Amériques</p>
-<dl><dt>Ville</dt><dd><a href="/villes/cape-coral.html">Cape Coral</a></dd><dt>Téléphone</dt><dd><a href="tel:+12394129779">(239) 412-9779</a></dd><dt>Courriel</dt><dd><a href="mailto:hello@rfuenzalida.com">hello@rfuenzalida.com</a></dd><dt>Site web</dt><dd><a href="https://swflimmobilier.com" rel="noopener" target="_blank">swflimmobilier.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
-<div class="actions"><a class="btn" href="tel:+12394129779">Appeler (239) 412-9779</a><a class="btn secondaire" href="https://swflimmobilier.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:hello@rfuenzalida.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.56095,-81.94561" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/cape-coral.html">Cape Coral</a></dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="KDIzOSkgNDEyLTk3Nzk=">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:hello@rfuenzalida.com">hello@rfuenzalida.com</a></dd><dt>Site web</dt><dd><a href="https://swflimmobilier.com" rel="noopener" target="_blank">swflimmobilier.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="KDIzOSkgNDEyLTk3Nzk=">Appeler</a><a class="btn secondaire" href="https://swflimmobilier.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:hello@rfuenzalida.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.56095,-81.94561" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -54,5 +54,18 @@ gtag('config', 'G-VNRCF1794F');
 <p>Une question, un commerce à proposer ? <a href="mailto:contact@francophare.com">contact@francophare.com</a></p>
 <p>FrancoPhare est une application de <a href="https://fredwalt72.github.io/">Waltzing Technologie</a>, Roberval, Québec, Canada.</p>
 </footer>
+<script>
+document.querySelectorAll('.tel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var t=atob(a.dataset.t);
+    var chiffres=t.replace(/\D/g,'');
+    if(chiffres.length===10)chiffres='1'+chiffres;
+    a.textContent=t;
+    a.href='tel:+'+chiffres;
+    a.classList.remove('tel-masque');
+  },{once:true});
+});
+</script>
 </body>
 </html>

@@ -47,8 +47,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">CONSTRUCTION &amp; RÉNOVATION</span>
 <h1>Gen the Painter</h1>
 <p class="desc">Peinture et redécoration de maisons — service en français. Prix compétitifs, équipe professionnelle, disponible tout l’hiver.</p>
-<dl><dt>Ville</dt><dd><a href="/villes/hallandale-beach.html">Hallandale Beach</a></dd><dt>Téléphone</dt><dd><a href="tel:+17865621816">786-562-1816</a></dd><dt>Langue</dt><dd>fr</dd></dl>
-<div class="actions"><a class="btn" href="tel:+17865621816">Appeler 786-562-1816</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=25.9812025,-80.148379" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/hallandale-beach.html">Hallandale Beach</a></dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="Nzg2LTU2Mi0xODE2">Afficher le numéro</a></dd><dt>Langue</dt><dd>fr</dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="Nzg2LTU2Mi0xODE2">Appeler</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=25.9812025,-80.148379" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -56,5 +56,18 @@ gtag('config', 'G-VNRCF1794F');
 <p>Une question, un commerce à proposer ? <a href="mailto:contact@francophare.com">contact@francophare.com</a></p>
 <p>FrancoPhare est une application de <a href="https://fredwalt72.github.io/">Waltzing Technologie</a>, Roberval, Québec, Canada.</p>
 </footer>
+<script>
+document.querySelectorAll('.tel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var t=atob(a.dataset.t);
+    var chiffres=t.replace(/\D/g,'');
+    if(chiffres.length===10)chiffres='1'+chiffres;
+    a.textContent=t;
+    a.href='tel:+'+chiffres;
+    a.classList.remove('tel-masque');
+  },{once:true});
+});
+</script>
 </body>
 </html>
