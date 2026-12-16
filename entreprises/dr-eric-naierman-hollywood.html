@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">SANTÉ</span>
 <h1>Dr. Eric Naierman</h1>
 <img class="hero" src="https://storage.googleapis.com/glide-prod.appspot.com/uploads-v2/nGC0kach9ngZD6r6HRCd/pub/nKhXYQug0dn6TMEe4D3s.webp" alt="Dr. Eric Naierman" loading="lazy">
-<dl><dt>Ville</dt><dd><a href="/villes/hollywood.html">Hollywood</a></dd><dt>Adresse</dt><dd>4333 Sheridan St, Hollywood, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDk2MyA2NjY4">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:info@hollywoodfamilydentist.com">info@hollywoodfamilydentist.com</a></dd><dt>Site web</dt><dd><a href="https://hollywoodfamilydentist.com" rel="noopener" target="_blank">hollywoodfamilydentist.com</a></dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDk2MyA2NjY4">Appeler</a><a class="btn secondaire" href="https://hollywoodfamilydentist.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:info@hollywoodfamilydentist.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.0329098,-80.1867208" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/hollywood.html">Hollywood</a></dd><dt>Adresse</dt><dd>4333 Sheridan St, Hollywood, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDk2MyA2NjY4">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="aW5mb0Bob2xseXdvb2RmYW1pbHlkZW50aXN0LmNvbQ==">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://hollywoodfamilydentist.com" rel="noopener" target="_blank">hollywoodfamilydentist.com</a></dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDk2MyA2NjY4">Appeler</a><a class="btn secondaire" href="https://hollywoodfamilydentist.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="aW5mb0Bob2xseXdvb2RmYW1pbHlkZW50aXN0LmNvbQ==">Afficher le courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.0329098,-80.1867208" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -64,6 +64,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

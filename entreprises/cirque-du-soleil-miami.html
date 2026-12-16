@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">LOISIRS</span>
 <h1>Cirque du Soleil</h1>
 <img class="hero" src="https://www.cirquedusoleil.com/-/media/cds/images/home/share/7349j_cds_website_metadata_en_1200x630_2505.jpg?db=web&amp;vs=1&amp;sc_lang=en&amp;hash=1EC192061326525B0D8E445D6CABD5F3" alt="Cirque du Soleil" loading="lazy"><p class="desc">LUZIA</p>
-<dl><dt>Ville</dt><dd><a href="/villes/miami.html">Miami</a></dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="MSA3MDIgODUwIDUyMTE=">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:Michael.Ciaccia@cirquedusoleil.com">Michael.Ciaccia@cirquedusoleil.com</a></dd><dt>Site web</dt><dd><a href="https://cirquedusoleil.com" rel="noopener" target="_blank">cirquedusoleil.com</a></dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="MSA3MDIgODUwIDUyMTE=">Appeler</a><a class="btn secondaire" href="https://cirquedusoleil.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:Michael.Ciaccia@cirquedusoleil.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=25.7639863,-80.1917803" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/miami.html">Miami</a></dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="MSA3MDIgODUwIDUyMTE=">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="TWljaGFlbC5DaWFjY2lhQGNpcnF1ZWR1c29sZWlsLmNvbQ==">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://cirquedusoleil.com" rel="noopener" target="_blank">cirquedusoleil.com</a></dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="MSA3MDIgODUwIDUyMTE=">Appeler</a><a class="btn secondaire" href="https://cirquedusoleil.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="TWljaGFlbC5DaWFjY2lhQGNpcnF1ZWR1c29sZWlsLmNvbQ==">Afficher le courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=25.7639863,-80.1917803" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -64,6 +64,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

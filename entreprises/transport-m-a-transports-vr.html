@@ -47,8 +47,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">TRANSPORTS &amp; VR</span>
 <h1>Transport M.A</h1>
 <p class="desc">Martine Allard</p>
-<dl><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="NTE0IDIzNiA1Mjk5">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:Martine.allard46@gmail.com">Martine.allard46@gmail.com</a></dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="NTE0IDIzNiA1Mjk5">Appeler</a><a class="btn secondaire" href="mailto:Martine.allard46@gmail.com">Courriel</a></div>
+<dl><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="NTE0IDIzNiA1Mjk5">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="TWFydGluZS5hbGxhcmQ0NkBnbWFpbC5jb20=">Afficher le courriel</a></dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="NTE0IDIzNiA1Mjk5">Appeler</a><a class="btn secondaire courriel-masque" href="#" data-c="TWFydGluZS5hbGxhcmQ0NkBnbWFpbC5jb20=">Afficher le courriel</a></div>
 </div>
 </main>
 <footer>
@@ -66,6 +66,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

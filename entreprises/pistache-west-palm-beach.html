@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">RESTAURATION</span>
 <h1>Pistache</h1>
 <img class="hero" src="https://static.wixstatic.com/media/5e0d1a_d66246f4715844f78bff3a1d9ef66d4f.png/v1/fill/w_611,h_80,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/5e0d1a_d66246f4715844f78bff3a1d9ef66d4f.png" alt="Pistache" loading="lazy">
-<dl><dt>Ville</dt><dd><a href="/villes/west-palm-beach.html">West Palm Beach</a></dd><dt>Adresse</dt><dd>101 N Clematis St #115, West Palm Beach, FL 33401</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="KDU2MSkgODMzLTUwOTA=">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:info@pistachewpb.com">info@pistachewpb.com</a></dd><dt>Site web</dt><dd><a href="https://pistachewpb.com" rel="noopener" target="_blank">pistachewpb.com</a></dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="KDU2MSkgODMzLTUwOTA=">Appeler</a><a class="btn secondaire" href="https://pistachewpb.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:info@pistachewpb.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.71401,-80.05044" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/west-palm-beach.html">West Palm Beach</a></dd><dt>Adresse</dt><dd>101 N Clematis St #115, West Palm Beach, FL 33401</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="KDU2MSkgODMzLTUwOTA=">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="aW5mb0BwaXN0YWNoZXdwYi5jb20=">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://pistachewpb.com" rel="noopener" target="_blank">pistachewpb.com</a></dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="KDU2MSkgODMzLTUwOTA=">Appeler</a><a class="btn secondaire" href="https://pistachewpb.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="aW5mb0BwaXN0YWNoZXdwYi5jb20=">Afficher le courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.71401,-80.05044" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -64,6 +64,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

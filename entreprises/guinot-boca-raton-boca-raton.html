@@ -47,8 +47,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">BEAUTÉ</span>
 <h1>Guinot Boca Raton</h1>
 
-<dl><dt>Ville</dt><dd><a href="/villes/boca-raton.html">Boca Raton</a></dd><dt>Adresse</dt><dd>7400 N Federal Hwy, Boca Raton, FL 33487</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="KDcyOCkgMjE4LTM4OTI=">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:guinotbocaraton@gmail.com">guinotbocaraton@gmail.com</a></dd><dt>Site web</dt><dd><a href="https://bocaraton.guinot.us" rel="noopener" target="_blank">bocaraton.guinot.us</a></dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="KDcyOCkgMjE4LTM4OTI=">Appeler</a><a class="btn secondaire" href="https://bocaraton.guinot.us" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:guinotbocaraton@gmail.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.41556,-80.07464" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/boca-raton.html">Boca Raton</a></dd><dt>Adresse</dt><dd>7400 N Federal Hwy, Boca Raton, FL 33487</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="KDcyOCkgMjE4LTM4OTI=">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="Z3Vpbm90Ym9jYXJhdG9uQGdtYWlsLmNvbQ==">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://bocaraton.guinot.us" rel="noopener" target="_blank">bocaraton.guinot.us</a></dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="KDcyOCkgMjE4LTM4OTI=">Appeler</a><a class="btn secondaire" href="https://bocaraton.guinot.us" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="Z3Vpbm90Ym9jYXJhdG9uQGdtYWlsLmNvbQ==">Afficher le courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.41556,-80.07464" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -66,6 +66,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

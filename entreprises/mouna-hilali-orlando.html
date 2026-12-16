@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">IMMOBILIER</span>
 <h1>Mouna Hilali</h1>
 <img class="hero" src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/silhouettes/silhouette-femme.png" alt="Mouna Hilali" loading="lazy"><p class="desc">Keller Williams Advantage III — courtière immobilière, secteur Orlando et Disney (WorldQuest) ; résidences de vacances, propriété d’investissement et location à court terme</p>
-<dl><dt>Ville</dt><dd><a href="/villes/orlando.html">Orlando</a></dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="MjY3IDk3NCA5NzYz">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:mounahil@kw.com">mounahil@kw.com</a></dd><dt>Site web</dt><dd><a href="https://mounahil.kw.com" rel="noopener" target="_blank">mounahil.kw.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="MjY3IDk3NCA5NzYz">Appeler</a><a class="btn secondaire" href="https://mounahil.kw.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:mounahil@kw.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=28.54462,-81.3783" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/orlando.html">Orlando</a></dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="MjY3IDk3NCA5NzYz">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="bW91bmFoaWxAa3cuY29t">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://mounahil.kw.com" rel="noopener" target="_blank">mounahil.kw.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="MjY3IDk3NCA5NzYz">Appeler</a><a class="btn secondaire" href="https://mounahil.kw.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="bW91bmFoaWxAa3cuY29t">Afficher le courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=28.54462,-81.3783" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -64,6 +64,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

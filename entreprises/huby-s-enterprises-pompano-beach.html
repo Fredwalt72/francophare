@@ -47,8 +47,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">CONSTRUCTION &amp; RÉNOVATION</span>
 <h1>Huby's Enterprises</h1>
 <p class="desc">4.7/5</p>
-<dl><dt>Ville</dt><dd><a href="/villes/pompano-beach.html">Pompano Beach</a></dd><dt>Adresse</dt><dd>2041 SW 70th Ave, FL 33317</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="KzEgOTU0LTI5MC0zMzMz">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:hubys@comcast.net">hubys@comcast.net</a></dd><dt>Site web</dt><dd><a href="https://hubysenterprises.com" rel="noopener" target="_blank">hubysenterprises.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="KzEgOTU0LTI5MC0zMzMz">Appeler</a><a class="btn secondaire" href="https://hubysenterprises.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:hubys@comcast.net">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.0942323,-80.2380521" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/pompano-beach.html">Pompano Beach</a></dd><dt>Adresse</dt><dd>2041 SW 70th Ave, FL 33317</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="KzEgOTU0LTI5MC0zMzMz">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="aHVieXNAY29tY2FzdC5uZXQ=">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://hubysenterprises.com" rel="noopener" target="_blank">hubysenterprises.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="KzEgOTU0LTI5MC0zMzMz">Appeler</a><a class="btn secondaire" href="https://hubysenterprises.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="aHVieXNAY29tY2FzdC5uZXQ=">Afficher le courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.0942323,-80.2380521" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -66,6 +66,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

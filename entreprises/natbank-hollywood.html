@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">SERVICES FINANCIERS &amp; JURIDIQUES</span>
 <h1>NatBank</h1>
 <img class="hero" src="https://www.nbc.ca/content/dam/shared/placeholder/bnc-logo.png" alt="NatBank" loading="lazy">
-<dl><dt>Ville</dt><dd><a href="/villes/hollywood.html">Hollywood</a></dd><dt>Adresse</dt><dd>4031 Oakwood Blvd, Hollywood, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="ODAwIDIwNSA5OTky">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:reception@natbank.com">reception@natbank.com</a></dd><dt>Site web</dt><dd><a href="https://natbank.com" rel="noopener" target="_blank">natbank.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="ODAwIDIwNSA5OTky">Appeler</a><a class="btn secondaire" href="https://natbank.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:reception@natbank.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.0472254,-80.1590921" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/hollywood.html">Hollywood</a></dd><dt>Adresse</dt><dd>4031 Oakwood Blvd, Hollywood, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="ODAwIDIwNSA5OTky">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="cmVjZXB0aW9uQG5hdGJhbmsuY29t">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://natbank.com" rel="noopener" target="_blank">natbank.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="ODAwIDIwNSA5OTky">Appeler</a><a class="btn secondaire" href="https://natbank.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="cmVjZXB0aW9uQG5hdGJhbmsuY29t">Afficher le courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.0472254,-80.1590921" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -64,6 +64,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

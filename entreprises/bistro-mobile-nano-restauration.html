@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">RESTAURATION</span>
 <h1>Bistro Mobile Nano</h1>
 <img class="hero" src="https://static.wixstatic.com/media/ed4e44_89d097b4f6df4f1481b3af0c550c16a2%7Emv2.png/v1/fit/w_2500,h_1330,al_c/ed4e44_89d097b4f6df4f1481b3af0c550c16a2%7Emv2.png" alt="Bistro Mobile Nano" loading="lazy">
-<dl><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="NTYxIDkwMCA4NTU4">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:info@bistronano.com">info@bistronano.com</a></dd><dt>Site web</dt><dd><a href="https://bistronano.com" rel="noopener" target="_blank">bistronano.com</a></dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="NTYxIDkwMCA4NTU4">Appeler</a><a class="btn secondaire" href="https://bistronano.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:info@bistronano.com">Courriel</a></div>
+<dl><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="NTYxIDkwMCA4NTU4">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="aW5mb0BiaXN0cm9uYW5vLmNvbQ==">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://bistronano.com" rel="noopener" target="_blank">bistronano.com</a></dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="NTYxIDkwMCA4NTU4">Appeler</a><a class="btn secondaire" href="https://bistronano.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="aW5mb0BiaXN0cm9uYW5vLmNvbQ==">Afficher le courriel</a></div>
 </div>
 </main>
 <footer>
@@ -64,6 +64,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

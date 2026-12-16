@@ -47,8 +47,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">DIVERS</span>
 <h1>Alfa Publications</h1>
 <p class="desc">Publications francophones</p>
-<dl><dt>Ville</dt><dd><a href="/villes/hollywood.html">Hollywood</a></dd><dt>Adresse</dt><dd>2145 Pierce St #109, Hollywood, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDk5MyA4ODQ3">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:carrefourfloride@yahoo.fr">carrefourfloride@yahoo.fr</a></dd><dt>Site web</dt><dd><a href="https://carrefourfloride.com" rel="noopener" target="_blank">carrefourfloride.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDk5MyA4ODQ3">Appeler</a><a class="btn secondaire" href="https://carrefourfloride.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:carrefourfloride@yahoo.fr">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.01667,-80.15026" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/hollywood.html">Hollywood</a></dd><dt>Adresse</dt><dd>2145 Pierce St #109, Hollywood, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDk5MyA4ODQ3">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="Y2FycmVmb3VyZmxvcmlkZUB5YWhvby5mcg==">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://carrefourfloride.com" rel="noopener" target="_blank">carrefourfloride.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDk5MyA4ODQ3">Appeler</a><a class="btn secondaire" href="https://carrefourfloride.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="Y2FycmVmb3VyZmxvcmlkZUB5YWhvby5mcg==">Afficher le courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.01667,-80.15026" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -66,6 +66,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

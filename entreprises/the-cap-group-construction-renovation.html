@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">CONSTRUCTION &amp; RÉNOVATION</span>
 <h1>The Cap Group</h1>
 <img class="hero" src="https://images.squarespace-cdn.com/content/v1/553ff75de4b09645e58afb62/1519318402487-CW4O43HOM9JR8XAURNCS/stock-photo-couple-choosing-paperwall-colour-for-their-new-home-115951597.jpg" alt="The Cap Group" loading="lazy">
-<dl><dt>Courriel</dt><dd><a href="mailto:info@capgroupmiami.com">info@capgroupmiami.com</a></dd><dt>Site web</dt><dd><a href="https://capgroupmiami.com" rel="noopener" target="_blank">capgroupmiami.com</a></dd></dl>
-<div class="actions"><a class="btn secondaire" href="https://capgroupmiami.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:info@capgroupmiami.com">Courriel</a></div>
+<dl><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="aW5mb0BjYXBncm91cG1pYW1pLmNvbQ==">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://capgroupmiami.com" rel="noopener" target="_blank">capgroupmiami.com</a></dd></dl>
+<div class="actions"><a class="btn secondaire" href="https://capgroupmiami.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="aW5mb0BjYXBncm91cG1pYW1pLmNvbQ==">Afficher le courriel</a></div>
 </div>
 </main>
 <footer>
@@ -64,6 +64,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

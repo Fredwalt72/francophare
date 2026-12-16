@@ -46,8 +46,8 @@ gtag('config', 'G-VNRCF1794F');
 <h1>Maison de ville — Deerfield Beach (Crystal Lake)</h1>
 <img class="hero" src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/photos-lauzier-web/A12128505-1.jpg" alt="Maison de ville — Deerfield Beach (Crystal Lake)" loading="lazy"><div class="galerie"><img src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/photos-lauzier-web/A12128505-2.jpg" alt="" loading="lazy"><img src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/photos-lauzier-web/A12128505-3.jpg" alt="" loading="lazy"><img src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/photos-lauzier-web/A12128505-4.jpg" alt="" loading="lazy"><img src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/photos-lauzier-web/A12128505-5.jpg" alt="" loading="lazy"></div>
 <p class="desc">Maison de ville de 3 chambres et 3 salles de bain avec garage, vue dégagée sur l'eau, exposition sud. Cuisine ouverte, planchers de tuiles, très bien entretenue. Tous âges, animaux acceptés. 1 376 pi². (Annonce d'André Lauzier, Charles Rutenberg Realty — MLS A12128505)</p>
-<dl><dt>Ville</dt><dd>Deerfield Beach</dd><dt>Adresse</dt><dd>4065 Crystal Lake Dr, Deerfield Beach, FL 33064</dd><dt>Chambres</dt><dd>3</dd><dt>Agent</dt><dd>André Lauzier</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDM0NyA0MzE3">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:aventurandre@gmail.com">aventurandre@gmail.com</a></dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDM0NyA0MzE3">Appeler</a><a class="btn secondaire" href="mailto:aventurandre@gmail.com">Écrire au propriétaire</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=4065 Crystal Lake Dr, Deerfield Beach, FL 33064" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd>Deerfield Beach</dd><dt>Adresse</dt><dd>4065 Crystal Lake Dr, Deerfield Beach, FL 33064</dd><dt>Chambres</dt><dd>3</dd><dt>Agent</dt><dd>André Lauzier</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDM0NyA0MzE3">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="YXZlbnR1cmFuZHJlQGdtYWlsLmNvbQ==">Afficher le courriel</a></dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDM0NyA0MzE3">Appeler</a><a class="btn secondaire courriel-masque" href="#" data-c="YXZlbnR1cmFuZHJlQGdtYWlsLmNvbQ==">Afficher le courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=4065 Crystal Lake Dr, Deerfield Beach, FL 33064" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -65,6 +65,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

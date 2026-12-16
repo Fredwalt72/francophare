@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">RESTAURATION</span>
 <h1>Madame Olivia</h1>
 <img class="hero" src="https://madameoliviamiami.com/images/special-bakery-cheesecake.webp" alt="Madame Olivia" loading="lazy">
-<dl><dt>Ville</dt><dd><a href="/villes/north-miami.html">North Miami</a></dd><dt>Adresse</dt><dd>1821 NE 123rd St, North Miami, FL 33181</dd><dt>Courriel</dt><dd><a href="mailto:admin@madameoliviamiami.com">admin@madameoliviamiami.com</a></dd><dt>Site web</dt><dd><a href="https://madameoliviamiami.com" rel="noopener" target="_blank">madameoliviamiami.com</a></dd></dl>
-<div class="actions"><a class="btn secondaire" href="https://madameoliviamiami.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:admin@madameoliviamiami.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=25.88952,-80.1617" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/north-miami.html">North Miami</a></dd><dt>Adresse</dt><dd>1821 NE 123rd St, North Miami, FL 33181</dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="YWRtaW5AbWFkYW1lb2xpdmlhbWlhbWkuY29t">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://madameoliviamiami.com" rel="noopener" target="_blank">madameoliviamiami.com</a></dd></dl>
+<div class="actions"><a class="btn secondaire" href="https://madameoliviamiami.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="YWRtaW5AbWFkYW1lb2xpdmlhbWlhbWkuY29t">Afficher le courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=25.88952,-80.1617" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -64,6 +64,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

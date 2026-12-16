@@ -84,6 +84,11 @@ def tel_masque(tel):
     import base64
     return base64.b64encode((tel or "").encode()).decode()
 
+def courriel_masque(courriel):
+    """Courriel encodé base64, révélé au clic par JS (anti-robots)."""
+    import base64
+    return base64.b64encode((courriel or "").encode()).decode()
+
 def tel_href(tel):
     chiffres = re.sub(r"\D", "", tel or "")
     if not chiffres:
@@ -395,15 +400,41 @@ document.querySelectorAll('.tel-masque').forEach(function(a){{
     a.classList.remove('tel-masque');
   }},{{once:true}});
 }});
+document.querySelectorAll('.courriel-masque').forEach(function(a){{
+  a.addEventListener('click',function(ev){{
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
+  }},{{once:true}});
+}});
 </script>
 </body>
 </html>
 """
 
+FICHIERS_ECRITS = set()
+
 def ecrire(chemin, texte):
+    FICHIERS_ECRITS.add(Path(chemin).as_posix())
     chemin = ROOT / chemin
     chemin.parent.mkdir(parents=True, exist_ok=True)
     chemin.write_text(texte, encoding="utf-8")
+
+def nettoyer_orphelines():
+    """Supprime les pages générées renommées/supprimées : dans les dossiers
+    entièrement produits par ce générateur, toute page .html non réécrite
+    pendant cette génération est une orpheline (ancienne fiche, annonce
+    retirée, ville disparue) et ne doit pas rester publiée."""
+    supprimees = []
+    for dossier in ("entreprises", "categories", "villes", "immobilier"):
+        for fichier in sorted((ROOT / dossier).glob("*.html")):
+            relatif = fichier.relative_to(ROOT).as_posix()
+            if relatif not in FICHIERS_ECRITS:
+                fichier.unlink()
+                supprimees.append(relatif)
+    return supprimees
 
 def initiales(nom):
     mots = [w for w in re.split(r"\s+", nom or "") if w and w[0].isalpha()]
@@ -433,7 +464,7 @@ def liens_entreprise(e):
     if e.get("site"):
         out.append(f'<a class="btn secondaire" href="{ech(site_href(e["site"]))}" rel="noopener" target="_blank">Site web</a>')
     if e.get("courriel"):
-        out.append(f'<a class="btn secondaire" href="mailto:{ech(e["courriel"])}">Courriel</a>')
+        out.append(f'<a class="btn secondaire courriel-masque" href="#" data-c="{courriel_masque(e["courriel"])}">Afficher le courriel</a>')
     # Avis Google : SEULEMENT si le propriétaire a fourni son lien. Jamais de repli recherche.
     if e.get("lien_google"):
         out.append(f'<a class="btn secondaire" href="{ech(e["lien_google"])}" rel="noopener" target="_blank">Avis Google</a>')
@@ -503,7 +534,7 @@ def main():
         if e["tel"]:
             lignes.append(f'<dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="{tel_masque(e["tel"])}">Afficher le numéro</a></dd>')
         if e["courriel"]:
-            lignes.append(f"<dt>Courriel</dt><dd><a href=\"mailto:{ech(e['courriel'])}\">{ech(e['courriel'])}</a></dd>")
+            lignes.append(f'<dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="{courriel_masque(e["courriel"])}">Afficher le courriel</a></dd>')
         if e["site"]:
             lignes.append(f"<dt>Site web</dt><dd><a href=\"{ech(site_href(e['site']))}\" rel=\"noopener\" target=\"_blank\">{ech(e['site'])}</a></dd>")
         if e["langue"]:
@@ -821,7 +852,7 @@ afficher();
         if a["tel"]:
             lignes.append(f'<dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="{tel_masque(a["tel"])}">Afficher le numéro</a></dd>')
         if a["courriel"]:
-            lignes.append(f"<dt>Courriel</dt><dd><a href=\"mailto:{ech(a['courriel'])}\">{ech(a['courriel'])}</a></dd>")
+            lignes.append(f'<dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="{courriel_masque(a["courriel"])}">Afficher le courriel</a></dd>')
         galerie = ""
         if len(a["photos"]) > 1:
             galerie = '<div class="galerie">' + "".join(
@@ -831,7 +862,7 @@ afficher();
         if a["tel"]:
             actions.append(f'<a class="btn tel-masque" href="#" data-t="{tel_masque(a["tel"])}">Appeler</a>')
         if a["courriel"]:
-            actions.append(f'<a class="btn secondaire" href="mailto:{ech(a["courriel"])}">Écrire au propriétaire</a>')
+            actions.append(f'<a class="btn secondaire courriel-masque" href="#" data-c="{courriel_masque(a["courriel"])}">Afficher le courriel</a>')
         if a["lien_fb"]:
             actions.append(f'<a class="btn secondaire" href="{ech(a["lien_fb"])}" rel="noopener" target="_blank">Voir l\'annonce Facebook</a>')
         if a["adresse"]:
@@ -1033,6 +1064,12 @@ var EVT={evt_json};
           + "".join(f"  <url><loc>{BASE_URL}{u}</loc></url>\n" for u in urls)
           + "</urlset>\n")
     ecrire("sitemap.xml", sm)
+
+    orphelines = nettoyer_orphelines()
+    if orphelines:
+        print(f"Pages orphelines supprimées : {len(orphelines)}")
+        for o in orphelines:
+            print(f"  - {o}")
 
     print(f"Entreprises : {len(entreprises)} pages")
     print(f"Catégories : {len(categories)} pages")

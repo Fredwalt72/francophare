@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">IMMOBILIER</span>
 <h1>Susie Demitro</h1>
 <img class="hero" src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/silhouettes/silhouette-femme.png" alt="Susie Demitro" loading="lazy"><p class="desc">Keller Williams (équipe avec Nicole Bouchard) — Boca Raton à Pompano Beach. Source : Courrier des Amériques</p>
-<dl><dt>Ville</dt><dd><a href="/villes/hollywood.html">Hollywood</a></dd><dt>Adresse</dt><dd>1901 Harrison St, Hollywood, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDY5NSA3MTkw">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:susiesellssouthflorida@gmail.com">susiesellssouthflorida@gmail.com</a></dd><dt>Site web</dt><dd><a href="https://nicolesouthflaliving.kw.com" rel="noopener" target="_blank">nicolesouthflaliving.kw.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDY5NSA3MTkw">Appeler</a><a class="btn secondaire" href="https://nicolesouthflaliving.kw.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:susiesellssouthflorida@gmail.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.010612,-80.145116" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/hollywood.html">Hollywood</a></dd><dt>Adresse</dt><dd>1901 Harrison St, Hollywood, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDY5NSA3MTkw">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="c3VzaWVzZWxsc3NvdXRoZmxvcmlkYUBnbWFpbC5jb20=">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://nicolesouthflaliving.kw.com" rel="noopener" target="_blank">nicolesouthflaliving.kw.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDY5NSA3MTkw">Appeler</a><a class="btn secondaire" href="https://nicolesouthflaliving.kw.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="c3VzaWVzZWxsc3NvdXRoZmxvcmlkYUBnbWFpbC5jb20=">Afficher le courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.010612,-80.145116" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -64,6 +64,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

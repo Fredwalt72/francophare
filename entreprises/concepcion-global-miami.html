@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">SERVICES FINANCIERS &amp; JURIDIQUES</span>
 <h1>Concepción Global</h1>
 <img class="hero" src="https://bunny-wp-pullzone-d70dfm2xsf.b-cdn.net/wp-content/uploads/2026/09/favicon.webp" alt="Concepción Global" loading="lazy">
-<dl><dt>Ville</dt><dd><a href="/villes/miami.html">Miami</a></dd><dt>Adresse</dt><dd>201 S. Biscayne Blvd, Suite 2832, Miami, FL 33131</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="KzEgMzA1IDQ0NCA2NjY5">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:caconcepcion@concepcionlaw.com">caconcepcion@concepcionlaw.com</a></dd><dt>Site web</dt><dd><a href="https://concepcionlaw.com" rel="noopener" target="_blank">concepcionlaw.com</a></dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="KzEgMzA1IDQ0NCA2NjY5">Appeler</a><a class="btn secondaire" href="https://concepcionlaw.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:caconcepcion@concepcionlaw.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=25.77191,-80.18686" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/miami.html">Miami</a></dd><dt>Adresse</dt><dd>201 S. Biscayne Blvd, Suite 2832, Miami, FL 33131</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="KzEgMzA1IDQ0NCA2NjY5">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="Y2Fjb25jZXBjaW9uQGNvbmNlcGNpb25sYXcuY29t">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://concepcionlaw.com" rel="noopener" target="_blank">concepcionlaw.com</a></dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="KzEgMzA1IDQ0NCA2NjY5">Appeler</a><a class="btn secondaire" href="https://concepcionlaw.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="Y2Fjb25jZXBjaW9uQGNvbmNlcGNpb25sYXcuY29t">Afficher le courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=25.77191,-80.18686" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -64,6 +64,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

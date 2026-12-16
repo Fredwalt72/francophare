@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">DIVERS</span>
 <h1>Ice Palm International</h1>
 <img class="hero" src="https://media-production.lp-cdn.com/media/5d442f94-569d-4ab2-9754-71ce86a11385" alt="Ice Palm International" loading="lazy"><p class="desc">Russell Miller</p>
-<dl><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="NTE0IDgyNyAzNjY2">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:russell@ice-palm.com">russell@ice-palm.com</a></dd><dt>Site web</dt><dd><a href="https://sklarteam.com" rel="noopener" target="_blank">sklarteam.com</a></dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="NTE0IDgyNyAzNjY2">Appeler</a><a class="btn secondaire" href="https://sklarteam.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:russell@ice-palm.com">Courriel</a></div>
+<dl><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="NTE0IDgyNyAzNjY2">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="cnVzc2VsbEBpY2UtcGFsbS5jb20=">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://sklarteam.com" rel="noopener" target="_blank">sklarteam.com</a></dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="NTE0IDgyNyAzNjY2">Appeler</a><a class="btn secondaire" href="https://sklarteam.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="cnVzc2VsbEBpY2UtcGFsbS5jb20=">Afficher le courriel</a></div>
 </div>
 </main>
 <footer>
@@ -64,6 +64,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

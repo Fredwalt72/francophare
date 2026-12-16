@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">RESTAURATION</span>
 <h1>Mademoiselle Paris</h1>
 <img class="hero" src="https://static.wixstatic.com/media/7527e3_b9eee1140fad4fefac1d31dc25fb1087~mv2.jpg/v1/fill/w_2500,h_1875,al_c/7527e3_b9eee1140fad4fefac1d31dc25fb1087~mv2.jpg" alt="Mademoiselle Paris" loading="lazy"><p class="desc">4.7/5</p>
-<dl><dt>Ville</dt><dd><a href="/villes/sarasota.html">Sarasota</a></dd><dt>Adresse</dt><dd>1605 Main Street, FL 34236</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="KzEgOTQxLTU1NC00MDIy">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:mademoiselleparis.srq@gmail.com">mademoiselleparis.srq@gmail.com</a></dd><dt>Site web</dt><dd><a href="https://mademoiselleparis.com" rel="noopener" target="_blank">mademoiselleparis.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="KzEgOTQxLTU1NC00MDIy">Appeler</a><a class="btn secondaire" href="https://mademoiselleparis.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:mademoiselleparis.srq@gmail.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=27.3367853,-82.538074" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/sarasota.html">Sarasota</a></dd><dt>Adresse</dt><dd>1605 Main Street, FL 34236</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="KzEgOTQxLTU1NC00MDIy">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="bWFkZW1vaXNlbGxlcGFyaXMuc3JxQGdtYWlsLmNvbQ==">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://mademoiselleparis.com" rel="noopener" target="_blank">mademoiselleparis.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="KzEgOTQxLTU1NC00MDIy">Appeler</a><a class="btn secondaire" href="https://mademoiselleparis.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="bWFkZW1vaXNlbGxlcGFyaXMuc3JxQGdtYWlsLmNvbQ==">Afficher le courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=27.3367853,-82.538074" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -64,6 +64,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

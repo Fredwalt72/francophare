@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">BEAUTÉ</span>
 <h1>Heaven Earth+</h1>
 <img class="hero" src="https://storage.googleapis.com/glide-prod.appspot.com/uploads-v2/nGC0kach9ngZD6r6HRCd/pub/S1z0bXbSa9tEdnPdtYZu.avif" alt="Heaven Earth+" loading="lazy"><p class="desc">Patricia et Martin</p>
-<dl><dt>Ville</dt><dd><a href="/villes/sunrise.html">Sunrise</a></dd><dt>Adresse</dt><dd>10075 Sunset Strip, Sunrise, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDc0OSAzMDMz">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:info@heavenearth.com">info@heavenearth.com</a></dd><dt>Site web</dt><dd><a href="https://heavenandearthbeautysalon.com" rel="noopener" target="_blank">heavenandearthbeautysalon.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDc0OSAzMDMz">Appeler</a><a class="btn secondaire" href="https://heavenandearthbeautysalon.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:info@heavenearth.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.1529505,-80.2839048" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/sunrise.html">Sunrise</a></dd><dt>Adresse</dt><dd>10075 Sunset Strip, Sunrise, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDc0OSAzMDMz">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="aW5mb0BoZWF2ZW5lYXJ0aC5jb20=">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://heavenandearthbeautysalon.com" rel="noopener" target="_blank">heavenandearthbeautysalon.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDc0OSAzMDMz">Appeler</a><a class="btn secondaire" href="https://heavenandearthbeautysalon.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="aW5mb0BoZWF2ZW5lYXJ0aC5jb20=">Afficher le courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.1529505,-80.2839048" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -64,6 +64,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

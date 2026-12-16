@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">RESTAURATION</span>
 <h1>The Melting Pot</h1>
 <img class="hero" src="https://storage.googleapis.com/glide-prod.appspot.com/uploads-v2/nGC0kach9ngZD6r6HRCd/pub/ZleNiamWt7eD5bqTyFPv.png" alt="The Melting Pot" loading="lazy">
-<dl><dt>Ville</dt><dd><a href="/villes/boca-raton.html">Boca Raton</a></dd><dt>Adresse</dt><dd>5455 N Federal Hwy, Boca Raton, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="NTYxIDk5NyA3NDcy">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:bocafondue@aol.com">bocafondue@aol.com</a></dd><dt>Site web</dt><dd><a href="https://meltingpot.com" rel="noopener" target="_blank">meltingpot.com</a></dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="NTYxIDk5NyA3NDcy">Appeler</a><a class="btn secondaire" href="https://meltingpot.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:bocafondue@aol.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.3974166,-80.0763244" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/boca-raton.html">Boca Raton</a></dd><dt>Adresse</dt><dd>5455 N Federal Hwy, Boca Raton, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="NTYxIDk5NyA3NDcy">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="Ym9jYWZvbmR1ZUBhb2wuY29t">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://meltingpot.com" rel="noopener" target="_blank">meltingpot.com</a></dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="NTYxIDk5NyA3NDcy">Appeler</a><a class="btn secondaire" href="https://meltingpot.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="Ym9jYWZvbmR1ZUBhb2wuY29t">Afficher le courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.3974166,-80.0763244" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -64,6 +64,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

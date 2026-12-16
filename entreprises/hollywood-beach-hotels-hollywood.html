@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">HÉBERGEMENT</span>
 <h1>Hollywood Beach Hotels</h1>
 <img class="hero" src="https://hollywoodbeachhotels.com/img/job-hero-village/max-0047-scaled-1200.jpg" alt="Hollywood Beach Hotels" loading="lazy">
-<dl><dt>Ville</dt><dd><a href="/villes/hollywood.html">Hollywood</a></dd><dt>Adresse</dt><dd>Hollywood Beach, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDkyMyA4MDIw">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:infohollywoodbeachhotels@gmail.com">infohollywoodbeachhotels@gmail.com</a></dd><dt>Site web</dt><dd><a href="https://hollywoodbeachhotels.com" rel="noopener" target="_blank">hollywoodbeachhotels.com</a></dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDkyMyA4MDIw">Appeler</a><a class="btn secondaire" href="https://hollywoodbeachhotels.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:infohollywoodbeachhotels@gmail.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=30.2540906,-85.9568811" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/hollywood.html">Hollywood</a></dd><dt>Adresse</dt><dd>Hollywood Beach, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDkyMyA4MDIw">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="aW5mb2hvbGx5d29vZGJlYWNoaG90ZWxzQGdtYWlsLmNvbQ==">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://hollywoodbeachhotels.com" rel="noopener" target="_blank">hollywoodbeachhotels.com</a></dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDkyMyA4MDIw">Appeler</a><a class="btn secondaire" href="https://hollywoodbeachhotels.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="aW5mb2hvbGx5d29vZGJlYWNoaG90ZWxzQGdtYWlsLmNvbQ==">Afficher le courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=30.2540906,-85.9568811" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -64,6 +64,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">TRANSPORTS &amp; VR</span>
 <h1>Skyroad International</h1>
 <img class="hero" src="https://skyroad-miami.com/wp-content/uploads/2023/08/skyroad-international-delivery-truck-blue-3.png" alt="Skyroad International" loading="lazy">
-<dl><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="KzEgMzA1IDY4NiAyODk2">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:administration@skyroad-miami.com">administration@skyroad-miami.com</a></dd><dt>Site web</dt><dd><a href="https://skyroad-international.com" rel="noopener" target="_blank">skyroad-international.com</a></dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="KzEgMzA1IDY4NiAyODk2">Appeler</a><a class="btn secondaire" href="https://skyroad-international.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:administration@skyroad-miami.com">Courriel</a></div>
+<dl><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="KzEgMzA1IDY4NiAyODk2">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="YWRtaW5pc3RyYXRpb25Ac2t5cm9hZC1taWFtaS5jb20=">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://skyroad-international.com" rel="noopener" target="_blank">skyroad-international.com</a></dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="KzEgMzA1IDY4NiAyODk2">Appeler</a><a class="btn secondaire" href="https://skyroad-international.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="YWRtaW5pc3RyYXRpb25Ac2t5cm9hZC1taWFtaS5jb20=">Afficher le courriel</a></div>
 </div>
 </main>
 <footer>
@@ -64,6 +64,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

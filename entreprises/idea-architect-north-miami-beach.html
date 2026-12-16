@@ -47,8 +47,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">CONSTRUCTION &amp; RÉNOVATION</span>
 <h1>IDEA Architect</h1>
 <p class="desc">Firme d'architecture québécoise — Jean-François Gervais, architecte formé à l'Université de Montréal, et Stéphane L'Ecuyer, président. Projets résidentiels, commerciaux, à usage mixte et design intérieur dans le sud de la Floride. Projet phare : The James, Miami Downtown.</p>
-<dl><dt>Ville</dt><dd><a href="/villes/north-miami-beach.html">North Miami Beach</a></dd><dt>Adresse</dt><dd>3323 NE 163rd St, Suite 200, North Miami Beach, FL 33160</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="MzA1LTc5Mi0wMDE1">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:info@absoluteidea.com">info@absoluteidea.com</a></dd><dt>Site web</dt><dd><a href="https://www.absolute-idea.com" rel="noopener" target="_blank">https://www.absolute-idea.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="MzA1LTc5Mi0wMDE1">Appeler</a><a class="btn secondaire" href="https://www.absolute-idea.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:info@absoluteidea.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=25.92853,-80.13692" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/north-miami-beach.html">North Miami Beach</a></dd><dt>Adresse</dt><dd>3323 NE 163rd St, Suite 200, North Miami Beach, FL 33160</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="MzA1LTc5Mi0wMDE1">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="aW5mb0BhYnNvbHV0ZWlkZWEuY29t">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://www.absolute-idea.com" rel="noopener" target="_blank">https://www.absolute-idea.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="MzA1LTc5Mi0wMDE1">Appeler</a><a class="btn secondaire" href="https://www.absolute-idea.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="aW5mb0BhYnNvbHV0ZWlkZWEuY29t">Afficher le courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=25.92853,-80.13692" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -66,6 +66,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

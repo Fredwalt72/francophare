@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">SERVICES FINANCIERS &amp; JURIDIQUES</span>
 <h1>Stephanie Hou</h1>
 <img class="hero" src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/silhouettes/silhouette-femme.png" alt="Stephanie Hou" loading="lazy"><p class="desc">Courtière en prêts hypothécaires francophone, Equity First Financial (NMLS #2709624, permis Floride #LO152493). Refinancement, prêts jumbo, DSCR, propriétés d'investissement, prêts alternatifs. Source : publicité reçue le 2026-12-01</p>
-<dl><dt>Ville</dt><dd><a href="/villes/floride-et-texas-a-distance.html">Floride et Texas (à distance)</a></dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="MjE0LTc1NS02MDIx">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:stephanie@equityfirstfi.com">stephanie@equityfirstfi.com</a></dd><dt>Site web</dt><dd><a href="https://equityfirstfinancial.com" rel="noopener" target="_blank">equityfirstfinancial.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="MjE0LTc1NS02MDIx">Appeler</a><a class="btn secondaire" href="https://equityfirstfinancial.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:stephanie@equityfirstfi.com">Courriel</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/floride-et-texas-a-distance.html">Floride et Texas (à distance)</a></dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="MjE0LTc1NS02MDIx">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="c3RlcGhhbmllQGVxdWl0eWZpcnN0ZmkuY29t">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://equityfirstfinancial.com" rel="noopener" target="_blank">equityfirstfinancial.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="MjE0LTc1NS02MDIx">Appeler</a><a class="btn secondaire" href="https://equityfirstfinancial.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="c3RlcGhhbmllQGVxdWl0eWZpcnN0ZmkuY29t">Afficher le courriel</a></div>
 </div>
 </main>
 <footer>
@@ -64,6 +64,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

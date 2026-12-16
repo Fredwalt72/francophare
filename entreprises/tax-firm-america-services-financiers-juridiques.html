@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">SERVICES FINANCIERS &amp; JURIDIQUES</span>
 <h1>Tax Firm America</h1>
 <img class="hero" src="https://static.wixstatic.com/media/8ca4be_bea84718148c41f79a93200104ff2768~mv2.png/v1/fill/w_1857,h_852,al_c/8ca4be_bea84718148c41f79a93200104ff2768~mv2.png" alt="Tax Firm America" loading="lazy">
-<dl><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="MzA1IDc0OCA1OTg5">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:info@taxfirmamerica.com">info@taxfirmamerica.com</a></dd><dt>Site web</dt><dd><a href="https://taxfirmamerica.com" rel="noopener" target="_blank">taxfirmamerica.com</a></dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="MzA1IDc0OCA1OTg5">Appeler</a><a class="btn secondaire" href="https://taxfirmamerica.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:info@taxfirmamerica.com">Courriel</a></div>
+<dl><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="MzA1IDc0OCA1OTg5">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="aW5mb0B0YXhmaXJtYW1lcmljYS5jb20=">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://taxfirmamerica.com" rel="noopener" target="_blank">taxfirmamerica.com</a></dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="MzA1IDc0OCA1OTg5">Appeler</a><a class="btn secondaire" href="https://taxfirmamerica.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="aW5mb0B0YXhmaXJtYW1lcmljYS5jb20=">Afficher le courriel</a></div>
 </div>
 </main>
 <footer>
@@ -64,6 +64,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

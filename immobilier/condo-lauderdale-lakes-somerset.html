@@ -46,8 +46,8 @@ gtag('config', 'G-VNRCF1794F');
 <h1>Condo — Lauderdale Lakes (Somerset)</h1>
 <img class="hero" src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/photos-lauzier-web/A12128504-1.jpg" alt="Condo — Lauderdale Lakes (Somerset)" loading="lazy"><div class="galerie"><img src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/photos-lauzier-web/A12128504-2.jpg" alt="" loading="lazy"><img src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/photos-lauzier-web/A12128504-3.jpg" alt="" loading="lazy"><img src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/photos-lauzier-web/A12128504-4.jpg" alt="" loading="lazy"><img src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/photos-lauzier-web/A12128504-5.jpg" alt="" loading="lazy"></div>
 <p class="desc">Condo de 2 chambres et 2 salles de bain au dernier étage, immeuble bien entretenu. Certifications et cotisations payées en entier, portes et fenêtres à impact, toit neuf (2025), frais de condo bas (460 $/mois). 865 pi². (Annonce d'André Lauzier, Charles Rutenberg Realty — MLS A12128504)</p>
-<dl><dt>Ville</dt><dd>Lauderdale Lakes</dd><dt>Adresse</dt><dd>2861 Somerset Dr #409, Lauderdale Lakes, FL 33311</dd><dt>Chambres</dt><dd>2</dd><dt>Agent</dt><dd>André Lauzier</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDM0NyA0MzE3">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:aventurandre@gmail.com">aventurandre@gmail.com</a></dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDM0NyA0MzE3">Appeler</a><a class="btn secondaire" href="mailto:aventurandre@gmail.com">Écrire au propriétaire</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=2861 Somerset Dr #409, Lauderdale Lakes, FL 33311" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd>Lauderdale Lakes</dd><dt>Adresse</dt><dd>2861 Somerset Dr #409, Lauderdale Lakes, FL 33311</dd><dt>Chambres</dt><dd>2</dd><dt>Agent</dt><dd>André Lauzier</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDM0NyA0MzE3">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="YXZlbnR1cmFuZHJlQGdtYWlsLmNvbQ==">Afficher le courriel</a></dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDM0NyA0MzE3">Appeler</a><a class="btn secondaire courriel-masque" href="#" data-c="YXZlbnR1cmFuZHJlQGdtYWlsLmNvbQ==">Afficher le courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=2861 Somerset Dr #409, Lauderdale Lakes, FL 33311" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -65,6 +65,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

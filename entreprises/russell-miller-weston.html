@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">IMMOBILIER</span>
 <h1>Russell Miller</h1>
 <img class="hero" src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/silhouettes/silhouette-homme.png" alt="Russell Miller" loading="lazy">
-<dl><dt>Ville</dt><dd><a href="/villes/weston.html">Weston</a></dd><dt>Adresse</dt><dd>2690 Weston Rd, Weston, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="NTE0IDgyNyAzNjY2">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:russell@sklarteam.com">russell@sklarteam.com</a></dd><dt>Site web</dt><dd><a href="https://sklarteam.com" rel="noopener" target="_blank">sklarteam.com</a></dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="NTE0IDgyNyAzNjY2">Appeler</a><a class="btn secondaire" href="https://sklarteam.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:russell@sklarteam.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.0848241,-80.3703184" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/weston.html">Weston</a></dd><dt>Adresse</dt><dd>2690 Weston Rd, Weston, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="NTE0IDgyNyAzNjY2">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="cnVzc2VsbEBza2xhcnRlYW0uY29t">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://sklarteam.com" rel="noopener" target="_blank">sklarteam.com</a></dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="NTE0IDgyNyAzNjY2">Appeler</a><a class="btn secondaire" href="https://sklarteam.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="cnVzc2VsbEBza2xhcnRlYW0uY29t">Afficher le courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.0848241,-80.3703184" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -64,6 +64,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

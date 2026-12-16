@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">IMMOBILIER</span>
 <h1>Ingrid Hirschhorn</h1>
 <img class="hero" src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/silhouettes/silhouette-femme.png" alt="Ingrid Hirschhorn" loading="lazy"><p class="desc">C.R.R — Sud-est de la Floride, de Jupiter à Miami. Source : Courrier des Amériques</p>
-<dl><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="KDc4NikgODUzLTA5NzY=">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:777mints@gmail.com">777mints@gmail.com</a></dd><dt>Site web</dt><dd><a href="https://ingridhirschhorn.crrunited.com" rel="noopener" target="_blank">ingridhirschhorn.crrunited.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="KDc4NikgODUzLTA5NzY=">Appeler</a><a class="btn secondaire" href="https://ingridhirschhorn.crrunited.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:777mints@gmail.com">Courriel</a></div>
+<dl><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="KDc4NikgODUzLTA5NzY=">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="Nzc3bWludHNAZ21haWwuY29t">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://ingridhirschhorn.crrunited.com" rel="noopener" target="_blank">ingridhirschhorn.crrunited.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="KDc4NikgODUzLTA5NzY=">Appeler</a><a class="btn secondaire" href="https://ingridhirschhorn.crrunited.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="Nzc3bWludHNAZ21haWwuY29t">Afficher le courriel</a></div>
 </div>
 </main>
 <footer>
@@ -64,6 +64,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

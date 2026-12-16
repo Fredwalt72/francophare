@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">SANTÉ</span>
 <h1>Cliniques CLSC</h1>
 <img class="hero" src="https://clscfl.com/wp-content/uploads/2022/08/large-Diabetes.300dpi.color_-removebg-preview-1-e1659623510689-300x227.png" alt="Cliniques CLSC" loading="lazy">
-<dl><dt>Ville</dt><dd><a href="/villes/hollywood.html">Hollywood</a></dd><dt>Adresse</dt><dd>Hollywood, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDkzMiAzMjIy">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:jhutchison@clscfl.com">jhutchison@clscfl.com</a></dd><dt>Site web</dt><dd><a href="https://clscfl.com" rel="noopener" target="_blank">clscfl.com</a></dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDkzMiAzMjIy">Appeler</a><a class="btn secondaire" href="https://clscfl.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:jhutchison@clscfl.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.0112014,-80.1494901" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/hollywood.html">Hollywood</a></dd><dt>Adresse</dt><dd>Hollywood, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDkzMiAzMjIy">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="amh1dGNoaXNvbkBjbHNjZmwuY29t">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://clscfl.com" rel="noopener" target="_blank">clscfl.com</a></dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDkzMiAzMjIy">Appeler</a><a class="btn secondaire" href="https://clscfl.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="amh1dGNoaXNvbkBjbHNjZmwuY29t">Afficher le courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.0112014,-80.1494901" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -64,6 +64,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

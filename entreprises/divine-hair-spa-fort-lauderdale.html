@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">BEAUTÉ</span>
 <h1>Divine Hair &amp; Spa</h1>
 <img class="hero" src="http://divinehairandspa.com/files/7587/119437-Divine%20Hair%20%26%20Spa_curves.jpg" alt="Divine Hair &amp; Spa" loading="lazy"><p class="desc">Corinne</p>
-<dl><dt>Ville</dt><dd><a href="/villes/fort-lauderdale.html">Fort Lauderdale</a></dd><dt>Adresse</dt><dd>2840 E Commercial Blvd, Fort Lauderdale, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDI0OSAyNjc0">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:valsixty@msn.com">valsixty@msn.com</a></dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDI0OSAyNjc0">Appeler</a><a class="btn secondaire" href="mailto:valsixty@msn.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.1896179,-80.1082606" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/fort-lauderdale.html">Fort Lauderdale</a></dd><dt>Adresse</dt><dd>2840 E Commercial Blvd, Fort Lauderdale, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDI0OSAyNjc0">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="dmFsc2l4dHlAbXNuLmNvbQ==">Afficher le courriel</a></dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDI0OSAyNjc0">Appeler</a><a class="btn secondaire courriel-masque" href="#" data-c="dmFsc2l4dHlAbXNuLmNvbQ==">Afficher le courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.1896179,-80.1082606" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -64,6 +64,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

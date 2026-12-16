@@ -47,8 +47,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">RESTAURATION</span>
 <h1>Cook'N More</h1>
 
-<dl><dt>Courriel</dt><dd><a href="mailto:CookNMore@hotmail.com">CookNMore@hotmail.com</a></dd></dl>
-<div class="actions"><a class="btn secondaire" href="mailto:CookNMore@hotmail.com">Courriel</a></div>
+<dl><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="Q29va05Nb3JlQGhvdG1haWwuY29t">Afficher le courriel</a></dd></dl>
+<div class="actions"><a class="btn secondaire courriel-masque" href="#" data-c="Q29va05Nb3JlQGhvdG1haWwuY29t">Afficher le courriel</a></div>
 </div>
 </main>
 <footer>
@@ -66,6 +66,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

@@ -47,8 +47,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">IMMOBILIER</span>
 <h1>Floride Condos</h1>
 <p class="desc">Courtage immobilier familial québécois : Sylvain DuPont (DuPont LLC) et Alexandra DuPont (DuPont International Realty), établis en Floride depuis 2003. Achat et vente de condos en français, accompagnement complet (FIRPTA, financement, clôture, même à distance). Secteur : Miami-Dade, Broward et Palm Beach.</p>
-<dl><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="NTYxIDU3MSA1NDM3">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:dupontsellshomes@gmail.com">dupontsellshomes@gmail.com</a></dd><dt>Site web</dt><dd><a href="https://floridecondos.com" rel="noopener" target="_blank">floridecondos.com</a></dd><dt>Langue</dt><dd>fr/en/es</dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="NTYxIDU3MSA1NDM3">Appeler</a><a class="btn secondaire" href="https://floridecondos.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:dupontsellshomes@gmail.com">Courriel</a></div>
+<dl><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="NTYxIDU3MSA1NDM3">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="ZHVwb250c2VsbHNob21lc0BnbWFpbC5jb20=">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://floridecondos.com" rel="noopener" target="_blank">floridecondos.com</a></dd><dt>Langue</dt><dd>fr/en/es</dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="NTYxIDU3MSA1NDM3">Appeler</a><a class="btn secondaire" href="https://floridecondos.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="ZHVwb250c2VsbHNob21lc0BnbWFpbC5jb20=">Afficher le courriel</a></div>
 </div>
 </main>
 <footer>
@@ -66,6 +66,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

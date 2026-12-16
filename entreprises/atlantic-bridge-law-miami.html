@@ -47,8 +47,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">SERVICES FINANCIERS &amp; JURIDIQUES</span>
 <h1>Atlantic Bridge Law</h1>
 <p class="desc">Cabinet d'avocats franco-américain — avocat aux barreaux de Paris et de Floride</p>
-<dl><dt>Ville</dt><dd><a href="/villes/miami.html">Miami</a></dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="Nzg2IDg4NiAxNzg2">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:contact@atlanticbridgelaw.com">contact@atlanticbridgelaw.com</a></dd><dt>Site web</dt><dd><a href="https://atlanticbridgelaw.com" rel="noopener" target="_blank">https://atlanticbridgelaw.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="Nzg2IDg4NiAxNzg2">Appeler</a><a class="btn secondaire" href="https://atlanticbridgelaw.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:contact@atlanticbridgelaw.com">Courriel</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/miami.html">Miami</a></dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="Nzg2IDg4NiAxNzg2">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="Y29udGFjdEBhdGxhbnRpY2JyaWRnZWxhdy5jb20=">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://atlanticbridgelaw.com" rel="noopener" target="_blank">https://atlanticbridgelaw.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="Nzg2IDg4NiAxNzg2">Appeler</a><a class="btn secondaire" href="https://atlanticbridgelaw.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="Y29udGFjdEBhdGxhbnRpY2JyaWRnZWxhdy5jb20=">Afficher le courriel</a></div>
 </div>
 </main>
 <footer>
@@ -66,6 +66,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

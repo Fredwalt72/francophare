@@ -47,8 +47,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">IMMOBILIER</span>
 <h1>1 on 1 Real Estate LLC</h1>
 <p class="desc">Agence immobilière (courtier Jaime Flasterstein) — achat, vente et gestion de propriétés résidentielles et commerciales dans le sud de la Floride</p>
-<dl><dt>Ville</dt><dd><a href="/villes/hollywood.html">Hollywood</a></dd><dt>Adresse</dt><dd>2450 Hollywood Blvd, Suite 506, Hollywood, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDIwMCA2MjAw">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:jaime@1on1realestate.com">jaime@1on1realestate.com</a></dd><dt>Site web</dt><dd><a href="https://1on1realestate.com" rel="noopener" target="_blank">1on1realestate.com</a></dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDIwMCA2MjAw">Appeler</a><a class="btn secondaire" href="https://1on1realestate.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:jaime@1on1realestate.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=2450 Hollywood Blvd, Suite 506, Hollywood, FL, USA" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/hollywood.html">Hollywood</a></dd><dt>Adresse</dt><dd>2450 Hollywood Blvd, Suite 506, Hollywood, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDIwMCA2MjAw">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="amFpbWVAMW9uMXJlYWxlc3RhdGUuY29t">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://1on1realestate.com" rel="noopener" target="_blank">1on1realestate.com</a></dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDIwMCA2MjAw">Appeler</a><a class="btn secondaire" href="https://1on1realestate.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="amFpbWVAMW9uMXJlYWxlc3RhdGUuY29t">Afficher le courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=2450 Hollywood Blvd, Suite 506, Hollywood, FL, USA" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -66,6 +66,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

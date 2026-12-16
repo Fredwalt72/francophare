@@ -45,8 +45,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">ENTRETIEN</span>
 <h1>Synthetic Grass FL</h1>
 <img class="hero" src="https://static.wixstatic.com/media/b75a0b_d37d8807375a4a50af2ac8110601f077%7Emv2.png/v1/fit/w_2500,h_1330,al_c/b75a0b_d37d8807375a4a50af2ac8110601f077%7Emv2.png" alt="Synthetic Grass FL" loading="lazy">
-<dl><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDIyNSAxMjYz">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:contact@syntheticgrass.com">contact@syntheticgrass.com</a></dd><dt>Site web</dt><dd><a href="https://syntheticgrassflorida.com" rel="noopener" target="_blank">syntheticgrassflorida.com</a></dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDIyNSAxMjYz">Appeler</a><a class="btn secondaire" href="https://syntheticgrassflorida.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:contact@syntheticgrass.com">Courriel</a></div>
+<dl><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDIyNSAxMjYz">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="Y29udGFjdEBzeW50aGV0aWNncmFzcy5jb20=">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://syntheticgrassflorida.com" rel="noopener" target="_blank">syntheticgrassflorida.com</a></dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDIyNSAxMjYz">Appeler</a><a class="btn secondaire" href="https://syntheticgrassflorida.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="Y29udGFjdEBzeW50aGV0aWNncmFzcy5jb20=">Afficher le courriel</a></div>
 </div>
 </main>
 <footer>
@@ -64,6 +64,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>

@@ -47,8 +47,8 @@ gtag('config', 'G-VNRCF1794F');
 <span class="cat">LOISIRS</span>
 <h1>No Vacansea Fishing Charters</h1>
 <p class="desc">Charter de pêche bilingue français-anglais (capitaines Mario et Kevin Côté, père et fils) — sorties de 4, 6 ou 8 heures, maximum 6 pêcheurs, de Fort Lauderdale à Hallandale Beach ; équipement et permis inclus</p>
-<dl><dt>Ville</dt><dd><a href="/villes/hollywood.html">Hollywood</a></dd><dt>Adresse</dt><dd>1918 Harding St, Hollywood, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDYzMiA5MzQw">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="mailto:novacansea1@yahoo.com">novacansea1@yahoo.com</a></dd><dt>Site web</dt><dd><a href="https://novacansea.com" rel="noopener" target="_blank">novacansea.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
-<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDYzMiA5MzQw">Appeler</a><a class="btn secondaire" href="https://novacansea.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire" href="mailto:novacansea1@yahoo.com">Courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.02779,-80.14586" rel="noopener" target="_blank">Itinéraire</a></div>
+<dl><dt>Ville</dt><dd><a href="/villes/hollywood.html">Hollywood</a></dd><dt>Adresse</dt><dd>1918 Harding St, Hollywood, FL, USA</dd><dt>Téléphone</dt><dd><a href="#" class="tel-masque" data-t="OTU0IDYzMiA5MzQw">Afficher le numéro</a></dd><dt>Courriel</dt><dd><a href="#" class="courriel-masque" data-c="bm92YWNhbnNlYTFAeWFob28uY29t">Afficher le courriel</a></dd><dt>Site web</dt><dd><a href="https://novacansea.com" rel="noopener" target="_blank">novacansea.com</a></dd><dt>Langue</dt><dd>fr</dd></dl>
+<div class="actions"><a class="btn tel-masque" href="#" data-t="OTU0IDYzMiA5MzQw">Appeler</a><a class="btn secondaire" href="https://novacansea.com" rel="noopener" target="_blank">Site web</a><a class="btn secondaire courriel-masque" href="#" data-c="bm92YWNhbnNlYTFAeWFob28uY29t">Afficher le courriel</a><a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.02779,-80.14586" rel="noopener" target="_blank">Itinéraire</a></div>
 </div>
 </main>
 <footer>
@@ -66,6 +66,15 @@ document.querySelectorAll('.tel-masque').forEach(function(a){
     a.textContent=t;
     a.href='tel:+'+chiffres;
     a.classList.remove('tel-masque');
+  },{once:true});
+});
+document.querySelectorAll('.courriel-masque').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var c=atob(a.dataset.c);
+    a.textContent=c;
+    a.href='mailto:'+c;
+    a.classList.remove('courriel-masque');
   },{once:true});
 });
 </script>
