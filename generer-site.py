@@ -366,7 +366,7 @@ gtag('config', 'G-VNRCF1794F');
 <a href="/journaux.html" class="{'actif' if actif=='journaux' else ''}">Journaux</a>
 </nav></div></header>
 {BANDEAU_HTML}<div class="bandeau-app"><div class="int">
-<p><strong>Bientôt sur l'App Store et Google Play.</strong> Créez votre compte dans l'application FrancoPhare pour gérer votre fiche.</p>
+<p><strong>Disponible sur l'App Store et Google Play.</strong> Créez votre compte dans l'application FrancoPhare pour gérer votre fiche.</p>
 <div class="btns"><a class="btn" href="{FB_URL}">Suivre FrancoPhare sur Facebook</a></div>
 </div></div>
 <main>
@@ -542,7 +542,7 @@ def main():
 <article class="carte"><img src="/transport-demande.png" alt="" style="width:110px;height:110px;object-fit:contain;display:block;margin:0 auto 8px"><h3>Je veux faire transporter mon véhicule</h3><p class="note">Tu cherches quelqu'un pour transporter ton véhicule ? Crée ton annonce dans l'espace des demandes de l'application.</p></article>
 </div>
 <p>Les annonces sont anonymes : seul le trajet, la date et le rayon s'affichent — jamais un nom ni un téléphone. Aucun prix n'est affiché : il se discute en privé, après le contact. Les coordonnées ne sont montrées qu'aux comptes entreprise validés par notre équipe.</p>
-<p>Les annonces se créent et se consultent dans l'application FrancoPhare, bientôt sur l'App Store et Google Play.</p>"""
+<p>Les annonces se créent et se consultent dans l'application FrancoPhare, disponible sur l'App Store et Google Play.</p>"""
     ecrire("transport.html", page(
         "Transport de véhicules | FrancoPhare",
         "Le babillard Transport de FrancoPhare : faire transporter un véhicule sur une remorque, ou offrir une place libre sur la sienne. Annonces anonymes entre francophones.",
