@@ -31,6 +31,49 @@ from pathlib import Path
 SHEET_ID = "1anKxmh6ZXybe7yN3Zo3MiL6XtU6YTjcGFr7nrcXB6GA"
 BASE_URL = "https://francophare.com"
 FB_URL = "https://www.facebook.com/1511412032058088"
+PLAY_URL = "https://play.google.com/store/apps/details?id=com.waltzingtech.francophare"
+APPSTORE_URL = "https://apps.apple.com/ca/app/francophare/id6844812009"
+
+# Titres en langage client (phase 2 SEO, 2026-12-17) : catégorie du classeur
+# -> (titre de la page catégorie, libellé métier pour les titres de fiches).
+# Les URL des catégories ne changent pas (slug de la catégorie d'origine).
+CAT_CLIENT = {
+    "ANIMAUX": ("Services pour animaux francophones en Floride", "services pour animaux"),
+    "AUTOMOBILE": ("Garages et automobile francophones en Floride", "garage et automobile"),
+    "BEAUTÉ": ("Beauté et coiffure francophones en Floride", "beauté et coiffure"),
+    "CONSTRUCTION & RÉNOVATION": ("Construction et rénovation francophones en Floride", "construction et rénovation"),
+    "DIVERS": ("Services divers francophones en Floride", "services divers"),
+    "ENTRETIEN": ("Nettoyage et entretien francophones en Floride", "nettoyage et entretien"),
+    "HÉBERGEMENT": ("Hébergement francophone en Floride", "hébergement"),
+    "IMMOBILIER": ("Courtiers immobiliers francophones en Floride", "courtier immobilier"),
+    "LOISIRS": ("Loisirs et activités francophones en Floride", "loisirs et activités"),
+    "MAISON": ("Maison et décoration francophones en Floride", "maison et décoration"),
+    "MÉDIAS": ("Médias francophones en Floride", "média francophone"),
+    "RESTAURATION": ("Restaurants francophones en Floride", "restaurant"),
+    "SANTÉ": ("Dentistes et santé francophones en Floride", "santé"),
+    "SERVICES FINANCIERS & JURIDIQUES": ("Avocats, comptables et services financiers francophones en Floride", "services financiers et juridiques"),
+    "TRANSPORT": ("Location et transport francophones en Floride", "location et transport"),
+    "TRANSPORTS & VR": ("Transport de véhicules et VR francophones en Floride", "transport de véhicules et VR"),
+    "VOYAGES": ("Agences de voyages francophones en Floride", "agence de voyages"),
+}
+
+def cat_client(categorie):
+    """(titre client, libellé fiche) ; repli générique si catégorie nouvelle."""
+    return CAT_CLIENT.get((categorie or "").strip().upper(),
+                          (f"{categorie} francophones en Floride",
+                           (categorie or "").strip().lower()))
+
+def est_francophone(langue):
+    """Vrai seulement si la langue française est confirmée dans les données."""
+    l = (langue or "").strip().lower()
+    return l in ("fr", "français", "francais") or l.startswith(("fr/", "fr,", "fr "))
+
+def json_ld_html(donnees):
+    """Bloc JSON-LD schema.org, échappé pour ne jamais casser le <script>."""
+    if not donnees:
+        return ""
+    texte = json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{texte}</script>\n'
 CONTACT = "contact@francophare.com"
 ROOT = Path(__file__).resolve().parent
 TODAY = date.today()
@@ -384,7 +427,7 @@ a.hidden=true;sessionStorage.setItem("fp_accueil_vu","1");}});
 </script>"""
 
 
-def page(titre, description, contenu, actif="", og_image=""):
+def page(titre, description, contenu, actif="", og_image="", json_ld=None):
     if not og_image:
         og_image = f"{BASE_URL}/partage.jpg"
     og = f'<meta property="og:image" content="{ech(og_image)}">\n'
@@ -392,6 +435,10 @@ def page(titre, description, contenu, actif="", og_image=""):
         og += ('<meta property="og:image:width" content="1200">\n'
                '<meta property="og:image:height" content="630">\n')
     og += '<meta name="twitter:card" content="summary_large_image">\n'
+    boutiques = ""
+    if actif == "accueil":
+        boutiques = (f'<a class="btn" href="{APPSTORE_URL}" rel="noopener" target="_blank">App Store</a>'
+                     f'<a class="btn" href="{PLAY_URL}" rel="noopener" target="_blank">Google Play</a>')
     return f"""<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -404,7 +451,7 @@ def page(titre, description, contenu, actif="", og_image=""):
 <meta property="og:description" content="{ech(description)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FrancoPhare">
-{og}<link rel="stylesheet" href="/styles.css?v={CSS_V}">
+{og}{json_ld_html(json_ld)}<link rel="stylesheet" href="/styles.css?v={CSS_V}">
 <!-- Google Analytics (GA4) : chargé seulement après consentement,
      voir CONSENTEMENT_HTML en bas de page (2026-12-16). -->
 </head>
@@ -423,7 +470,7 @@ def page(titre, description, contenu, actif="", og_image=""):
 </nav></div></header>
 {BANDEAU_HTML}<div class="bandeau-app"><div class="int">
 <p><strong>Disponible sur l'App Store et Google Play.</strong> Créez votre compte dans l'application FrancoPhare pour gérer votre fiche.</p>
-<div class="btns"><a class="btn" href="{FB_URL}">Suivre FrancoPhare sur Facebook</a></div>
+<div class="btns">{boutiques}<a class="btn" href="{FB_URL}">Suivre FrancoPhare sur Facebook</a></div>
 </div></div>
 <main>
 {contenu}
@@ -588,10 +635,52 @@ def main():
         pionnier = ' <span class="badge pionnier"><img src="/badge-pionnier.png" alt="">Pionnier</span>' if e.get("pionnier") else ""
         img = f'<img class="hero" src="{ech(e["image"])}" alt="{ech(e["nom"])}" loading="lazy">' if e["image"] else ""
         desc = f'<p class="desc">{ech(e["note"])}</p>' if e["note"] else ""
-        titre = f"{e['nom']} — {e['ville']} | FrancoPhare" if e["ville"] else f"{e['nom']} | FrancoPhare"
-        meta = f"{e['nom']}, {e['categorie'].lower()} à {e['ville']} où l'on vous accueille en français. FrancoPhare, le guide des francophones." if e["ville"] else f"{e['nom']}, {e['categorie'].lower()} où l'on vous accueille en français. FrancoPhare, le guide des francophones."
+        _, libelle = cat_client(e["categorie"])
+        fr = est_francophone(e["langue"])
+        titre = f"{e['nom']} — {libelle}"
+        if e["ville"]:
+            titre += f" à {e['ville']}"
+        if fr:
+            titre += ", francophone en Floride"
+        titre += " | FrancoPhare"
+        meta = f"{e['nom']} : {libelle}"
+        if e["ville"]:
+            meta += f" à {e['ville']}"
+        if fr:
+            meta += ", accueil en français en Floride"
+        meta += "."
         if e["adresse"]:
-            meta = f"{e['nom']}, {e['categorie'].lower()} à {e['ville']} — {e['adresse']}." if e["ville"] else f"{e['nom']} — {e['adresse']}."
+            meta += f" Adresse : {e['adresse']}."
+        meta += " Fiche du répertoire FrancoPhare."
+        # JSON-LD LocalBusiness : champs réels seulement. Téléphone et
+        # courriel volontairement absents : la page les masque derrière
+        # « Afficher », on ne les expose pas en clair aux robots.
+        ld_fiche = {
+            "@context": "https://schema.org",
+            "@type": "LocalBusiness",
+            "name": e["nom"],
+            "url": f"{BASE_URL}/entreprises/{e['slug']}.html",
+        }
+        if e["note"]:
+            ld_fiche["description"] = e["note"]
+        if e["image"]:
+            ld_fiche["image"] = e["image"]
+        if e["adresse"] or e["ville"]:
+            adresse_ld = {"@type": "PostalAddress"}
+            if e["adresse"]:
+                adresse_ld["streetAddress"] = e["adresse"]
+            if e["ville"]:
+                adresse_ld["addressLocality"] = e["ville"]
+            ld_fiche["address"] = adresse_ld
+        try:
+            if e["lat"] and e["lng"]:
+                ld_fiche["geo"] = {"@type": "GeoCoordinates",
+                                   "latitude": float(e["lat"]),
+                                   "longitude": float(e["lng"])}
+        except ValueError:
+            pass
+        if e["site"]:
+            ld_fiche["sameAs"] = [site_href(e["site"])]
         contenu = f"""<p><a href="/repertoire.html">← Répertoire</a> · <a href="/categories/{cat_slug[e['categorie']]}.html">{ech(e['categorie'])}</a></p>
 <div class="fiche">
 <span class="cat">{ech(e['categorie'])}</span>
@@ -601,20 +690,31 @@ def main():
 <div class="actions">{liens_entreprise(e)}</div>
 </div>"""
         ecrire(f"entreprises/{e['slug']}.html",
-              page(titre, meta, contenu, og_image=e["image"]))
+              page(titre, meta, contenu, og_image=e["image"], json_ld=ld_fiche))
 
     # ---------------------------------------------------------- pages catégorie
     for c in categories:
         items = [e for e in entreprises if e["categorie"] == c]
         items.sort(key=lambda e: (not e["verifie"], e["ville"], e["nom"]))
         cartes = "".join(carte_entreprise(e) for e in items)
-        contenu = f"""<h1>{ech(c)}</h1>
-<p class="sous-titre">{len(items)} entreprise(s) où l'on vous accueille en français.</p>
+        titre_cat, _ = cat_client(c)
+        contenu = f"""<h1>{ech(titre_cat)}</h1>
+<p class="sous-titre">{len(items)} entreprise(s) en Floride où l'on vous accueille en français.</p>
 <div class="grille">{cartes}</div>"""
+        ld_cat = {
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            "name": titre_cat,
+            "numberOfItems": len(items),
+            "itemListElement": [
+                {"@type": "ListItem", "position": i + 1, "name": e["nom"],
+                 "url": f"{BASE_URL}/entreprises/{e['slug']}.html"}
+                for i, e in enumerate(items)],
+        }
         ecrire(f"categories/{cat_slug[c]}.html",
-              page(f"{c} | FrancoPhare",
-                   f"{c} où l'on parle français : {len(items)} adresses du guide FrancoPhare.",
-                   contenu))
+              page(f"{titre_cat} | FrancoPhare",
+                   f"{titre_cat} : {len(items)} adresses où l'on vous accueille en français, dans le répertoire FrancoPhare.",
+                   contenu, json_ld=ld_cat))
 
     # ---------------------------------------------------------- pages ville
     for v in villes:
@@ -624,10 +724,20 @@ def main():
         contenu = f"""<h1>Commerces francophones à {ech(v)}</h1>
 <p class="sous-titre">{len(items)} entreprise(s) à {ech(v)}, où l'on vous accueille en français.</p>
 <div class="grille">{cartes}</div>"""
+        ld_ville = {
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            "name": f"Commerces francophones à {v}",
+            "numberOfItems": len(items),
+            "itemListElement": [
+                {"@type": "ListItem", "position": i + 1, "name": e["nom"],
+                 "url": f"{BASE_URL}/entreprises/{e['slug']}.html"}
+                for i, e in enumerate(items)],
+        }
         ecrire(f"villes/{vil_slug[v]}.html",
               page(f"Commerces francophones à {v} | FrancoPhare",
-                   f"Commerces et services francophones à {v} : {len(items)} adresses du guide FrancoPhare.",
-                   contenu))
+                   f"Commerces et services francophones à {v} : {len(items)} adresses du répertoire FrancoPhare.",
+                   contenu, json_ld=ld_ville))
 
     # ---------------------------------------------------------- transport
     contenu = """<h1>Transport de véhicules</h1>
@@ -1035,8 +1145,8 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
     contenu = f"""<div class="hero-photo">
 <img src="/photo-plage.jpg" alt="La plage vue du ciel : le sable blanc et l'océan turquoise">
 <div class="hero-texte">
-<h1>Le guide des francophones</h1>
-<p class="sous">Des commerces et des services où l'on parle votre langue, autour de vous.</p>
+<h1>Commerces et services francophones en Floride</h1>
+<p class="sous">{len(entreprises)} commerces et services où l'on vous accueille en français, autour de vous.</p>
 <form class="hero-recherche" action="/repertoire.html" method="get">
 <input type="search" name="q" placeholder="Quoi ? Restaurant, avocat, garage…" aria-label="Quoi">
 <select name="v" aria-label="Où"><option value="">Partout</option>{opts_vil_hero}</select>
@@ -1090,10 +1200,21 @@ var EVT={evt_json};
 }})();
 </script>"""
     ACCUEIL_HTML = accueil_html
+    ld_accueil = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "WebSite", "name": "FrancoPhare", "url": f"{BASE_URL}/",
+             "inLanguage": "fr",
+             "description": "Commerces et services francophones en Floride : répertoire, carte, événements, immobilier et transport."},
+            {"@type": "Organization", "name": "FrancoPhare",
+             "url": f"{BASE_URL}/", "logo": f"{BASE_URL}/logo.png",
+             "email": CONTACT, "sameAs": [FB_URL, PLAY_URL, APPSTORE_URL]},
+        ],
+    }
     ecrire("index.html", page(
-        "FrancoPhare — Le guide des francophones",
-        f"FrancoPhare : le guide des francophones. {len(entreprises)} commerces et services où l'on vous accueille en français, carte, événements, immobilier, météo, groupes et journaux.",
-        contenu, actif="accueil"))
+        "FrancoPhare — Commerces et services francophones en Floride",
+        f"FrancoPhare : {len(entreprises)} commerces et services francophones en Floride où l'on vous accueille en français. Carte, événements, immobilier, météo, groupes et journaux.",
+        contenu, actif="accueil", json_ld=ld_accueil))
     ACCUEIL_HTML = ""
 
     # ---------------------------------------------------------- sitemap
