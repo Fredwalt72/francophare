@@ -474,6 +474,7 @@ def page(titre, description, contenu, actif="", og_image="", json_ld=None):
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="google-site-verification" content="URjCmkDyg9MGxMceFw8322qrsv_4mtht525sZOHmqGw">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" href="/logo.png">
 <title>{ech(titre)}</title>
