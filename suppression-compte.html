@@ -21,15 +21,16 @@
   .bouton:hover { background: var(--petrole-fonce); }
   footer { text-align: center; color: #6b7a7d; font-size: .9rem; padding: 0 20px 36px; }
   a { color: var(--petrole); }
+
+  .consentement { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 70; background: #fff; color: #1c2b2e; border: 1px solid #e2ddd2; border-radius: 12px; box-shadow: 0 8px 30px rgba(8,42,54,.28); padding: 16px; max-width: 640px; margin: 0 auto; }
+  .consentement[hidden] { display: none; }
+  .consentement p { font-size: .95rem; margin-bottom: 12px; }
+  .consentement .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .consentement button { font: inherit; font-weight: 700; padding: 10px 20px; border-radius: 8px; cursor: pointer; }
+  .consentement .accepter { background: var(--petrole); color: #fff; border: 2px solid var(--petrole); }
+  .consentement .refuser { background: #fff; color: var(--petrole); border: 2px solid var(--petrole); }
 </style>
-<!-- Google Analytics (GA4) — propriété FrancoPhare, ajoutée le 2026-12-03 -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-VNRCF1794F"></script>
-<script>
-window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', 'G-VNRCF1794F');
-</script>
+<!-- Google Analytics (GA4) : chargé seulement après consentement (2026-12-16). -->
 </head>
 <body>
 <header><a href="https://francophare.com/">Franco<span>Phare</span></a></header>
@@ -63,6 +64,45 @@ gtag('config', 'G-VNRCF1794F');
   <h2>Des questions ?</h2>
   <p>Écrivez au responsable de la protection des renseignements personnels de Waltzing Technologie : <a href="mailto:contact@francophare.com">contact@francophare.com</a>. Voir aussi notre <a href="https://fredwalt72.github.io/politiques-confidentialite/incontournable-floride.html">politique de confidentialité</a>.</p>
 </main>
-<footer>FrancoPhare — Waltzing Technologie</footer>
+<footer>FrancoPhare — Waltzing Technologie · <a href="#" id="consentement-modifier">Modifier mon choix de mesure d'audience</a></footer>
+<div class="consentement" id="consentement-analytics" role="dialog" aria-label="Consentement à la mesure d'audience" hidden>
+<p><strong>Mesure d'audience.</strong> Nous aimerions mesurer la fréquentation de francophare.com avec Google Analytics pour améliorer le site. Rien n'est chargé sans votre accord, et refuser ne change rien à votre visite. <a href="https://fredwalt72.github.io/politiques-confidentialite/incontournable-floride.html">Politique de confidentialité</a></p>
+<div class="btns"><button type="button" class="accepter" id="consentement-accepter">Accepter</button><button type="button" class="refuser" id="consentement-refuser">Refuser</button></div>
+</div>
+<script>
+(function(){
+  var CLE='fp_consentement_analytics';
+  function chargerGA(){
+    if(window.__fpGA)return; window.__fpGA=true;
+    var s=document.createElement('script'); s.async=true;
+    s.src='https://www.googletagmanager.com/gtag/js?id=G-VNRCF1794F';
+    document.head.appendChild(s);
+    window.dataLayer=window.dataLayer||[];
+    function gtag(){dataLayer.push(arguments);} window.gtag=gtag;
+    gtag('js',new Date()); gtag('config','G-VNRCF1794F');
+  }
+  var modifier=document.getElementById('consentement-modifier');
+  if(modifier){modifier.addEventListener('click',function(ev){
+    ev.preventDefault();
+    try{localStorage.removeItem(CLE);}catch(e){}
+    location.reload();
+  });}
+  var choix=null;
+  try{choix=localStorage.getItem(CLE);}catch(e){}
+  if(choix==='accepte'){chargerGA();return;}
+  if(choix==='refuse'){return;}
+  var b=document.getElementById('consentement-analytics');
+  if(!b)return;
+  b.hidden=false;
+  document.getElementById('consentement-accepter').addEventListener('click',function(){
+    try{localStorage.setItem(CLE,'accepte');}catch(e){}
+    b.hidden=true; chargerGA();
+  });
+  document.getElementById('consentement-refuser').addEventListener('click',function(){
+    try{localStorage.setItem(CLE,'refuse');}catch(e){}
+    b.hidden=true;
+  });
+})();
+</script>
 </body>
 </html>

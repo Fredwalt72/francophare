@@ -128,3 +128,10 @@ footer p{margin-top:6px}
 .accueil-plein .carte{background:#fff;color:#20303a;max-width:520px;border-radius:14px;padding:26px 24px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3)}
 .accueil-plein .carte p{font-size:1.05rem;line-height:1.55}
 .accueil-plein .carte button{margin-top:16px;background:var(--petrole);color:#fff;border:0;border-radius:8px;padding:10px 24px;font-size:1rem;cursor:pointer}
+.consentement{position:fixed;left:12px;right:12px;bottom:12px;z-index:70;background:#fff;color:var(--texte);border:1px solid var(--bord);border-radius:12px;box-shadow:0 8px 30px rgba(8,42,54,.28);padding:16px;max-width:640px;margin:0 auto}
+.consentement[hidden]{display:none}
+.consentement p{font-size:.95rem;margin-bottom:12px}
+.consentement .btns{display:flex;gap:10px;flex-wrap:wrap}
+.consentement button{font:inherit;font-weight:700;padding:10px 20px;border-radius:8px;cursor:pointer}
+.consentement .accepter{background:var(--petrole);color:#fff;border:2px solid var(--petrole)}
+.consentement .refuser{background:#fff;color:var(--petrole);border:2px solid var(--petrole)}

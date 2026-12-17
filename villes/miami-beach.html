@@ -14,15 +14,9 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/styles.css?v=d341f8e5">
-<!-- Google Analytics (GA4) — propriété FrancoPhare, ajoutée le 2026-12-03 -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-VNRCF1794F"></script>
-<script>
-window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', 'G-VNRCF1794F');
-</script>
+<link rel="stylesheet" href="/styles.css?v=c5243b55">
+<!-- Google Analytics (GA4) : chargé seulement après consentement,
+     voir CONSENTEMENT_HTML en bas de page (2026-12-16). -->
 </head>
 <body>
 <header class="site"><div class="barre">
@@ -47,7 +41,7 @@ gtag('config', 'G-VNRCF1794F');
 <div class="grille"><a class="carte" href="/entreprises/mickael-jarrige-miami-beach.html"><img src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/silhouettes/silhouette-homme.png" alt="" loading="lazy"><span class="cat">IMMOBILIER</span><h3>Mickael Jarrige</h3><p class="ville">Miami Beach</p></a><a class="carte" href="/entreprises/aquarius-boat-rental-and-tours-miami-beach.html"><img src="https://aquariusboattours.com/wp-content/uploads/2023/02/giant-boat-tour-pictures-miami-2023-32.jpg" alt="" loading="lazy"><span class="cat">LOISIRS</span><h3>Aquarius Boat Rental and Tours</h3><p class="ville">Miami Beach</p><p class="note">Location de bateaux et tours avec capitaine francophone — site entièrement en français</p></a><a class="carte" href="/entreprises/beach-boat-rental-miami-beach.html"><img src="http://www.beachboatrental.com/cdn/shop/files/Beach-Boat-Rental-Social-Sharing-Image-v2.jpg?v=1769962065" alt="" loading="lazy"><span class="cat">LOISIRS</span><h3>Beach Boat Rental</h3><p class="ville">Miami Beach</p><p class="note">Location de bateaux — propriétaires français, capitaine francophone</p></a><a class="carte" href="/entreprises/miami-off-road-miami-beach.html"><span class="sans-photo">MO</span><span class="cat">LOISIRS</span><h3>Miami Off Road</h3><p class="ville">Miami Beach</p><p class="note">Croisières privées dans la baie de Biscayne avec capitaine francophone; aussi excursions Everglades en français</p></a><a class="carte" href="/entreprises/open-miami-miami-beach.html"><img src="https://open-miami.com/wp-content/uploads/sites/2704/2020/01/272bed5a-cd7c-456a-9cb2-c2222c10adae1.jpg?w=700&amp;h=700&amp;zoom=2" alt="" loading="lazy"><span class="cat">LOISIRS</span><h3>Open Miami</h3><p class="ville">Miami Beach</p><p class="note">Excursion aux Everglades avec guide exclusivement francophone (airboat et transport depuis Miami Beach)</p></a><a class="carte" href="/entreprises/maison-valentine-miami-beach.html"><img src="https://cdn.shopify.com/s/files/1/0412/3538/2421/files/MV_Logo2025_FullColor_0f83e10e-66a4-4a60-bcc7-417de9ab5d6f.png?v=1741302142" alt="" loading="lazy"><span class="cat">RESTAURATION</span><h3>Maison Valentine</h3><p class="ville">Miami Beach</p><p class="note">Boulangerie-pâtisserie tenue par deux Parisiens — accueil en français</p></a><a class="carte" href="/entreprises/ocean-s-ten-miami-beach.html"><span class="sans-photo">OT</span><span class="cat">RESTAURATION</span><h3>Ocean's Ten</h3><p class="ville">Miami Beach</p></a><a class="carte" href="/entreprises/miami-beach-smiles-miami-beach.html"><span class="sans-photo">MB</span><span class="cat">SANTÉ</span><h3>Miami Beach Smiles</h3><p class="ville">Miami Beach</p></a><a class="carte" href="/entreprises/massat-consulting-group-miami-beach.html"><img src="https://massat-group.com/assets/og-cover.jpg" alt="" loading="lazy"><span class="cat">SERVICES FINANCIERS &amp; JURIDIQUES</span><h3>Massat Consulting Group</h3><p class="ville">Miami Beach</p></a></div>
 </main>
 <footer>
-<p><a href="/suppression-compte.html">Supprimer votre compte FrancoPhare</a> · <a href="https://fredwalt72.github.io/politiques-confidentialite/incontournable-floride.html">Politique de confidentialité</a></p>
+<p><a href="/suppression-compte.html">Supprimer votre compte FrancoPhare</a> · <a href="https://fredwalt72.github.io/politiques-confidentialite/incontournable-floride.html">Politique de confidentialité</a> · <a href="#" id="consentement-modifier">Modifier mon choix de mesure d'audience</a></p>
 <p>Une question, un commerce à proposer ? <a href="mailto:contact@francophare.com">contact@francophare.com</a></p>
 <p>FrancoPhare est une application de <a href="https://fredwalt72.github.io/">Waltzing Technologie</a>, Roberval, Québec, Canada.</p>
 </footer>
@@ -72,6 +66,45 @@ document.querySelectorAll('.courriel-masque').forEach(function(a){
     a.classList.remove('courriel-masque');
   },{once:true});
 });
+</script>
+<div class="consentement" id="consentement-analytics" role="dialog" aria-label="Consentement à la mesure d'audience" hidden>
+<p><strong>Mesure d'audience.</strong> Nous aimerions mesurer la fréquentation de francophare.com avec Google Analytics pour améliorer le site. Rien n'est chargé sans votre accord, et refuser ne change rien à votre visite. <a href="https://fredwalt72.github.io/politiques-confidentialite/incontournable-floride.html">Politique de confidentialité</a></p>
+<div class="btns"><button type="button" class="accepter" id="consentement-accepter">Accepter</button><button type="button" class="refuser" id="consentement-refuser">Refuser</button></div>
+</div>
+<script>
+(function(){
+  var CLE='fp_consentement_analytics';
+  function chargerGA(){
+    if(window.__fpGA)return; window.__fpGA=true;
+    var s=document.createElement('script'); s.async=true;
+    s.src='https://www.googletagmanager.com/gtag/js?id=G-VNRCF1794F';
+    document.head.appendChild(s);
+    window.dataLayer=window.dataLayer||[];
+    function gtag(){dataLayer.push(arguments);} window.gtag=gtag;
+    gtag('js',new Date()); gtag('config','G-VNRCF1794F');
+  }
+  var modifier=document.getElementById('consentement-modifier');
+  if(modifier){modifier.addEventListener('click',function(ev){
+    ev.preventDefault();
+    try{localStorage.removeItem(CLE);}catch(e){}
+    location.reload();
+  });}
+  var choix=null;
+  try{choix=localStorage.getItem(CLE);}catch(e){}
+  if(choix==='accepte'){chargerGA();return;}
+  if(choix==='refuse'){return;}
+  var b=document.getElementById('consentement-analytics');
+  if(!b)return;
+  b.hidden=false;
+  document.getElementById('consentement-accepter').addEventListener('click',function(){
+    try{localStorage.setItem(CLE,'accepte');}catch(e){}
+    b.hidden=true; chargerGA();
+  });
+  document.getElementById('consentement-refuser').addEventListener('click',function(){
+    try{localStorage.setItem(CLE,'refuse');}catch(e){}
+    b.hidden=true;
+  });
+})();
 </script>
 </body>
 </html>

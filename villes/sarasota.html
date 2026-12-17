@@ -14,15 +14,9 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/styles.css?v=d341f8e5">
-<!-- Google Analytics (GA4) — propriété FrancoPhare, ajoutée le 2026-12-03 -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-VNRCF1794F"></script>
-<script>
-window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', 'G-VNRCF1794F');
-</script>
+<link rel="stylesheet" href="/styles.css?v=c5243b55">
+<!-- Google Analytics (GA4) : chargé seulement après consentement,
+     voir CONSENTEMENT_HTML en bas de page (2026-12-16). -->
 </head>
 <body>
 <header class="site"><div class="barre">
@@ -47,7 +41,7 @@ gtag('config', 'G-VNRCF1794F');
 <div class="grille"><a class="carte" href="/entreprises/gauthier-salon-wellness-spa-sarasota.html"><span class="sans-photo">GS</span><span class="cat">BEAUTÉ</span><h3>Gauthier Salon &amp; Wellness Spa</h3><p class="ville">Sarasota</p><p class="note">Salon de beauté et spa</p></a><a class="carte" href="/entreprises/dany-flanders-sarasota.html"><img src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/silhouettes/silhouette-neutre.png" alt="" loading="lazy"><span class="cat">IMMOBILIER</span><h3>Dany Flanders</h3><p class="ville">Sarasota</p></a><a class="carte" href="/entreprises/vincent-ricaud-sarasota.html"><img src="https://raw.githubusercontent.com/Fredwalt72/francophare/main/silhouettes/silhouette-homme.png" alt="" loading="lazy"><span class="cat">IMMOBILIER</span><h3>Vincent Ricaud</h3><p class="ville">Sarasota</p><p class="note">Sarasota et Tampa Bay. Source : Courrier des Amériques</p></a><a class="carte" href="/entreprises/alliance-francaise-de-sarasota-sarasota.html"><span class="sans-photo">AF</span><span class="cat">LOISIRS</span><h3>Alliance Française de Sarasota</h3><p class="ville">Sarasota</p><p class="note">École de français et culture</p></a><a class="carte" href="/entreprises/the-french-academy-sarasota.html"><span class="sans-photo">TF</span><span class="cat">LOISIRS</span><h3>The French Academy</h3><p class="ville">Sarasota</p><p class="note">École de langue française</p></a><a class="carte" href="/entreprises/a-a-real-estate-design-group-sarasota.html"><span class="sans-photo">AR</span><span class="cat">MAISON</span><h3>A&amp;A Real Estate &amp; Design Group</h3><p class="ville">Sarasota</p><p class="note">Design d’intérieur et accompagnement immobilier en français (Annick Besson, designer d’intérieur) — groupe sous Coldwell Banker, secteur Sarasota et Lakewood Ranch, clientèle snowbird</p></a><a class="carte" href="/entreprises/mademoiselle-paris-sarasota.html"><img src="https://static.wixstatic.com/media/7527e3_b9eee1140fad4fefac1d31dc25fb1087~mv2.jpg/v1/fill/w_2500,h_1875,al_c/7527e3_b9eee1140fad4fefac1d31dc25fb1087~mv2.jpg" alt="" loading="lazy"><span class="cat">RESTAURATION</span><h3>Mademoiselle Paris</h3><p class="ville">Sarasota</p><p class="note">4.7/5</p></a></div>
 </main>
 <footer>
-<p><a href="/suppression-compte.html">Supprimer votre compte FrancoPhare</a> · <a href="https://fredwalt72.github.io/politiques-confidentialite/incontournable-floride.html">Politique de confidentialité</a></p>
+<p><a href="/suppression-compte.html">Supprimer votre compte FrancoPhare</a> · <a href="https://fredwalt72.github.io/politiques-confidentialite/incontournable-floride.html">Politique de confidentialité</a> · <a href="#" id="consentement-modifier">Modifier mon choix de mesure d'audience</a></p>
 <p>Une question, un commerce à proposer ? <a href="mailto:contact@francophare.com">contact@francophare.com</a></p>
 <p>FrancoPhare est une application de <a href="https://fredwalt72.github.io/">Waltzing Technologie</a>, Roberval, Québec, Canada.</p>
 </footer>
@@ -72,6 +66,45 @@ document.querySelectorAll('.courriel-masque').forEach(function(a){
     a.classList.remove('courriel-masque');
   },{once:true});
 });
+</script>
+<div class="consentement" id="consentement-analytics" role="dialog" aria-label="Consentement à la mesure d'audience" hidden>
+<p><strong>Mesure d'audience.</strong> Nous aimerions mesurer la fréquentation de francophare.com avec Google Analytics pour améliorer le site. Rien n'est chargé sans votre accord, et refuser ne change rien à votre visite. <a href="https://fredwalt72.github.io/politiques-confidentialite/incontournable-floride.html">Politique de confidentialité</a></p>
+<div class="btns"><button type="button" class="accepter" id="consentement-accepter">Accepter</button><button type="button" class="refuser" id="consentement-refuser">Refuser</button></div>
+</div>
+<script>
+(function(){
+  var CLE='fp_consentement_analytics';
+  function chargerGA(){
+    if(window.__fpGA)return; window.__fpGA=true;
+    var s=document.createElement('script'); s.async=true;
+    s.src='https://www.googletagmanager.com/gtag/js?id=G-VNRCF1794F';
+    document.head.appendChild(s);
+    window.dataLayer=window.dataLayer||[];
+    function gtag(){dataLayer.push(arguments);} window.gtag=gtag;
+    gtag('js',new Date()); gtag('config','G-VNRCF1794F');
+  }
+  var modifier=document.getElementById('consentement-modifier');
+  if(modifier){modifier.addEventListener('click',function(ev){
+    ev.preventDefault();
+    try{localStorage.removeItem(CLE);}catch(e){}
+    location.reload();
+  });}
+  var choix=null;
+  try{choix=localStorage.getItem(CLE);}catch(e){}
+  if(choix==='accepte'){chargerGA();return;}
+  if(choix==='refuse'){return;}
+  var b=document.getElementById('consentement-analytics');
+  if(!b)return;
+  b.hidden=false;
+  document.getElementById('consentement-accepter').addEventListener('click',function(){
+    try{localStorage.setItem(CLE,'accepte');}catch(e){}
+    b.hidden=true; chargerGA();
+  });
+  document.getElementById('consentement-refuser').addEventListener('click',function(){
+    try{localStorage.setItem(CLE,'refuse');}catch(e){}
+    b.hidden=true;
+  });
+})();
 </script>
 </body>
 </html>

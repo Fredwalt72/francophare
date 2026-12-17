@@ -14,15 +14,9 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/styles.css?v=d341f8e5">
-<!-- Google Analytics (GA4) — propriété FrancoPhare, ajoutée le 2026-12-03 -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-VNRCF1794F"></script>
-<script>
-window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', 'G-VNRCF1794F');
-</script>
+<link rel="stylesheet" href="/styles.css?v=c5243b55">
+<!-- Google Analytics (GA4) : chargé seulement après consentement,
+     voir CONSENTEMENT_HTML en bas de page (2026-12-16). -->
 </head>
 <body>
 <header class="site"><div class="barre">
@@ -47,7 +41,7 @@ gtag('config', 'G-VNRCF1794F');
 <div class="grille"><article class="carte"><img src="https://www.lagazettedemiami.com/medias/images/istock-1300800419-header-mobile.webp?v=1" alt="" loading="lazy"><h3>La Gazette de Miami</h3><p class="note">Média en ligne créé en 2024 pour les Français et francophones de Floride : vie pratique, portraits d’entrepreneurs, agenda et bons plans, avec une infolettre hebdomadaire.</p><p><a href="https://www.lagazettedemiami.com" rel="noopener" target="_blank">Lire le journal</a></p></article><article class="carte"><img src="https://storage.googleapis.com/glide-prod.appspot.com/uploads-v2/nGC0kach9ngZD6r6HRCd/pub/Ask1DgGIgKPyO66IQUGR.png" alt="" loading="lazy"><h3>Le Journal De Floride</h3><p class="note">Le Journal De Floride est la Seule Publication qui Offre des Nouvelles Complètes Tous Les Jours en Floride.</p><p><a href="https://journaldefloride.com/" rel="noopener" target="_blank">Lire le journal</a></p></article><article class="carte"><img src="https://storage.googleapis.com/glide-prod.appspot.com/uploads-v2/nGC0kach9ngZD6r6HRCd/pub/r2CiUUINm3cdPbckL2ZR.png" alt="" loading="lazy"><h3>Le Carrefour Floride</h3><p class="note">Le Carrefour Floride est la Seule Publication Entièrement Faite pour le Marketing en Floride.</p><p><a href="https://www.carrefourfloride.com/" rel="noopener" target="_blank">Lire le journal</a></p></article><article class="carte"><img src="https://lefloridien.com/wp-content/uploads/2018/06/logo-main.png" alt="" loading="lazy"><h3>Le Floridien</h3><p class="note">Journal bimensuel de Miami (depuis 2001) pour la communauté haïtienne du Sud de la Floride — actualité d’Haïti et de la diaspora, en français, anglais et créole.</p><p><a href="https://lefloridien.com/" rel="noopener" target="_blank">Lire le journal</a></p></article><article class="carte"><img src="https://storage.googleapis.com/glide-prod.appspot.com/uploads-v2/nGC0kach9ngZD6r6HRCd/pub/1zHo0hQLDfPKgKrXGbV4.jpg" alt="" loading="lazy"><h3>Le Courrier des Amériques</h3><p class="note">Le Courrier des Amériques est un journal édité en Floride, par et pour les nombreux francophones qui habitent ici.</p><p><a href="https://courrierdesameriques.com/" rel="noopener" target="_blank">Lire le journal</a></p></article><article class="carte"><img src="https://storage.googleapis.com/glide-prod.appspot.com/uploads-v2/nGC0kach9ngZD6r6HRCd/pub/gDQnoIGiAdXNQYt66usT.png" alt="" loading="lazy"><h3>Le soleil de la Floride</h3><p class="note">Depuis 1983, le journal Le soleil de la Floride informe les francophones de la région</p><p><a href="https://lesoleildelafloride.com/" rel="noopener" target="_blank">Lire le journal</a></p></article></div>
 </main>
 <footer>
-<p><a href="/suppression-compte.html">Supprimer votre compte FrancoPhare</a> · <a href="https://fredwalt72.github.io/politiques-confidentialite/incontournable-floride.html">Politique de confidentialité</a></p>
+<p><a href="/suppression-compte.html">Supprimer votre compte FrancoPhare</a> · <a href="https://fredwalt72.github.io/politiques-confidentialite/incontournable-floride.html">Politique de confidentialité</a> · <a href="#" id="consentement-modifier">Modifier mon choix de mesure d'audience</a></p>
 <p>Une question, un commerce à proposer ? <a href="mailto:contact@francophare.com">contact@francophare.com</a></p>
 <p>FrancoPhare est une application de <a href="https://fredwalt72.github.io/">Waltzing Technologie</a>, Roberval, Québec, Canada.</p>
 </footer>
@@ -72,6 +66,45 @@ document.querySelectorAll('.courriel-masque').forEach(function(a){
     a.classList.remove('courriel-masque');
   },{once:true});
 });
+</script>
+<div class="consentement" id="consentement-analytics" role="dialog" aria-label="Consentement à la mesure d'audience" hidden>
+<p><strong>Mesure d'audience.</strong> Nous aimerions mesurer la fréquentation de francophare.com avec Google Analytics pour améliorer le site. Rien n'est chargé sans votre accord, et refuser ne change rien à votre visite. <a href="https://fredwalt72.github.io/politiques-confidentialite/incontournable-floride.html">Politique de confidentialité</a></p>
+<div class="btns"><button type="button" class="accepter" id="consentement-accepter">Accepter</button><button type="button" class="refuser" id="consentement-refuser">Refuser</button></div>
+</div>
+<script>
+(function(){
+  var CLE='fp_consentement_analytics';
+  function chargerGA(){
+    if(window.__fpGA)return; window.__fpGA=true;
+    var s=document.createElement('script'); s.async=true;
+    s.src='https://www.googletagmanager.com/gtag/js?id=G-VNRCF1794F';
+    document.head.appendChild(s);
+    window.dataLayer=window.dataLayer||[];
+    function gtag(){dataLayer.push(arguments);} window.gtag=gtag;
+    gtag('js',new Date()); gtag('config','G-VNRCF1794F');
+  }
+  var modifier=document.getElementById('consentement-modifier');
+  if(modifier){modifier.addEventListener('click',function(ev){
+    ev.preventDefault();
+    try{localStorage.removeItem(CLE);}catch(e){}
+    location.reload();
+  });}
+  var choix=null;
+  try{choix=localStorage.getItem(CLE);}catch(e){}
+  if(choix==='accepte'){chargerGA();return;}
+  if(choix==='refuse'){return;}
+  var b=document.getElementById('consentement-analytics');
+  if(!b)return;
+  b.hidden=false;
+  document.getElementById('consentement-accepter').addEventListener('click',function(){
+    try{localStorage.setItem(CLE,'accepte');}catch(e){}
+    b.hidden=true; chargerGA();
+  });
+  document.getElementById('consentement-refuser').addEventListener('click',function(){
+    try{localStorage.setItem(CLE,'refuse');}catch(e){}
+    b.hidden=true;
+  });
+})();
 </script>
 </body>
 </html>
