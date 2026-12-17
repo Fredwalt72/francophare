@@ -13,6 +13,8 @@ Pages produites :
   entreprises/<slug>.html  une page par entreprise (309)
   categories/<slug>.html   une page par catégorie (15)
   villes/<slug>.html       une page par ville
+  services/<slug>.html     pages ville x service (3 fiches et + seulement)
+  questions-frequentes.html questions-réponses (FAQPage)
   carte.html               carte interactive Leaflet + filtre par rayon
   evenements.html          événements à venir seulement
   immobilier.html          annonces Vendre + Louer
@@ -62,6 +64,33 @@ def cat_client(categorie):
     return CAT_CLIENT.get((categorie or "").strip().upper(),
                           (f"{categorie} francophones en Floride",
                            (categorie or "").strip().lower()))
+
+# Libellés pluriels pour les pages ville x service (phase 3 SEO,
+# 2026-12-17) : catégorie -> (libellé pluriel, accord de « francophone »).
+CAT_VILLE = {
+    "ANIMAUX": ("Services pour animaux", "francophones"),
+    "AUTOMOBILE": ("Garages et automobile", "francophones"),
+    "BEAUTÉ": ("Beauté et coiffure", "francophones"),
+    "CONSTRUCTION & RÉNOVATION": ("Construction et rénovation", "francophones"),
+    "DIVERS": ("Services divers", "francophones"),
+    "ENTRETIEN": ("Nettoyage et entretien", "francophones"),
+    "HÉBERGEMENT": ("Hébergement", "francophone"),
+    "IMMOBILIER": ("Courtiers immobiliers", "francophones"),
+    "LOISIRS": ("Loisirs et activités", "francophones"),
+    "MAISON": ("Maison et décoration", "francophones"),
+    "MÉDIAS": ("Médias", "francophones"),
+    "RESTAURATION": ("Restaurants", "francophones"),
+    "SANTÉ": ("Dentistes et santé", "francophones"),
+    "SERVICES FINANCIERS & JURIDIQUES": ("Avocats, comptables et services financiers", "francophones"),
+    "TRANSPORT": ("Location et transport", "francophones"),
+    "TRANSPORTS & VR": ("Transport de véhicules et VR", "francophones"),
+    "VOYAGES": ("Agences de voyages", "francophones"),
+}
+
+def cat_ville(categorie):
+    """(libellé pluriel, accord) ; repli générique si catégorie nouvelle."""
+    return CAT_VILLE.get((categorie or "").strip().upper(),
+                         ((categorie or "").strip().capitalize(), "francophones"))
 
 def est_francophone(langue):
     """Vrai seulement si la langue française est confirmée dans les données."""
@@ -294,6 +323,8 @@ padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
 .pilules a{background:#fff;border:1px solid var(--bord);border-radius:20px;padding:6px 12px;
 text-decoration:none;color:var(--petrole);font-weight:600;font-size:.92rem}
 .pilules a:hover{border-color:var(--petrole)}
+.qr-reponse{margin-bottom:6px}
+.qr-liens{margin-bottom:14px}
 #carte{height:70vh;min-height:420px;border-radius:12px;border:1px solid var(--bord);z-index:0}
 .evt-date{color:var(--petrole);font-weight:700}
 footer{background:var(--petrole-fonce);color:#fff;padding:28px 16px;text-align:center;font-size:.92rem}
@@ -476,7 +507,7 @@ def page(titre, description, contenu, actif="", og_image="", json_ld=None):
 {contenu}
 </main>
 <footer>
-<p><a href="/suppression-compte.html">Supprimer votre compte FrancoPhare</a> · <a href="https://fredwalt72.github.io/politiques-confidentialite/incontournable-floride.html">Politique de confidentialité</a> · <a href="#" id="consentement-modifier">Modifier mon choix de mesure d'audience</a></p>
+<p><a href="/questions-frequentes.html">Questions fréquentes</a> · <a href="/suppression-compte.html">Supprimer votre compte FrancoPhare</a> · <a href="https://fredwalt72.github.io/politiques-confidentialite/incontournable-floride.html">Politique de confidentialité</a> · <a href="#" id="consentement-modifier">Modifier mon choix de mesure d'audience</a></p>
 <p>Une question, un commerce à proposer ? <a href="mailto:{CONTACT}">{CONTACT}</a></p>
 <p>FrancoPhare est une application de <a href="https://fredwalt72.github.io/">Waltzing Technologie</a>, Roberval, Québec, Canada.</p>
 </footer>
@@ -520,7 +551,7 @@ def nettoyer_orphelines():
     pendant cette génération est une orpheline (ancienne fiche, annonce
     retirée, ville disparue) et ne doit pas rester publiée."""
     supprimees = []
-    for dossier in ("entreprises", "categories", "villes", "immobilier"):
+    for dossier in ("entreprises", "categories", "villes", "immobilier", "services"):
         for fichier in sorted((ROOT / dossier).glob("*.html")):
             relatif = fichier.relative_to(ROOT).as_posix()
             if relatif not in FICHIERS_ECRITS:
@@ -612,6 +643,26 @@ def main():
     vil_slug = {v: slugifier(v) for v in villes}
     geo = [e for e in entreprises if e["lat"] and e["lng"]]
 
+    # Pages ville x service (phase 3 SEO, 2026-12-17) : seulement les
+    # combinaisons avec au moins 3 vraies fiches dans le classeur.
+    combos = {}
+    for e in entreprises:
+        if e["ville"]:
+            combos.setdefault((e["categorie"], e["ville"]), []).append(e)
+    combos = {k: sorted(v, key=lambda e: (not e["verifie"], e["nom"]))
+              for k, v in combos.items() if len(v) >= 3}
+    combo_slug = {}
+    for (c, v) in combos:
+        libelle, _ = cat_ville(c)
+        combo_slug[(c, v)] = slugifier(f"{libelle} {v}")
+    combos_par_cat = {}
+    combos_par_ville = {}
+    for (c, v), items in combos.items():
+        combos_par_cat.setdefault(c, []).append((v, len(items)))
+        combos_par_ville.setdefault(v, []).append((c, len(items)))
+    for lst in list(combos_par_cat.values()) + list(combos_par_ville.values()):
+        lst.sort(key=lambda x: -x[1])
+
     # ---------------------------------------------------------- fichiers fixes
     ecrire("styles.css", CSS)
     ecrire("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {BASE_URL}/sitemap.xml\n")
@@ -698,9 +749,15 @@ def main():
         items.sort(key=lambda e: (not e["verifie"], e["ville"], e["nom"]))
         cartes = "".join(carte_entreprise(e) for e in items)
         titre_cat, _ = cat_client(c)
+        par_ville = ""
+        if combos_par_cat.get(c):
+            liens = "".join(
+                f'<a href="/services/{combo_slug[(c, v)]}.html">{ech(v)} ({n})</a>'
+                for v, n in combos_par_cat[c])
+            par_ville = f'<h2>Par ville</h2><div class="pilules">{liens}</div>'
         contenu = f"""<h1>{ech(titre_cat)}</h1>
 <p class="sous-titre">{len(items)} entreprise(s) en Floride où l'on vous accueille en français.</p>
-<div class="grille">{cartes}</div>"""
+<div class="grille">{cartes}</div>{par_ville}"""
         ld_cat = {
             "@context": "https://schema.org",
             "@type": "ItemList",
@@ -721,9 +778,15 @@ def main():
         items = [e for e in entreprises if e["ville"] == v]
         items.sort(key=lambda e: (not e["verifie"], e["categorie"], e["nom"]))
         cartes = "".join(carte_entreprise(e) for e in items)
+        par_service = ""
+        if combos_par_ville.get(v):
+            liens = "".join(
+                f'<a href="/services/{combo_slug[(c, v)]}.html">{ech(cat_ville(c)[0])} ({n})</a>'
+                for c, n in combos_par_ville[v])
+            par_service = f'<h2>Par service à {ech(v)}</h2><div class="pilules">{liens}</div>'
         contenu = f"""<h1>Commerces francophones à {ech(v)}</h1>
 <p class="sous-titre">{len(items)} entreprise(s) à {ech(v)}, où l'on vous accueille en français.</p>
-<div class="grille">{cartes}</div>"""
+<div class="grille">{cartes}</div>{par_service}"""
         ld_ville = {
             "@context": "https://schema.org",
             "@type": "ItemList",
@@ -738,6 +801,44 @@ def main():
               page(f"Commerces francophones à {v} | FrancoPhare",
                    f"Commerces et services francophones à {v} : {len(items)} adresses du répertoire FrancoPhare.",
                    contenu, json_ld=ld_ville))
+
+    # ---------------------------------------------------------- pages ville x service
+    # « francophone » dans le titre seulement si au moins une fiche de la
+    # combinaison confirme l'accueil en français ; le texte précise
+    # toujours combien de fiches le confirment. Aucun contact en clair :
+    # les cartes lient vers les fiches, où téléphone et courriel sont masqués.
+    for (c, v), items in sorted(combos.items()):
+        libelle, accord = cat_ville(c)
+        nb_fr = sum(1 for e in items if est_francophone(e["langue"]))
+        if nb_fr:
+            titre_combo = f"{libelle} {accord} à {v}"
+            intro = (f"{len(items)} adresses du répertoire FrancoPhare à {v}, "
+                     f"dont {nb_fr} où l'accueil en français est confirmé dans nos données.")
+        else:
+            titre_combo = f"{libelle} à {v}"
+            intro = (f"{len(items)} adresses du répertoire FrancoPhare à {v}. "
+                     "L'accueil en français n'y est pas encore confirmé dans nos données : "
+                     "appelez avant de vous déplacer.")
+        cartes = "".join(carte_entreprise(e) for e in items)
+        contenu = f"""<p><a href="/categories/{cat_slug[c]}.html">← {ech(cat_client(c)[0])}</a> · <a href="/villes/{vil_slug[v]}.html">Commerces francophones à {ech(v)}</a></p>
+<h1>{ech(titre_combo)}</h1>
+<p class="sous-titre">{ech(intro)} Les fiches vérifiées par notre équipe portent le badge « Vérifié ».</p>
+<div class="grille">{cartes}</div>
+<p>Voir aussi : <a href="/categories/{cat_slug[c]}.html">{ech(cat_client(c)[0])}</a> · <a href="/villes/{vil_slug[v]}.html">tous les commerces francophones à {ech(v)}</a> · <a href="/carte.html">la carte des commerces</a></p>"""
+        ld_combo = {
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            "name": titre_combo,
+            "numberOfItems": len(items),
+            "itemListElement": [
+                {"@type": "ListItem", "position": i + 1, "name": e["nom"],
+                 "url": f"{BASE_URL}/entreprises/{e['slug']}.html"}
+                for i, e in enumerate(items)],
+        }
+        ecrire(f"services/{combo_slug[(c, v)]}.html",
+              page(f"{titre_combo} | FrancoPhare",
+                   f"{titre_combo} : {intro} Fiches et adresses dans le répertoire FrancoPhare.",
+                   contenu, json_ld=ld_combo))
 
     # ---------------------------------------------------------- transport
     contenu = """<h1>Transport de véhicules</h1>
@@ -1217,14 +1318,83 @@ var EVT={evt_json};
         contenu, actif="accueil", json_ld=ld_accueil))
     ACCUEIL_HTML = ""
 
+    # ---------------------------------------------------------- questions fréquentes
+    # Réponses vérifiées contre l'app et les données du classeur ; les
+    # chiffres sont calculés à chaque génération pour rester exacts.
+    def nb_categorie(c):
+        return sum(1 for e in entreprises if e["categorie"] == c)
+    compte_villes = sorted(
+        ((v, sum(1 for e in entreprises if e["ville"] == v)) for v in villes),
+        key=lambda x: -x[1])
+    principales = ", ".join(v for v, _ in compte_villes[:6])
+    def lien_combo(c, v, texte):
+        if (c, v) in combo_slug:
+            return f'<a href="/services/{combo_slug[(c, v)]}.html">{ech(texte)}</a>'
+        return ""
+    liens_sante = " · ".join(x for x in [
+        lien_combo("SANTÉ", "Hollywood", "Santé francophone à Hollywood"),
+        lien_combo("SANTÉ", "Hallandale", "Santé francophone à Hallandale")] if x)
+    liens_immo = " · ".join(x for x in [
+        lien_combo("IMMOBILIER", "Hollywood", "Courtiers immobiliers francophones à Hollywood"),
+        lien_combo("IMMOBILIER", "Miami", "Courtiers immobiliers francophones à Miami")] if x)
+    questions = [
+        ("Où trouver un garagiste qui parle français en Floride ?",
+         f"Dans le répertoire FrancoPhare, la catégorie Automobile regroupe {nb_categorie('AUTOMOBILE')} garages et services automobiles en Floride. Chaque fiche indique la ville, l'adresse et le numéro à appeler, et la carte permet de voir les garages près de vous.",
+         f'<a href="/categories/{cat_slug["AUTOMOBILE"]}.html">Garages et automobile francophones en Floride</a> · <a href="/carte.html">La carte des commerces</a>'),
+        ("Où trouver un dentiste ou un service de santé en français ?",
+         f"La catégorie Santé du répertoire compte {nb_categorie('SANTÉ')} fiches en Floride : dentistes, cliniques et professionnels de la santé. Les fiches où l'accueil en français est confirmé sont signalées dans nos données, et les fiches vérifiées par notre équipe portent le badge « Vérifié ».",
+         f'<a href="/categories/{cat_slug["SANTÉ"]}.html">Dentistes et santé francophones en Floride</a>' + (f" · {liens_sante}" if liens_sante else "")),
+        ("Comment trouver un courtier immobilier francophone en Floride ?",
+         f"Le répertoire FrancoPhare regroupe {nb_categorie('IMMOBILIER')} courtiers et services immobiliers en Floride, notamment à Hollywood, Miami et Boca Raton. Vous pouvez aussi consulter les annonces de propriétés à vendre et à louer entre francophones.",
+         f'<a href="/categories/{cat_slug["IMMOBILIER"]}.html">Courtiers immobiliers francophones en Floride</a>' + (f" · {liens_immo}" if liens_immo else "") + ' · <a href="/immobilier.html">Propriétés à vendre et à louer</a>'),
+        ("L'application FrancoPhare est-elle gratuite ?",
+         "Oui. L'application FrancoPhare est gratuite sur l'App Store et Google Play, sans achat intégré ni abonnement. Le site francophare.com est lui aussi gratuit, et l'inscription d'un commerce au répertoire ne coûte rien.",
+         f'<a href="{APPSTORE_URL}" rel="noopener" target="_blank">Télécharger sur l\'App Store</a> · <a href="{PLAY_URL}" rel="noopener" target="_blank">Télécharger sur Google Play</a>'),
+        ("Quelles villes de Floride sont couvertes ?",
+         f"Le répertoire compte {len(entreprises)} fiches dans {len(villes)} villes de Floride. Les mieux couvertes sont {principales}. La carte montre toutes les entreprises géolocalisées, avec un filtre par rayon autour de vous.",
+         '<a href="/carte.html">La carte des commerces</a> · <a href="/repertoire.html">Le répertoire complet</a>'),
+        ("Comment réclamer la fiche de mon entreprise ?",
+         "Créez un compte entreprise dans l'application FrancoPhare, ouvrez la fiche de votre entreprise et touchez « Réclamer ». Un code de confirmation de 6 chiffres est envoyé par texto ou par courriel aux coordonnées inscrites sur la fiche. Une fois la fiche liée à votre compte, vous pouvez corriger vos coordonnées et ajouter vos photos.",
+         f'<a href="{APPSTORE_URL}" rel="noopener" target="_blank">Télécharger sur l\'App Store</a> · <a href="{PLAY_URL}" rel="noopener" target="_blank">Télécharger sur Google Play</a>'),
+        ("Mon commerce n'est pas dans le répertoire. Comment l'ajouter ?",
+         f"Dans l'application, ouvrez l'onglet Plus et touchez « Proposer une entreprise, un événement, un bien ». Vous pouvez aussi nous écrire à {CONTACT}. L'ajout est gratuit, et notre équipe vérifie chaque proposition avant publication.",
+         f'<a href="mailto:{CONTACT}">{CONTACT}</a>'),
+        ("Comment corriger ou retirer une fiche ?",
+         f"Si vous avez réclamé votre fiche, vous pouvez la modifier directement dans l'application. Sinon, écrivez-nous à {CONTACT} : nous corrigeons la fiche, et nous la retirons sur simple demande, sans discussion.",
+         f'<a href="mailto:{CONTACT}">{CONTACT}</a>'),
+        ("FrancoPhare, c'est seulement pour les snowbirds ?",
+         "Non. FrancoPhare s'adresse à tous les francophones en Floride : snowbirds, résidents, expatriés et voyageurs. Répertoire de commerces, carte, événements, immobilier, transport de véhicules et journaux en français.",
+         '<a href="/repertoire.html">Le répertoire</a> · <a href="/evenements.html">Les événements</a>'),
+    ]
+    blocs_qr = "".join(
+        f"<h2>{ech(q)}</h2><p class=\"qr-reponse\">{ech(r)}</p>"
+        + (f"<p class=\"qr-liens\">{liens}</p>" if liens else "")
+        for q, r, liens in questions)
+    contenu = f"""<h1>Questions fréquentes</h1>
+<p class="sous-titre">Les questions que les francophones en Floride nous posent le plus souvent : garagiste, dentiste, courtier, fiche d'entreprise et application.</p>
+{blocs_qr}"""
+    ld_qr = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": q,
+             "acceptedAnswer": {"@type": "Answer", "text": r}}
+            for q, r, _ in questions],
+    }
+    ecrire("questions-frequentes.html", page(
+        "Questions fréquentes — commerces francophones en Floride | FrancoPhare",
+        "Où trouver un garagiste, un dentiste ou un courtier francophone en Floride ? L'application FrancoPhare est-elle gratuite ? Comment réclamer sa fiche d'entreprise ? Réponses directes.",
+        contenu, json_ld=ld_qr))
+
     # ---------------------------------------------------------- sitemap
     urls = ["/", "/repertoire.html", "/carte.html", "/evenements.html", "/immobilier.html",
             "/meteo.html", "/groupes.html", "/journaux.html", "/transport.html",
-            "/suppression-compte.html"]
+            "/questions-frequentes.html", "/suppression-compte.html"]
     urls += [f"/entreprises/{e['slug']}.html" for e in entreprises]
     urls += [f"/categories/{cat_slug[c]}.html" for c in categories]
     urls += [f"/villes/{vil_slug[v]}.html" for v in villes]
     urls += [f"/immobilier/{a['slug']}.html" for a in annonces]
+    urls += [f"/services/{combo_slug[k]}.html" for k in sorted(combos)]
     sm = ('<?xml version="1.0" encoding="UTF-8"?>\n'
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + "".join(f"  <url><loc>{BASE_URL}{u}</loc></url>\n" for u in urls)
@@ -1240,6 +1410,9 @@ var EVT={evt_json};
     print(f"Entreprises : {len(entreprises)} pages")
     print(f"Catégories : {len(categories)} pages")
     print(f"Villes : {len(villes)} pages")
+    print(f"Pages ville x service : {len(combos)} (3 fiches et +)")
+    for (c, v), items in sorted(combos.items(), key=lambda kv: -len(kv[1])):
+        print(f"  - {c} à {v} : {len(items)} fiches")
     print(f"Géolocalisées (carte) : {len(points)} épingles")
     print(f"Événements à venir : {len(evenements)} (sur {len(evt)} lignes)")
     print(f"Immobilier : {len(vendre)} à vendre, {len(louer)} à louer")

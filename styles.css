@@ -112,6 +112,8 @@ padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
 .pilules a{background:#fff;border:1px solid var(--bord);border-radius:20px;padding:6px 12px;
 text-decoration:none;color:var(--petrole);font-weight:600;font-size:.92rem}
 .pilules a:hover{border-color:var(--petrole)}
+.qr-reponse{margin-bottom:6px}
+.qr-liens{margin-bottom:14px}
 #carte{height:70vh;min-height:420px;border-radius:12px;border:1px solid var(--bord);z-index:0}
 .evt-date{color:var(--petrole);font-weight:700}
 footer{background:var(--petrole-fonce);color:#fff;padding:28px 16px;text-align:center;font-size:.92rem}
