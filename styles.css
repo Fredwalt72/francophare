@@ -167,6 +167,15 @@ footer p{margin-top:6px}
 .compte-photos img{width:100%;height:100px;object-fit:contain;background:#fff;border-radius:6px}
 .compte-photos figcaption{font-size:.85rem;color:var(--muted)}
 .compte-photos button{font:inherit;font-weight:600;color:#B3261E;background:none;border:0;cursor:pointer;padding:4px}
+.compte-choix{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.compte-choix button{flex:1 1 auto;font:inherit;font-weight:600;padding:11px;border:1px solid var(--bord);border-radius:10px;background:#fff;color:var(--texte);cursor:pointer}
+.compte-choix button.actif{background:var(--petrole);border-color:var(--petrole);color:#fff}
+.compte-progression{height:8px;background:var(--bord);border-radius:4px;overflow:hidden;margin:8px 0 14px}
+.compte-progression div{height:100%;background:var(--soleil,#E8A33D);width:50%;transition:width .2s}
+.compte-statut{font-weight:700;color:var(--petrole-fonce);font-size:.9rem}
+.compte-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:6px}
+.compte-actions button{font:inherit;font-weight:700;color:var(--petrole);background:none;border:0;cursor:pointer;padding:4px 0;text-decoration:underline}
+.compte-actions button.danger{color:#B3261E}
 .certification-plein{position:fixed;inset:0;background:rgba(8,42,54,.74);display:flex;align-items:center;justify-content:center;z-index:80;padding:18px}
 .certification-plein[hidden]{display:none}
 .certification-plein .carte{background:#fff;color:var(--texte);max-width:480px;width:100%;border-radius:14px;padding:24px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
