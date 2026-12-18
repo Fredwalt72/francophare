@@ -132,6 +132,40 @@ def slugifier(texte):
     t = re.sub(r"[^a-z0-9]+", "-", t).strip("-")
     return t or "sans-nom"
 
+COORD_RE = re.compile(r"^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$")
+
+def nom_affichage(r):
+    """Même displayName que l'application (src/lib/business.js)."""
+    n = (r.get("Name") or "").strip()
+    if n and not COORD_RE.match(n):
+        return n
+    note = (r.get("Note") or "").strip()
+    if note:
+        return note
+    courriel = (r.get("Courriel") or "").strip()
+    if "@" in courriel:
+        return courriel.split("@")[0]
+    return (r.get("Ville") or "").strip() or "Commerce"
+
+def fiche_ids_app(lignes):
+    """Mêmes ficheId que l'application : businessId + assignerIds sur
+    TOUTES les lignes du REPERTOIRE, dans l'ordre du classeur,
+    doublons départagés par -2, -3… (src/lib/business.js)."""
+    vus = {}
+    ids = []
+    for r in lignes:
+        base = "sheet-" + (slugifier(nom_affichage(r) + " " + (r.get("Ville") or ""))
+                           if (nom_affichage(r) or (r.get("Ville") or "").strip())
+                           else "commerce")
+        # slugifier retombe sur « sans-nom » si vide ; l'app retombe
+        # sur « commerce » seulement si nom+ville donnent un slug vide.
+        if base == "sheet-sans-nom":
+            base = "sheet-commerce"
+        n = vus.get(base, 0) + 1
+        vus[base] = n
+        ids.append(base if n == 1 else f"{base}-{n}")
+    return ids
+
 class Slugs:
     def __init__(self):
         self.vus = set()
@@ -364,6 +398,27 @@ footer p{margin-top:6px}
 .compte-infos{margin:14px 0}
 .compte-infos dt{color:var(--muted);font-size:.92rem;margin-top:10px}
 .compte-infos dd{font-weight:600;overflow-wrap:anywhere}
+.compte-carte textarea{width:100%;font:inherit;padding:12px;border:1px solid var(--bord);border-radius:8px;background:#fff;resize:vertical}
+.compte-carte textarea:focus{outline:2px solid var(--petrole);outline-offset:1px}
+.compte-carte .btn.secondaire{background:#fff;color:var(--petrole);border:2px solid var(--petrole)}
+.compte-carte h3{color:var(--petrole-fonce);margin:18px 0 6px;font-size:1.02rem}
+.compte-resultats{list-style:none;margin-top:10px}
+.compte-resultats li{border:1px solid var(--bord);border-radius:10px;padding:10px 12px;margin:8px 0}
+.compte-resultats .nom{font-weight:700;color:var(--petrole-fonce)}
+.compte-resultats .meta{color:var(--muted);font-size:.9rem}
+.compte-resultats button{font:inherit;font-weight:700;color:var(--petrole);background:none;border:0;cursor:pointer;padding:6px 0 0;text-decoration:underline}
+.compte-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:10px}
+.compte-photos figure{border:1px solid var(--bord);border-radius:10px;padding:6px;text-align:center}
+.compte-photos img{width:100%;height:100px;object-fit:contain;background:#fff;border-radius:6px}
+.compte-photos figcaption{font-size:.85rem;color:var(--muted)}
+.compte-photos button{font:inherit;font-weight:600;color:#B3261E;background:none;border:0;cursor:pointer;padding:4px}
+.certification-plein{position:fixed;inset:0;background:rgba(8,42,54,.74);display:flex;align-items:center;justify-content:center;z-index:80;padding:18px}
+.certification-plein[hidden]{display:none}
+.certification-plein .carte{background:#fff;color:var(--texte);max-width:480px;width:100%;border-radius:14px;padding:24px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.certification-plein h2{margin-top:0}
+.certification-plein .btn{width:100%;border:0;cursor:pointer;text-align:center;margin-top:14px;font-size:1rem}
+.certification-plein .btn.annuler{background:#fff;color:var(--petrole);border:2px solid var(--petrole)}
+.reclamer-lien{margin-top:16px}
 .consentement .refuser{background:#fff;color:var(--petrole);border:2px solid var(--petrole)}
 """
 
@@ -635,6 +690,17 @@ FIREBASE_CONFIG_JS = """{
 }"""
 
 def construire_compte():
+    # Phase 2 « site full fonctionnel » (2026-12-18) : même parcours
+    # entreprise que l'application — vérification du numéro par texto
+    # (Worker existant, aucun secret dans le site), passage en compte
+    # entreprise (signal « entreprise », validation par l'équipe),
+    # réclamation de fiche par code aux coordonnées DE LA FICHE
+    # (Worker), « Mes fiches », modification avec certification
+    # (collection modifications, approbation avant publication) et
+    # photos Storage photos-fiches/{uid}/ (1 ordinaire, 5 Pionnier).
+    # Les fiches sont relues du classeur public comme l'application
+    # (gviz) : aucune coordonnée nouvelle n'est exposée par le site,
+    # et le ficheId est calculé exactement comme l'app.
     return """<div class="compte-zone">
 <h1>Mon compte FrancoPhare</h1>
 <p class="sous-titre">Le même compte que dans l'application : créé ici, il fonctionne dans l'application, et inversement.</p>
@@ -648,9 +714,107 @@ def construire_compte():
 <dt id="compte-statut-titre" hidden>Statut entreprise</dt><dd id="compte-statut" hidden></dd>
 <dt>Membre</dt><dd id="compte-pionnier"></dd>
 </dl>
-<p class="compte-note">La gestion de votre fiche d'entreprise et de vos annonces arrive bientôt sur le site. En attendant, elle se fait dans l'application FrancoPhare, avec ce même compte.</p>
+<p class="compte-note" id="compte-demande-fiche" hidden></p>
 <button type="button" class="btn deconnexion" id="compte-deconnexion">Se déconnecter</button>
 <p class="compte-erreur" id="compte-erreur-connecte" role="alert" hidden></p>
+</div>
+
+<div id="zone-verif-tel" class="compte-carte" hidden>
+<h2>📱 Vérifier mon numéro</h2>
+<div id="verif-tel-verifie" hidden>
+<p class="compte-succes" id="verif-tel-confirme"></p>
+<button type="button" class="compte-lien" id="verif-tel-changer">Changer de numéro</button>
+</div>
+<div id="verif-tel-saisie">
+<p class="compte-note">Un numéro vérifié par texto est requis pour passer en compte entreprise, comme dans l'application.</p>
+<label for="verif-tel-numero">Numéro de téléphone</label>
+<input id="verif-tel-numero" type="tel" autocomplete="tel" placeholder="418 555 1517">
+<button type="button" class="btn" id="verif-tel-texto">Recevoir mon code par texto</button>
+<button type="button" class="compte-lien" id="verif-tel-appel">Pas de texto ? Recevoir un appel vocal</button>
+</div>
+<div id="verif-tel-code" hidden>
+<p class="compte-note" id="verif-tel-code-texte"></p>
+<label for="verif-tel-code-saisie">Code reçu</label>
+<input id="verif-tel-code-saisie" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10">
+<button type="button" class="btn" id="verif-tel-confirmer">Confirmer le code</button>
+<button type="button" class="compte-lien" id="verif-tel-renvoyer">Renvoyer un code</button>
+<button type="button" class="compte-lien" id="verif-tel-modifier">Modifier le numéro</button>
+</div>
+<p class="compte-erreur" id="verif-tel-erreur" role="alert" hidden></p>
+<p class="compte-succes" id="verif-tel-succes" role="status" hidden></p>
+</div>
+
+<div id="zone-passer-entreprise" class="compte-carte" hidden>
+<h2>🏢 Passe en compte entreprise</h2>
+<p class="compte-note">Pour réclamer et gérer la fiche de ton entreprise, il faut un compte entreprise : numéro de téléphone vérifié par texto, puis validation par notre équipe.</p>
+<button type="button" class="btn" id="passer-entreprise-bouton">Passer mon compte en entreprise</button>
+<p class="compte-erreur" id="passer-entreprise-erreur" role="alert" hidden></p>
+</div>
+
+<div id="zone-espace-entreprise" class="compte-carte" hidden>
+<h2>🏢 Espace entreprise</h2>
+<p class="compte-note" id="espace-entreprise-statut"></p>
+<div id="zone-reclamer" hidden>
+<h3>🔑 Réclamer ma fiche</h3>
+<p class="compte-note">Cherche ton entreprise dans le répertoire, puis prouve qu'elle est à toi : un code de confirmation est envoyé par texto au numéro de la fiche ou par courriel à l'adresse de la fiche. Aucune pièce d'identité n'est demandée.</p>
+<label for="recherche-fiche">Nom de ton entreprise</label>
+<input id="recherche-fiche" type="search" placeholder="Rechercher ton entreprise…">
+<ul class="compte-resultats" id="resultats-fiche"></ul>
+<p class="compte-erreur" id="recherche-fiche-erreur" role="alert" hidden></p>
+<div id="panneau-reclamation" hidden>
+<h3 id="reclamation-titre">⚡ Réclamation automatique</h3>
+<p class="compte-note" id="reclamation-texte"></p>
+<button type="button" class="btn" id="reclamation-texto" hidden></button>
+<button type="button" class="btn" id="reclamation-courriel" hidden></button>
+<button type="button" class="btn" id="reclamation-manuelle-bouton" hidden>Envoyer ma demande</button>
+<button type="button" class="compte-lien" id="reclamation-manuelle-lien" hidden>Ni l'un ni l'autre ne fonctionne ? Demander la validation manuelle</button>
+<div id="reclamation-code-zone" hidden>
+<label for="reclamation-code">Code reçu (6 chiffres)</label>
+<input id="reclamation-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+<button type="button" class="btn" id="reclamation-confirmer">Confirmer le code</button>
+<button type="button" class="btn secondaire" id="reclamation-renvoyer">Renvoyer le code</button>
+</div>
+<p class="compte-erreur" id="reclamation-erreur" role="alert" hidden></p>
+<p class="compte-succes" id="reclamation-succes" role="status" hidden></p>
+</div>
+</div>
+<div id="zone-mes-fiches" hidden>
+<h3>🏪 Mes fiches</h3>
+<div id="mes-fiches-liste"><p class="compte-note">Chargement de tes fiches…</p></div>
+<div id="mes-modifications"></div>
+</div>
+</div>
+
+<div id="zone-modifier" class="compte-carte" hidden>
+<h2 id="modifier-titre">Modifier ma fiche</h2>
+<p class="compte-note">Tes modifications paraîtront dans le répertoire après approbation par notre équipe, comme dans l'application.</p>
+<form id="form-modifier" novalidate>
+<label for="modif-adresse">Adresse</label>
+<input id="modif-adresse" type="text" maxlength="200">
+<label for="modif-telephone">Téléphone</label>
+<input id="modif-telephone" type="tel" maxlength="40">
+<label for="modif-courriel">Courriel</label>
+<input id="modif-courriel" type="email" maxlength="200">
+<label for="modif-site">Site Internet</label>
+<input id="modif-site" type="text" maxlength="300" placeholder="exemple.ca">
+<label for="modif-heures">Heures d'ouverture</label>
+<input id="modif-heures" type="text" maxlength="200">
+<label for="modif-lien-google">Lien Google</label>
+<input id="modif-lien-google" type="text" maxlength="1000">
+<label for="modif-description">Description</label>
+<textarea id="modif-description" rows="6" maxlength="2000"></textarea>
+<h3>Photos de la fiche</h3>
+<p class="compte-note" id="modifier-photos-note"></p>
+<div class="compte-photos" id="modifier-photos"></div>
+<input id="modifier-photo-fichier" type="file" accept="image/jpeg,image/png,image/webp,image/heic" hidden>
+<button type="button" class="btn secondaire" id="modifier-photo-changer">Changer la photo</button>
+<button type="button" class="btn secondaire" id="modifier-photo-ajouter" hidden>Ajouter une photo</button>
+<p class="compte-erreur" id="modifier-photo-erreur" role="alert" hidden></p>
+<button type="submit" class="btn" id="modifier-envoyer">Envoyer pour approbation</button>
+<button type="button" class="compte-lien" id="modifier-annuler">Annuler</button>
+</form>
+<p class="compte-erreur" id="modifier-erreur" role="alert" hidden></p>
+<p class="compte-succes" id="modifier-succes" role="status" hidden></p>
 </div>
 
 <div id="compte-deconnecte" hidden>
@@ -680,28 +844,356 @@ def construire_compte():
 <input id="inscription-mdp" name="motdepasse" type="password" autocomplete="new-password" required minlength="6">
 <button type="submit" class="btn" id="inscription-bouton">Créer mon compte</button>
 </form>
-<p class="compte-note">Entreprise ? Créez d'abord votre compte, puis passez en compte entreprise dans l'application (numéro de téléphone vérifié, comme dans l'application).</p>
+<p class="compte-note">Entreprise ? Crée d'abord ton compte, vérifie ton numéro par texto ci-dessus après connexion, puis passe en compte entreprise : même parcours que dans l'application.</p>
 <p class="compte-erreur" id="inscription-erreur" role="alert" hidden></p>
 </div>
-<p class="compte-note">Vos informations restent les vôtres : un compte connecté ne voit que ses propres informations. <a href="https://fredwalt72.github.io/politiques-confidentialite/incontournable-floride.html">Politique de confidentialité</a></p>
+<p class="compte-note">Tes informations restent les tiennes : un compte connecté ne voit que ses propres informations et sa propre fiche. <a href="https://fredwalt72.github.io/politiques-confidentialite/incontournable-floride.html">Politique de confidentialité</a></p>
 </div>
 </div>
+
+<div class="certification-plein" id="certification" role="dialog" aria-label="Certification" hidden>
+<div class="carte">
+<h2>Certification</h2>
+<p>Je certifie que les informations de cette fiche sont exactes, qu'elles concernent bien mon entreprise et que je suis autorisé à les publier.</p>
+<button type="button" class="btn" id="certification-certifier">Je certifie</button>
+<button type="button" class="btn annuler" id="certification-annuler">Annuler</button>
+</div>
+</div>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
   signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
   GoogleAuthProvider, signInWithPopup }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc }
+import { getFirestore, doc, getDoc, setDoc, collection, query, where,
+  getDocs, addDoc, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 
 const app = initializeApp(__FIREBASE_CONFIG__);
 const auth = getAuth(app);
 auth.languageCode = "fr";
 const db = getFirestore(app);
+const storage = getStorage(app);
 const $ = (id) => document.getElementById(id);
+const URL_WORKER = "https://verification-tel-francophare.fredwalt.workers.dev";
+const SHEET_ID = "1anKxmh6ZXybe7yN3Zo3MiL6XtU6YTjcGFr7nrcXB6GA";
 
-// Messages génériques : ne jamais révéler si un courriel a un compte.
+let utilisateur = null;
+let profil = null;
+let fichesPromise = null;
+let mesReclamations = [];
+let ficheChoisie = null;
+let canalActif = null;
+let ficheEnModification = null;
+let photosModif = [];
+let photosNouvelles = new Set();
+let changementsEnAttente = null;
+let numeroEnVerification = "";
+let canalVerification = "sms";
+
+function montrer(id, texte) {
+  const el = $(id);
+  el.textContent = texte || "";
+  el.hidden = !texte;
+}
+function echapper(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function occuper(id, oui, texte) {
+  const b = $(id);
+  b.disabled = oui;
+  if (texte) b.textContent = texte;
+}
+
+// ---------- logique reprise de l'application (mêmes règles) ----------
+function sansAccents(s) {
+  return String(s || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+}
+function slugId(parts) {
+  const txt = (parts || []).map((p) => String(p || "").trim()).filter(Boolean).join(" ");
+  return sansAccents(txt).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+const COORD_RE = /^-?\\d+(\\.\\d+)?\\s*,\\s*-?\\d+(\\.\\d+)?$/;
+function displayName(b) {
+  const n = (b["Name"] || "").trim();
+  if (n && !COORD_RE.test(n)) return n;
+  const note = (b["Note"] || "").trim();
+  if (note) return note;
+  const courriel = (b["Courriel"] || "").trim();
+  if (courriel && courriel.includes("@")) return courriel.split("@")[0];
+  return (b["Ville"] || "").trim() || "Commerce";
+}
+function businessId(b) {
+  if (!b) return "";
+  if (b._id) return b._id;
+  return "sheet-" + (slugId([displayName(b), b["Ville"]]) || "commerce");
+}
+function photosFiche(b) {
+  if (!b) return [];
+  const brutes = [b["Image"] || b["Lien Image"], b["Image 2"], b["Image 3"],
+    b["Image 4"], b["Image 5"]].map((u) => String(u || "").trim()).filter(Boolean);
+  return [...new Set(brutes)].slice(0, 5);
+}
+function valeursActuellesFiche(b) {
+  const photos = photosFiche(b);
+  const propre = (v) => String(v == null ? "" : v).trim();
+  return {
+    adresse: propre(b["Adresse"]), telephone: propre(b["Téléphone"]),
+    courriel: propre(b["Courriel"]), site: propre(b["Site Internet"]),
+    heures: propre(b["Heures"]), description: propre(b["Note"]),
+    photoUrl: photos[0] || "", photos, lienGoogle: propre(b["Lien Google"]),
+  };
+}
+const CHAMPS_MODIFICATION = ["adresse", "telephone", "courriel", "site",
+  "heures", "description", "photoUrl", "lienGoogle", "photos"];
+const LONGUEURS_MAX = { adresse: 200, telephone: 40, courriel: 200, site: 300,
+  heures: 200, description: 2000, photoUrl: 1000, lienGoogle: 1000 };
+const LIBELLES_CHAMPS = { adresse: "Adresse", telephone: "Téléphone",
+  courriel: "Courriel", site: "Site Internet", heures: "Heures d'ouverture",
+  description: "Description", photoUrl: "Photo", lienGoogle: "Lien Google",
+  photos: "Photos de la fiche" };
+function assurerHttps(valeur) {
+  const v = String(valeur == null ? "" : valeur).trim();
+  if (/^https:\\/\\//i.test(v)) return v;
+  if (/^http:\\/\\//i.test(v)) return "https://" + v.slice(7);
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(v) && !/\\s/.test(v) && v.includes(".")) {
+    return "https://" + v;
+  }
+  return v;
+}
+function construireModification(actuelles, saisies) {
+  const avant = actuelles || {};
+  const changements = {};
+  for (const cle of CHAMPS_MODIFICATION) {
+    if (!(cle in saisies) || cle === "photos") continue;
+    let valeur = String(saisies[cle] == null ? "" : saisies[cle]).trim();
+    if ((cle === "site" || cle === "photoUrl" || cle === "lienGoogle") && valeur) {
+      valeur = assurerHttps(valeur);
+    }
+    const max = LONGUEURS_MAX[cle];
+    if (valeur.length > max) {
+      return { ok: false, erreur: LIBELLES_CHAMPS[cle] + " est trop long : " + max + " caractères maximum." };
+    }
+    if (cle === "photoUrl" && valeur && !/^https:\\/\\//i.test(valeur)) {
+      return { ok: false, erreur: "L'adresse de la photo doit commencer par https://." };
+    }
+    if (cle === "courriel" && valeur && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(valeur)) {
+      return { ok: false, erreur: "Ce courriel n'a pas l'air valide." };
+    }
+    if (cle === "site" && valeur && !/^https:\\/\\//i.test(valeur)) {
+      return { ok: false, erreur: "L'adresse du site doit commencer par https://." };
+    }
+    if (cle === "lienGoogle" && valeur && !/^https:\\/\\//i.test(valeur)) {
+      return { ok: false, erreur: "Le lien Google doit commencer par https://." };
+    }
+    if (valeur !== String(avant[cle] == null ? "" : avant[cle]).trim()) {
+      changements[cle] = valeur;
+    }
+  }
+  if ("photos" in saisies) {
+    const nettoyees = [];
+    for (const entree of saisies.photos) {
+      let url = String(entree == null ? "" : entree).trim();
+      if (!url) continue;
+      url = assurerHttps(url);
+      if (url.length > 1000) {
+        return { ok: false, erreur: "Une adresse de photo est trop longue : 1000 caractères maximum." };
+      }
+      if (!/^https:\\/\\//i.test(url)) {
+        return { ok: false, erreur: "L'adresse d'une photo doit commencer par https://." };
+      }
+      if (!nettoyees.includes(url)) nettoyees.push(url);
+    }
+    if (nettoyees.length > 5) {
+      return { ok: false, erreur: "Trop de photos sur la fiche : 5 maximum." };
+    }
+    const avantPhotos = Array.isArray(avant.photos) ? avant.photos : [];
+    if (JSON.stringify(nettoyees) !== JSON.stringify(avantPhotos)) {
+      changements.photos = nettoyees;
+      changements.photoUrl = nettoyees[0] || "";
+    }
+  }
+  if (Object.keys(changements).length === 0) {
+    return { ok: false, erreur: "Aucun changement : les valeurs sont identiques à la fiche actuelle." };
+  }
+  return { ok: true, changements };
+}
+function nanpValide(dix) { return /^[2-9]\\d{2}[2-9]\\d{6}$/.test(dix); }
+function normaliserNumero(saisie) {
+  const brut = String(saisie || "").trim();
+  if (!brut) return { ok: false, erreur: "Écris ton numéro de téléphone." };
+  let s = brut.replace(/[^\\d+]/g, "").replace(/(?!^)\\+/g, "");
+  if (s.startsWith("00")) s = "+" + s.slice(2);
+  if (s.startsWith("+")) {
+    const chiffres = s.slice(1);
+    if (!/^[1-9]\\d{7,14}$/.test(chiffres)) {
+      return { ok: false, erreur: "Ce numéro n'est pas valide. Écris-le au complet, avec l'indicatif du pays." };
+    }
+    if (chiffres.length === 11 && chiffres.startsWith("1") && !nanpValide(chiffres.slice(1))) {
+      return { ok: false, erreur: "Ce numéro nord-américain n'est pas valide. Vérifie l'indicatif régional." };
+    }
+    return { ok: true, e164: "+" + chiffres };
+  }
+  const chiffres = s.replace(/\\D/g, "");
+  if (chiffres.length === 10) {
+    if (!nanpValide(chiffres)) {
+      return { ok: false, erreur: "Ce numéro n'est pas valide. Vérifie l'indicatif régional (ex. 418 555 1517)." };
+    }
+    return { ok: true, e164: "+1" + chiffres };
+  }
+  if (chiffres.length === 11 && chiffres.startsWith("1")) {
+    if (!nanpValide(chiffres.slice(1))) {
+      return { ok: false, erreur: "Ce numéro nord-américain n'est pas valide. Vérifie l'indicatif régional." };
+    }
+    return { ok: true, e164: "+" + chiffres };
+  }
+  return { ok: false, erreur: "Écris un numéro complet : indicatif régional + numéro (ex. 418 555 1517)." };
+}
+function masquerNumero(e164) {
+  const s = String(e164 || "");
+  if (!s) return "";
+  const fin = s.slice(-4);
+  if (s.startsWith("+1")) return "+1 ••• ••• " + fin;
+  return s.slice(0, 3) + " ••• " + fin;
+}
+function chiffresNumero(brut) {
+  let s = String(brut || "").replace(/\\D/g, "");
+  if (s.length === 11 && s.startsWith("1")) s = s.slice(1);
+  return s;
+}
+function courrielValide(brut) {
+  return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(String(brut || "").trim());
+}
+function canauxDisponibles(telFiche, courrielFiche) {
+  const canaux = [];
+  if (chiffresNumero(telFiche).length === 10) canaux.push("texto");
+  if (courrielValide(courrielFiche)) canaux.push("courriel");
+  return canaux;
+}
+function masquerTelephone(brut) {
+  const chiffres = chiffresNumero(brut);
+  if (chiffres.length < 4) return "";
+  return "••• ••• " + chiffres.slice(-4);
+}
+function masquerCourriel(brut) {
+  const s = String(brut || "").trim();
+  const arobase = s.indexOf("@");
+  if (arobase < 1 || arobase === s.length - 1) return "";
+  return s.charAt(0) + "•••@" + s.slice(arobase + 1);
+}
+function messageErreurVerification(code) {
+  switch (code) {
+    case "non-configure": return "La vérification par texto n'est pas encore activée. Réessaie plus tard.";
+    case "reseau": return "Pas de connexion Internet. Réessaie quand le réseau revient.";
+    case "numero-invalide": return "Ce numéro n'a pas pu recevoir de code. Vérifie-le et réessaie.";
+    case "code-invalide": return "Ce code n'est pas le bon. Vérifie le message reçu et réessaie.";
+    case "code-expire": return "Ce code a expiré. Demande un nouveau code.";
+    case "trop-essais": return "Trop d'essais pour le moment. Attends quelques minutes avant de redemander un code.";
+    case "trop-envois": return "Trop d'envois de codes pour aujourd'hui. Réessaie demain.";
+    case "jeton-invalide": return "Ta session a expiré. Reconnecte-toi, puis réessaie.";
+    case "envoi-impossible": return "Le code n'a pas pu être envoyé. Vérifie le numéro, ou essaie l'appel vocal.";
+    default: return "Ça n'a pas fonctionné. Réessaie dans un moment.";
+  }
+}
+function messageErreurReclamation(code) {
+  switch (code) {
+    case "non-configure": return "La réclamation automatique n'est pas encore activée. Réessaie plus tard.";
+    case "brevo-non-configure": return "L'envoi du code par courriel n'est pas encore activé. Choisis le texto si la fiche le permet, ou demande la validation manuelle : notre équipe traitera ta demande.";
+    case "texto-non-configure": return "L'envoi du code par texto n'est pas encore activé. Choisis le courriel si la fiche le permet, ou demande la validation manuelle : notre équipe traitera ta demande.";
+    case "destination-invalide": return "Cette coordonnée de la fiche ne permet pas de recevoir un code. Essaie l'autre moyen proposé, ou demande la validation manuelle.";
+    case "reseau": return "Pas de connexion Internet. Réessaie quand le réseau revient.";
+    case "jeton-invalide": return "Ta session a expiré. Reconnecte-toi, puis réessaie.";
+    case "code-invalide": return "Ce code n'est pas le bon. Vérifie le code reçu et réessaie.";
+    case "code-expire": return "Ce code a expiré. Relance la vérification pour en recevoir un nouveau.";
+    case "trop-essais": return "Trop d'essais pour le moment. Attends quelques minutes, puis relance la vérification.";
+    case "trop-tot": return "Un code vient tout juste d'être envoyé pour cette fiche. Attends une minute avant d'en redemander un.";
+    case "trop-envois": return "Trop d'envois de codes pour aujourd'hui. Réessaie demain, ou demande la validation manuelle : notre équipe traitera ta demande.";
+    case "fiche-introuvable": return "Cette fiche n'est plus dans le répertoire. Si elle devrait y être, demande la validation manuelle.";
+    case "envoi-impossible": return "Le code n'a pas pu être envoyé. Réessaie dans un moment.";
+    default: return "Ça n'a pas fonctionné. Réessaie dans un moment.";
+  }
+}
+async function appelWorker(chemin, corps) {
+  if (!utilisateur) { const e = new Error("jeton-invalide"); e.code = "jeton-invalide"; throw e; }
+  let jeton = "";
+  try { jeton = await utilisateur.getIdToken(); } catch (e) { /* ci-dessous */ }
+  if (!jeton) { const e = new Error("jeton-invalide"); e.code = "jeton-invalide"; throw e; }
+  const controleur = new AbortController();
+  const minuteur = setTimeout(() => controleur.abort(), 15000);
+  let reponse;
+  try {
+    reponse = await fetch(URL_WORKER + chemin, {
+      method: "POST",
+      headers: { "Content-Type": "application/json",
+        "Authorization": "Bearer " + jeton },
+      body: JSON.stringify(corps),
+      signal: controleur.signal,
+    });
+  } catch (e) {
+    const err = new Error("reseau"); err.code = "reseau"; throw err;
+  } finally { clearTimeout(minuteur); }
+  const data = await reponse.json().catch(() => null);
+  if (!data || data.ok !== true) {
+    const err = new Error((data && data.code) || "inconnu");
+    err.code = (data && data.code) || "inconnu";
+    throw err;
+  }
+  return data;
+}
+async function signalerModeration(genre) {
+  try {
+    await addDoc(collection(db, "signauxModeration"),
+      { genre, cree: serverTimestamp() });
+  } catch (e) { /* l'envoi principal a déjà réussi */ }
+}
+
+// Fiches du répertoire, relues du classeur public comme l'application.
+function chargerFiches() {
+  if (fichesPromise) return fichesPromise;
+  fichesPromise = (async () => {
+    const url = "https://docs.google.com/spreadsheets/d/" + SHEET_ID
+      + "/gviz/tq?tqx=out:json&headers=1&sheet=REPERTOIRE";
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("sheet");
+    const texte = await res.text();
+    const jsonStr = texte.replace(/^\\/\\*O_o\\*\\/\\s*/, "")
+      .replace(/^google\\.visualization\\.Query\\.setResponse\\(/, "")
+      .replace(/\\);?\\s*$/, "");
+    const data = JSON.parse(jsonStr);
+    if (data.status !== "ok") throw new Error("sheet");
+    const rows = data.table.rows || [];
+    const val = (c) => {
+      if (!c || c.v === null || c.v === undefined) return "";
+      if (typeof c.v === "string" && c.v.startsWith("Date(") && c.f) return String(c.f).trim();
+      return String(c.v).trim();
+    };
+    const colLabels = (data.table.cols || []).map((c) => String(c.label || "").trim());
+    let headers, dataRows;
+    if (colLabels.some((h) => h !== "")) { headers = colLabels; dataRows = rows; }
+    else { headers = (rows[0].c || []).map(val); dataRows = rows.slice(1); }
+    const fiches = dataRows.map((r) => {
+      const obj = {};
+      headers.forEach((h, col) => { obj[h || ("col" + col)] = val((r.c || [])[col]); });
+      return obj;
+    });
+    const vus = new Map();
+    fiches.forEach((f) => {
+      const base = businessId(f) || "item";
+      const n = (vus.get(base) || 0) + 1;
+      vus.set(base, n);
+      f._id = n === 1 ? base : base + "-" + n;
+    });
+    return fiches;
+  })();
+  fichesPromise.catch(() => { fichesPromise = null; });
+  return fichesPromise;
+}
+
+// ---------- compte (phase 1) ----------
 function messageErreur(e) {
   const code = (e && e.code) || "";
   if (code === "auth/invalid-email") return "L'adresse courriel n'est pas valide.";
@@ -712,16 +1204,6 @@ function messageErreur(e) {
   if (code === "auth/unauthorized-domain") return "La connexion Google n'est pas encore activée pour ce site. Utilise ton courriel et ton mot de passe.";
   return "Ça n'a pas fonctionné. Vérifie ton courriel et ton mot de passe, puis réessaie.";
 }
-function montrer(id, texte) {
-  const el = $(id);
-  el.textContent = texte || "";
-  el.hidden = !texte;
-}
-
-// Même naissance de profil que l'application (assurerProfil) : mêmes
-// champs, rôle toujours « particulier », marque pionnier dans la
-// fenêtre de la première année (limite par défaut 2027-12-01 exclue,
-// src/lib/pionnier.js).
 async function assurerProfil(user, prenomSuggere) {
   const ref = doc(db, "users", user.uid);
   const snap = await getDoc(ref);
@@ -736,24 +1218,63 @@ async function assurerProfil(user, prenomSuggere) {
   await setDoc(ref, donnees, { merge: true });
   return donnees;
 }
-
+function estEntreprise() { return !!(profil && profil.role === "entreprise"); }
+function entrepriseEnAttente() {
+  return estEntreprise() && profil.entrepriseStatut !== "validee";
+}
+function entrepriseValidee() {
+  return estEntreprise() && profil.entrepriseStatut === "validee"
+    && !!(profil && profil.telVerifieLe);
+}
+function afficherSelonProfil() {
+  const connecte = !!utilisateur;
+  $("zone-verif-tel").hidden = !connecte;
+  $("zone-passer-entreprise").hidden = !(connecte && !estEntreprise());
+  $("zone-espace-entreprise").hidden = !(connecte && estEntreprise());
+  if (!connecte) { $("zone-modifier").hidden = true; return; }
+  const verifie = !!(profil && profil.telVerifieLe);
+  $("verif-tel-verifie").hidden = !verifie;
+  $("verif-tel-saisie").hidden = verifie;
+  $("verif-tel-code").hidden = true;
+  if (verifie) {
+    $("verif-tel-confirme").textContent = "Ton numéro est confirmé"
+      + (profil.tel ? " : " + masquerNumero(profil.tel) : "") + ".";
+  }
+  if (estEntreprise()) {
+    if (entrepriseEnAttente()) {
+      $("espace-entreprise-statut").textContent =
+        "⏳ Privilèges entreprise en suspend : notre équipe valide présentement ton numéro. Ton compte reste utilisable comme membre ordinaire ; cet espace s'activera dès la validation."
+        + (verifie ? "" : " Première étape : vérifie ton numéro — c'est la carte « Vérifier mon numéro » ci-dessus.");
+      $("zone-reclamer").hidden = true;
+      $("zone-mes-fiches").hidden = true;
+    } else {
+      $("espace-entreprise-statut").textContent = verifie
+        ? "Numéro vérifié ✓ — ton compte entreprise est validé."
+        : "Numéro pas encore vérifié — vérifie-le ci-dessus pour obtenir le crochet vert.";
+      $("zone-reclamer").hidden = false;
+      $("zone-mes-fiches").hidden = !entrepriseValidee();
+    }
+  }
+}
 let prenomEnAttente = "";
 onAuthStateChanged(auth, async (user) => {
+  utilisateur = user;
   $("compte-chargement").hidden = true;
   if (!user) {
+    profil = null;
     $("compte-connecte").hidden = true;
     $("compte-deconnecte").hidden = false;
+    afficherSelonProfil();
     return;
   }
   $("compte-deconnecte").hidden = true;
   $("compte-connecte").hidden = false;
   $("compte-courriel").textContent = user.email || "";
-  let profil = null;
   try {
     const suggere = prenomEnAttente
       || (user.displayName ? user.displayName.split(" ")[0] : "");
     profil = await assurerProfil(user, suggere);
-  } catch (e) { /* le profil se recréera à la prochaine connexion */ }
+  } catch (e) { profil = profil || { role: "particulier" }; }
   prenomEnAttente = "";
   const prenom = (profil && profil.prenom)
     || (user.email ? user.email.split("@")[0] : "");
@@ -769,14 +1290,38 @@ onAuthStateChanged(auth, async (user) => {
   }
   $("compte-pionnier").textContent = (profil && profil.pionnier)
     ? "Pionnier — avantages à vie" : "Membre FrancoPhare";
+  afficherSelonProfil();
+  if (entrepriseValidee()) chargerMesFiches();
+  traiterFicheDemandee();
 });
-
-function occuper(id, oui, texte) {
-  const b = $(id);
-  b.disabled = oui;
-  if (texte) b.textContent = texte;
+async function traiterFicheDemandee() {
+  const ficheId = new URLSearchParams(location.search).get("fiche");
+  if (!ficheId || !utilisateur) return;
+  let fiche = null;
+  try {
+    const fiches = await chargerFiches();
+    fiche = fiches.find((f) => f._id === ficheId) || null;
+  } catch (e) { /* message générique ci-dessous */ }
+  const nom = fiche ? displayName(fiche) : "cette entreprise";
+  if (!fiche) {
+    montrer("compte-demande-fiche",
+      "Cette fiche n'est plus dans le répertoire. Cherche ton entreprise ci-dessous.");
+    return;
+  }
+  if (!estEntreprise()) {
+    montrer("compte-demande-fiche",
+      "Vous êtes le propriétaire de " + nom + " ? Pour réclamer sa fiche, il faut un compte entreprise : vérifie ton numéro, puis passe en compte entreprise ci-dessous.");
+    return;
+  }
+  if (entrepriseEnAttente()) {
+    montrer("compte-demande-fiche",
+      "⏳ Validation en cours : ton compte entreprise est en validation. Tu pourras réclamer la fiche de " + nom + " dès la validation.");
+    return;
+  }
+  montrer("compte-demande-fiche", "");
+  choisirFiche(fiche);
+  $("zone-espace-entreprise").scrollIntoView({ behavior: "smooth" });
 }
-
 $("form-connexion").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   montrer("connexion-erreur", ""); montrer("connexion-succes", "");
@@ -791,7 +1336,6 @@ $("form-connexion").addEventListener("submit", async (ev) => {
     occuper("connexion-bouton", false, "Se connecter");
   }
 });
-
 $("compte-google").addEventListener("click", async () => {
   montrer("connexion-erreur", ""); montrer("connexion-succes", "");
   try {
@@ -800,7 +1344,6 @@ $("compte-google").addEventListener("click", async () => {
     montrer("connexion-erreur", messageErreur(e));
   }
 });
-
 $("compte-oublie").addEventListener("click", async () => {
   montrer("connexion-erreur", ""); montrer("connexion-succes", "");
   const courriel = $("connexion-courriel").value.trim();
@@ -808,11 +1351,10 @@ $("compte-oublie").addEventListener("click", async () => {
     montrer("connexion-erreur", "Écris ton courriel, puis touche « Mot de passe oublié ».");
     return;
   }
-  try { await sendPasswordResetEmail(auth, courriel); } catch (e) { /* réponse identique, compte ou non */ }
+  try { await sendPasswordResetEmail(auth, courriel); } catch (e) { /* réponse identique */ }
   montrer("connexion-succes",
     "Si un compte existe avec ce courriel, un lien pour changer le mot de passe vient d'être envoyé.");
 });
-
 $("form-inscription").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   montrer("inscription-erreur", "");
@@ -833,14 +1375,537 @@ $("form-inscription").addEventListener("submit", async (ev) => {
     occuper("inscription-bouton", false, "Créer mon compte");
   }
 });
-
 $("compte-deconnexion").addEventListener("click", async () => {
   montrer("compte-erreur-connecte", "");
   try { await signOut(auth); }
   catch (e) { montrer("compte-erreur-connecte", "La déconnexion n'a pas fonctionné. Réessaie."); }
 });
-</script>""".replace("__FIREBASE_CONFIG__", FIREBASE_CONFIG_JS)
 
+// ---------- vérification du numéro ----------
+async function demarrerVerification(canal) {
+  montrer("verif-tel-erreur", ""); montrer("verif-tel-succes", "");
+  const norm = normaliserNumero($("verif-tel-numero").value);
+  if (!norm.ok) { montrer("verif-tel-erreur", norm.erreur); return; }
+  numeroEnVerification = norm.e164;
+  canalVerification = canal === "appel" ? "appel" : "sms";
+  occuper("verif-tel-texto", true, "Un instant…");
+  try {
+    await appelWorker("/demarrer",
+      { numero: numeroEnVerification, canal: canalVerification });
+    $("verif-tel-saisie").hidden = true;
+    $("verif-tel-code").hidden = false;
+    $("verif-tel-code-texte").textContent = canalVerification === "appel"
+      ? "Un appel vocal va te donner un code pour le " + masquerNumero(numeroEnVerification) + ". Écris-le ici :"
+      : "Un code a été envoyé par texto au " + masquerNumero(numeroEnVerification) + ". Écris-le ici :";
+    montrer("verif-tel-succes", "✓ Code envoyé.");
+  } catch (e) {
+    montrer("verif-tel-erreur", messageErreurVerification(e && e.code));
+  } finally {
+    occuper("verif-tel-texto", false, "Recevoir mon code par texto");
+  }
+}
+$("verif-tel-texto").addEventListener("click", () => demarrerVerification("sms"));
+$("verif-tel-appel").addEventListener("click", () => demarrerVerification("appel"));
+$("verif-tel-renvoyer").addEventListener("click", async () => {
+  montrer("verif-tel-erreur", ""); montrer("verif-tel-succes", "");
+  try {
+    await appelWorker("/demarrer",
+      { numero: numeroEnVerification, canal: canalVerification });
+    montrer("verif-tel-succes", "✓ Nouveau code envoyé.");
+  } catch (e) {
+    montrer("verif-tel-erreur", messageErreurVerification(e && e.code));
+  }
+});
+$("verif-tel-modifier").addEventListener("click", () => {
+  $("verif-tel-code").hidden = true;
+  $("verif-tel-saisie").hidden = false;
+  montrer("verif-tel-erreur", ""); montrer("verif-tel-succes", "");
+});
+$("verif-tel-changer").addEventListener("click", () => {
+  $("verif-tel-verifie").hidden = true;
+  $("verif-tel-saisie").hidden = false;
+  montrer("verif-tel-erreur", ""); montrer("verif-tel-succes", "");
+});
+$("verif-tel-confirmer").addEventListener("click", async () => {
+  montrer("verif-tel-erreur", ""); montrer("verif-tel-succes", "");
+  const code = $("verif-tel-code-saisie").value.trim();
+  if (!/^\\d{4,10}$/.test(code)) {
+    montrer("verif-tel-erreur", "Le code reçu compte de 4 à 10 chiffres.");
+    return;
+  }
+  occuper("verif-tel-confirmer", true, "Un instant…");
+  try {
+    const rep = await appelWorker("/confirmer",
+      { numero: numeroEnVerification, code });
+    profil = { ...(profil || {}), tel: rep.tel || numeroEnVerification,
+      telVerifieLe: rep.telVerifieLe || new Date().toISOString() };
+    $("verif-tel-code-saisie").value = "";
+    afficherSelonProfil();
+    montrer("verif-tel-succes", "✓ Ton numéro est confirmé.");
+  } catch (e) {
+    montrer("verif-tel-erreur", messageErreurVerification(e && e.code));
+  } finally {
+    occuper("verif-tel-confirmer", false, "Confirmer le code");
+  }
+});
+
+// ---------- passer en entreprise ----------
+$("passer-entreprise-bouton").addEventListener("click", async () => {
+  montrer("passer-entreprise-erreur", "");
+  if (!(profil && profil.telVerifieLe)) {
+    montrer("passer-entreprise-erreur",
+      "Vérifie d'abord ton numéro de téléphone ci-dessus : un compte entreprise exige un numéro vérifié.");
+    $("zone-verif-tel").scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+  const ok = window.confirm(
+    "Passer ton compte en entreprise ? Notre équipe validera ton numéro avant l'activation des privilèges entreprise.");
+  if (!ok) return;
+  occuper("passer-entreprise-bouton", true, "Un instant…");
+  try {
+    await setDoc(doc(db, "users", utilisateur.uid),
+      { role: "entreprise", entrepriseStatut: "en-attente" }, { merge: true });
+    profil = { ...(profil || {}), role: "entreprise",
+      entrepriseStatut: "en-attente" };
+    await signalerModeration("entreprise");
+    $("compte-role").textContent = "Entreprise";
+    $("compte-statut-titre").hidden = false;
+    $("compte-statut").hidden = false;
+    $("compte-statut").textContent = "En attente de validation";
+    afficherSelonProfil();
+    $("zone-espace-entreprise").scrollIntoView({ behavior: "smooth" });
+  } catch (e) {
+    montrer("passer-entreprise-erreur",
+      "Le changement n'a pas pu être enregistré. Réessaie dans un moment.");
+  } finally {
+    occuper("passer-entreprise-bouton", false, "Passer mon compte en entreprise");
+  }
+});
+
+// ---------- réclamation ----------
+$("recherche-fiche").addEventListener("input", async () => {
+  const q = sansAccents($("recherche-fiche").value.trim());
+  const liste = $("resultats-fiche");
+  montrer("recherche-fiche-erreur", "");
+  if (q.length < 2) { liste.innerHTML = ""; return; }
+  let fiches;
+  try { fiches = await chargerFiches(); }
+  catch (e) {
+    montrer("recherche-fiche-erreur",
+      "Impossible de charger le répertoire pour le moment. Vérifie ta connexion, puis réessaie.");
+    return;
+  }
+  const resultats = fiches
+    .filter((f) => (f["Name"] || "").trim())
+    .filter((f) => sansAccents(displayName(f) + " " + (f["Ville"] || "")
+      + " " + (f["Catégorie"] || "")).includes(q))
+    .slice(0, 20);
+  liste.innerHTML = resultats.map((f) => {
+    const mienne = mesReclamations.some(
+      (r) => r.ficheId === f._id && r.statut === "accordee");
+    return "<li><span class=\\"nom\\">" + echapper(displayName(f)) + "</span>"
+      + "<div class=\\"meta\\">" + echapper(f["Catégorie"] || "")
+      + (f["Ville"] ? " — " + echapper(f["Ville"]) : "") + "</div>"
+      + "<button type=\\"button\\" data-fiche=\\"" + echapper(f._id) + "\\">"
+      + (mienne ? "Modifier ma fiche" : "Réclamer cette fiche") + "</button></li>";
+  }).join("") || "<li>Aucune fiche trouvée avec ce nom.</li>";
+  liste.querySelectorAll("button[data-fiche]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const fiche = fiches.find((f) => f._id === b.dataset.fiche);
+      if (!fiche) return;
+      const mienne = mesReclamations.some(
+        (r) => r.ficheId === fiche._id && r.statut === "accordee");
+      if (mienne) ouvrirModification(fiche);
+      else choisirFiche(fiche);
+    });
+  });
+});
+async function choisirFiche(fiche) {
+  ficheChoisie = fiche;
+  canalActif = null;
+  const panneau = $("panneau-reclamation");
+  panneau.hidden = false;
+  montrer("reclamation-erreur", ""); montrer("reclamation-succes", "");
+  $("reclamation-code-zone").hidden = true;
+  $("reclamation-titre").textContent = "⚡ Réclamation automatique";
+  const nom = displayName(fiche);
+  const mienne = mesReclamations.some(
+    (r) => r.ficheId === fiche._id && r.statut === "accordee");
+  if (mienne) {
+    $("reclamation-texte").textContent =
+      "✅ Cette fiche est déjà rattachée à ton compte : tu peux la modifier dans « Mes fiches » ci-dessous.";
+    $("reclamation-texto").hidden = true;
+    $("reclamation-courriel").hidden = true;
+    $("reclamation-manuelle-bouton").hidden = true;
+    $("reclamation-manuelle-lien").hidden = true;
+    return;
+  }
+  let dejaReclamee = false;
+  try {
+    const snap = await getDoc(doc(db, "fichesReclamees", fiche._id));
+    dejaReclamee = snap.exists();
+  } catch (e) { /* le Worker reste le juge */ }
+  const canaux = canauxDisponibles(fiche["Téléphone"] || "", fiche["Courriel"] || "");
+  if (dejaReclamee) {
+    $("reclamation-texte").textContent =
+      "La fiche de " + nom + " est déjà réclamée par un compte entreprise. Si c'est bien ton entreprise, demande la validation manuelle : notre équipe vérifiera.";
+    $("reclamation-texto").hidden = true;
+    $("reclamation-courriel").hidden = true;
+    $("reclamation-manuelle-bouton").hidden = false;
+    $("reclamation-manuelle-lien").hidden = true;
+    return;
+  }
+  if (canaux.length > 0) {
+    $("reclamation-texte").textContent =
+      "Vous êtes le propriétaire de " + nom + " ? Pour prouver que ce commerce est le tien, on envoie un code de confirmation aux coordonnées qui figurent sur la fiche. Choisis le moyen :";
+    $("reclamation-texto").hidden = !canaux.includes("texto");
+    if (canaux.includes("texto")) {
+      $("reclamation-texto").textContent =
+        "Recevoir un code par texto au " + masquerTelephone(fiche["Téléphone"]);
+    }
+    $("reclamation-courriel").hidden = !canaux.includes("courriel");
+    if (canaux.includes("courriel")) {
+      $("reclamation-courriel").textContent =
+        "Recevoir un code par courriel à " + masquerCourriel(fiche["Courriel"]);
+    }
+    $("reclamation-manuelle-bouton").hidden = true;
+    $("reclamation-manuelle-lien").hidden = false;
+  } else {
+    $("reclamation-texte").textContent =
+      "La fiche de " + nom + " n'a ni numéro de téléphone ni courriel utilisables pour recevoir un code : ta demande partira en validation manuelle par notre équipe.";
+    $("reclamation-texto").hidden = true;
+    $("reclamation-courriel").hidden = true;
+    $("reclamation-manuelle-bouton").hidden = false;
+    $("reclamation-manuelle-lien").hidden = true;
+  }
+  panneau.scrollIntoView({ behavior: "smooth" });
+}
+async function demarrerReclamation(canal) {
+  if (!ficheChoisie) return;
+  montrer("reclamation-erreur", ""); montrer("reclamation-succes", "");
+  const boutons = ["reclamation-texto", "reclamation-courriel",
+    "reclamation-manuelle-bouton"];
+  boutons.forEach((id) => { $(id).disabled = true; });
+  try {
+    const rep = await appelWorker("/reclamation/demarrer", {
+      ficheId: ficheChoisie._id,
+      nomFiche: displayName(ficheChoisie),
+      telephoneFiche: ficheChoisie["Téléphone"] || "",
+      courrielFiche: ficheChoisie["Courriel"] || "",
+      canal,
+    });
+    if (rep.statut === "accordee") {
+      reclamationAccordee();
+    } else if (rep.voie === "texto" || rep.voie === "courriel") {
+      canalActif = rep.voie;
+      $("reclamation-texte").textContent = canalActif === "texto"
+        ? "Un code à 6 chiffres a été envoyé par texto au "
+          + masquerTelephone(ficheChoisie["Téléphone"]) + ". Écris-le ici :"
+        : "Un code à 6 chiffres a été envoyé par courriel à "
+          + masquerCourriel(ficheChoisie["Courriel"]) + ". Écris-le ici :";
+      $("reclamation-texto").hidden = true;
+      $("reclamation-courriel").hidden = true;
+      $("reclamation-manuelle-bouton").hidden = true;
+      $("reclamation-manuelle-lien").hidden = true;
+      $("reclamation-code-zone").hidden = false;
+      $("reclamation-code").value = "";
+    } else {
+      $("reclamation-titre").textContent = "📥 Demande envoyée";
+      $("reclamation-texte").textContent =
+        "Ta demande est envoyée à notre équipe, qui la validera manuellement. Tu seras avisé dès que la fiche sera rattachée à ton compte.";
+      $("reclamation-texto").hidden = true;
+      $("reclamation-courriel").hidden = true;
+      $("reclamation-manuelle-bouton").hidden = true;
+      $("reclamation-manuelle-lien").hidden = true;
+      if (entrepriseValidee()) chargerMesFiches();
+    }
+  } catch (e) {
+    montrer("reclamation-erreur", messageErreurReclamation(e && e.code));
+  } finally {
+    boutons.forEach((id) => { $(id).disabled = false; });
+  }
+}
+function reclamationAccordee() {
+  $("reclamation-titre").textContent = "✅ Fiche réclamée";
+  $("reclamation-texte").textContent =
+    "Ta propriété de la fiche est confirmée : elle est maintenant rattachée à ton compte entreprise. Tu peux la modifier dans « Mes fiches » ci-dessous.";
+  $("reclamation-texto").hidden = true;
+  $("reclamation-courriel").hidden = true;
+  $("reclamation-manuelle-bouton").hidden = true;
+  $("reclamation-manuelle-lien").hidden = true;
+  $("reclamation-code-zone").hidden = true;
+  if (entrepriseValidee()) chargerMesFiches();
+}
+$("reclamation-texto").addEventListener("click", () => demarrerReclamation("texto"));
+$("reclamation-courriel").addEventListener("click", () => demarrerReclamation("courriel"));
+$("reclamation-manuelle-bouton").addEventListener("click", () => demarrerReclamation("manuelle"));
+$("reclamation-manuelle-lien").addEventListener("click", () => demarrerReclamation("manuelle"));
+$("reclamation-renvoyer").addEventListener("click", async () => {
+  if (!canalActif) return;
+  montrer("reclamation-erreur", ""); montrer("reclamation-succes", "");
+  occuper("reclamation-renvoyer", true, "Un instant…");
+  try {
+    const rep = await appelWorker("/reclamation/demarrer", {
+      ficheId: ficheChoisie._id,
+      nomFiche: displayName(ficheChoisie),
+      telephoneFiche: ficheChoisie["Téléphone"] || "",
+      courrielFiche: ficheChoisie["Courriel"] || "",
+      canal: canalActif,
+    });
+    if (rep.statut === "accordee") { reclamationAccordee(); return; }
+    $("reclamation-code").value = "";
+    montrer("reclamation-succes", "✓ Nouveau code envoyé.");
+  } catch (e) {
+    montrer("reclamation-erreur", messageErreurReclamation(e && e.code));
+  } finally {
+    occuper("reclamation-renvoyer", false, "Renvoyer le code");
+  }
+});
+$("reclamation-confirmer").addEventListener("click", async () => {
+  montrer("reclamation-erreur", ""); montrer("reclamation-succes", "");
+  const code = $("reclamation-code").value.trim();
+  if (!/^\\d{6}$/.test(code)) {
+    montrer("reclamation-erreur", "Le code reçu compte 6 chiffres.");
+    return;
+  }
+  occuper("reclamation-confirmer", true, "Un instant…");
+  try {
+    await appelWorker("/reclamation/confirmer",
+      { ficheId: ficheChoisie._id, code });
+    reclamationAccordee();
+  } catch (e) {
+    montrer("reclamation-erreur", messageErreurReclamation(e && e.code));
+  } finally {
+    occuper("reclamation-confirmer", false, "Confirmer le code");
+  }
+});
+
+// ---------- Mes fiches ----------
+async function chargerMesFiches() {
+  if (!utilisateur) return;
+  const zone = $("mes-fiches-liste");
+  try {
+    const [snapRec, snapMod, fiches] = await Promise.all([
+      getDocs(query(collection(db, "reclamations"),
+        where("uid", "==", utilisateur.uid))),
+      getDocs(query(collection(db, "modifications"),
+        where("uid", "==", utilisateur.uid))),
+      chargerFiches().catch(() => []),
+    ]);
+    mesReclamations = snapRec.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const modifications = snapMod.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const accordees = mesReclamations.filter((r) => r.statut === "accordee");
+    const enValidation = mesReclamations.filter((r) => r.statut === "manuelle");
+    let html = "";
+    if (accordees.length === 0 && enValidation.length === 0) {
+      html += "<p class=\\"compte-note\\">Aucune fiche réclamée pour le moment. Réclame la fiche de ton commerce ci-dessus : elle apparaîtra ici, prête à modifier.</p>";
+    }
+    html += "<ul class=\\"compte-resultats\\">";
+    accordees.forEach((r) => {
+      const fiche = fiches.find((f) => f._id === r.ficheId);
+      html += "<li><span class=\\"nom\\">"
+        + echapper(fiche ? displayName(fiche) : (r.nomFiche || "Ma fiche"))
+        + "</span>"
+        + (fiche
+          ? "<br><button type=\\"button\\" data-modifier=\\"" + echapper(r.ficheId)
+            + "\\">Modifier ma fiche</button>"
+          : "<div class=\\"meta\\">Fiche introuvable dans le répertoire actuel — réessaie plus tard.</div>")
+        + "</li>";
+    });
+    enValidation.forEach((r) => {
+      html += "<li><span class=\\"nom\\">" + echapper(r.nomFiche || "Ma fiche")
+        + "</span><div class=\\"meta\\">⏳ Réclamation en validation manuelle par notre équipe</div></li>";
+    });
+    html += "</ul>";
+    zone.innerHTML = html;
+    zone.querySelectorAll("button[data-modifier]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const fiche = fiches.find((f) => f._id === b.dataset.modifier);
+        if (fiche) ouvrirModification(fiche);
+      });
+    });
+    const enAttente = modifications.filter((m) => m.statut === "en-attente");
+    $("mes-modifications").innerHTML = enAttente.length === 0 ? ""
+      : "<h3>Modifications en attente d'approbation</h3>"
+        + "<ul class=\\"compte-resultats\\">"
+        + enAttente.map((m) => "<li><span class=\\"nom\\">"
+          + echapper(m.nomFiche || "Ma fiche") + "</span>"
+          + "<div class=\\"meta\\">"
+          + echapper(Object.keys(m.changements || {})
+              .map((cle) => LIBELLES_CHAMPS[cle] || cle).join(" · "))
+          + " — ⏳ en attente d'approbation</div></li>").join("")
+        + "</ul>";
+  } catch (e) {
+    zone.innerHTML = "<p class=\\"compte-note\\">Impossible de charger tes fiches pour le moment. Vérifie ta connexion — rien n'est perdu.</p>";
+  }
+}
+
+// ---------- Modifier ma fiche ----------
+function maxPhotos() { return (profil && profil.pionnier) ? 5 : 1; }
+function ouvrirModification(fiche) {
+  ficheEnModification = fiche;
+  const actuelles = valeursActuellesFiche(fiche);
+  $("modifier-titre").textContent = "Modifier ma fiche — " + displayName(fiche);
+  $("modif-adresse").value = actuelles.adresse;
+  $("modif-telephone").value = actuelles.telephone;
+  $("modif-courriel").value = actuelles.courriel;
+  $("modif-site").value = actuelles.site;
+  $("modif-heures").value = actuelles.heures;
+  $("modif-lien-google").value = actuelles.lienGoogle;
+  $("modif-description").value = actuelles.description;
+  photosModif = (actuelles.photos || []).slice();
+  photosNouvelles = new Set();
+  montrer("modifier-erreur", ""); montrer("modifier-succes", "");
+  montrer("modifier-photo-erreur", "");
+  afficherPhotosModif();
+  $("zone-modifier").hidden = false;
+  $("zone-modifier").scrollIntoView({ behavior: "smooth" });
+}
+function afficherPhotosModif() {
+  const max = maxPhotos();
+  $("modifier-photos-note").textContent = max > 1
+    ? "Entreprise pionnière : jusqu'à 5 photos sur ta fiche (" + photosModif.length + "/5). La première est la photo principale (ton logo ou ta photo)."
+    : "Une photo sur ta fiche : ton logo ou ta photo principale. Les entreprises pionnières peuvent en mettre jusqu'à 5.";
+  $("modifier-photos").innerHTML = photosModif.length === 0
+    ? "<p class=\\"compte-note\\">Aucune photo pour le moment.</p>"
+    : photosModif.map((url, i) =>
+      "<figure><img src=\\"" + echapper(url) + "\\" alt=\\"\\">"
+      + "<figcaption>" + (i === 0 ? "Photo principale" : "Photo " + (i + 1))
+      + "</figcaption>"
+      + "<button type=\\"button\\" data-retirer-photo=\\"" + i + "\\">Retirer</button>"
+      + "</figure>").join("");
+  $("modifier-photos").querySelectorAll("button[data-retirer-photo]")
+    .forEach((b) => {
+      b.addEventListener("click", async () => {
+        const i = Number(b.dataset.retirerPhoto);
+        const url = photosModif[i];
+        photosModif.splice(i, 1);
+        afficherPhotosModif();
+        // Seule une photo téléversée à l'instant, pas encore envoyée,
+        // est effacée du Storage ; une photo déjà publiée reste en
+        // place jusqu'à l'approbation de la modification.
+        if (url && photosNouvelles.has(url)) {
+          photosNouvelles.delete(url);
+          try { await deleteObject(ref(storage, url)); } catch (e) { /* déjà partie */ }
+        }
+      });
+    });
+  $("modifier-photo-ajouter").hidden = !(max > 1 && photosModif.length < max);
+  if (max > 1) {
+    $("modifier-photo-ajouter").textContent =
+      "Ajouter une photo (" + photosModif.length + "/5)";
+  }
+  $("modifier-photo-changer").textContent = photosModif.length === 0
+    ? "Ajouter la photo" : "Changer la photo";
+}
+let modePhoto = "remplacer";
+$("modifier-photo-changer").addEventListener("click", () => {
+  modePhoto = "remplacer";
+  $("modifier-photo-fichier").click();
+});
+$("modifier-photo-ajouter").addEventListener("click", () => {
+  modePhoto = "ajouter";
+  $("modifier-photo-fichier").click();
+});
+$("modifier-photo-fichier").addEventListener("change", async (ev) => {
+  const fichier = ev.target.files && ev.target.files[0];
+  ev.target.value = "";
+  if (!fichier || !ficheEnModification || !utilisateur) return;
+  montrer("modifier-photo-erreur", "");
+  const types = ["image/jpeg", "image/jpg", "image/png", "image/webp", "image/heic"];
+  if (!types.includes(fichier.type)) {
+    montrer("modifier-photo-erreur",
+      "Ce fichier n'est pas une photo acceptée (JPEG, PNG, WebP ou HEIC).");
+    return;
+  }
+  if (fichier.size >= 10 * 1024 * 1024) {
+    montrer("modifier-photo-erreur", "Cette photo est trop lourde : 10 Mo maximum.");
+    return;
+  }
+  occuper("modifier-photo-changer", true, "Téléversement…");
+  occuper("modifier-photo-ajouter", true, "Téléversement…");
+  try {
+    const chemin = "photos-fiches/" + utilisateur.uid + "/"
+      + ficheEnModification._id + "-" + Date.now() + ".jpg";
+    const reference = ref(storage, chemin);
+    await uploadBytes(reference, fichier,
+      { contentType: fichier.type || "image/jpeg" });
+    const url = await getDownloadURL(reference);
+    photosNouvelles.add(url);
+    if (modePhoto === "remplacer" || photosModif.length === 0) {
+      photosModif[0] = url;
+    } else if (photosModif.length < maxPhotos()) {
+      photosModif.push(url);
+    }
+    afficherPhotosModif();
+  } catch (e) {
+    montrer("modifier-photo-erreur",
+      "Le téléversement de la photo n'a pas fonctionné. Réessaie dans un moment.");
+  } finally {
+    occuper("modifier-photo-changer", false);
+    occuper("modifier-photo-ajouter", false);
+    afficherPhotosModif();
+  }
+});
+$("modifier-annuler").addEventListener("click", () => {
+  $("zone-modifier").hidden = true;
+  ficheEnModification = null;
+});
+$("form-modifier").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  montrer("modifier-erreur", ""); montrer("modifier-succes", "");
+  if (!ficheEnModification) return;
+  const resultat = construireModification(
+    valeursActuellesFiche(ficheEnModification), {
+      adresse: $("modif-adresse").value,
+      telephone: $("modif-telephone").value,
+      courriel: $("modif-courriel").value,
+      site: $("modif-site").value,
+      heures: $("modif-heures").value,
+      description: $("modif-description").value,
+      lienGoogle: $("modif-lien-google").value,
+      photos: photosModif,
+    });
+  if (!resultat.ok) {
+    montrer("modifier-erreur", resultat.erreur);
+    return;
+  }
+  changementsEnAttente = resultat.changements;
+  $("certification").hidden = false;
+});
+$("certification-annuler").addEventListener("click", () => {
+  $("certification").hidden = true;
+  changementsEnAttente = null;
+});
+$("certification-certifier").addEventListener("click", async () => {
+  if (!changementsEnAttente || !ficheEnModification || !utilisateur) return;
+  occuper("certification-certifier", true, "Un instant…");
+  try {
+    await addDoc(collection(db, "modifications"), {
+      uid: utilisateur.uid,
+      ficheId: ficheEnModification._id,
+      nomFiche: displayName(ficheEnModification),
+      changements: changementsEnAttente,
+      statut: "en-attente",
+      creeLe: serverTimestamp(),
+      certifieLe: new Date().toISOString(),
+    });
+    await signalerModeration("modification");
+    $("certification").hidden = true;
+    changementsEnAttente = null;
+    photosNouvelles = new Set();
+    montrer("modifier-succes",
+      "✅ Modifications envoyées : elles paraîtront après approbation par notre équipe.");
+    if (entrepriseValidee()) chargerMesFiches();
+  } catch (e) {
+    $("certification").hidden = true;
+    montrer("modifier-erreur",
+      "L'envoi n'a pas fonctionné. Vérifie ta connexion, puis réessaie — tes changements sont toujours dans le formulaire.");
+  } finally {
+    occuper("certification-certifier", false, "Je certifie");
+  }
+});
+</script>""".replace("__FIREBASE_CONFIG__", FIREBASE_CONFIG_JS)
 
 def main():
     _, rep = lire_onglet("REPERTOIRE")
@@ -858,11 +1923,22 @@ def main():
 
     slugs = Slugs()
     entreprises = []
-    for r in rep:
+    ids_fiches = fiche_ids_app(rep)
+    for r, fiche_id in zip(rep, ids_fiches):
         nom = (r.get("Name") or "").strip()
         if not nom:
             continue
+        photos = []
+        for cle in ("Image", "Image 2", "Image 3", "Image 4", "Image 5"):
+            u = (r.get(cle) or "").strip()
+            if cle == "Image" and not u:
+                u = (r.get("Lien Image") or "").strip()
+            if u and u not in photos:
+                photos.append(u)
         entreprises.append({
+            "fiche_id": fiche_id,
+            "heures": (r.get("Heures") or "").strip(),
+            "photos": photos[:5],
             "nom": nom,
             "categorie": (r.get("Catégorie") or "Divers").strip() or "Divers",
             "ville": (r.get("Ville") or "").strip(),
@@ -927,6 +2003,8 @@ def main():
             lignes.append(f"<dt>Site web</dt><dd><a href=\"{ech(site_href(e['site']))}\" rel=\"noopener\" target=\"_blank\">{ech(e['site'])}</a></dd>")
         if e["langue"]:
             lignes.append(f"<dt>Langue</dt><dd>{ech(e['langue'])}</dd>")
+        if e.get("heures"):
+            lignes.append(f"<dt>Heures d'ouverture</dt><dd>{ech(e['heures'])}</dd>")
         verifie = ' <span class="badge verifie">✓ Vérifié</span>' if e["verifie"] else ""
         pionnier = ' <span class="badge pionnier"><img src="/badge-pionnier.png" alt="">Pionnier</span>' if e.get("pionnier") else ""
         img = f'<img class="hero" src="{ech(e["image"])}" alt="{ech(e["nom"])}" loading="lazy">' if e["image"] else ""
@@ -977,6 +2055,10 @@ def main():
             pass
         if e["site"]:
             ld_fiche["sameAs"] = [site_href(e["site"])]
+        autres_photos = (e.get("photos") or [])[1:]
+        galerie = ("<div class=\"galerie\">" + "".join(
+            f'<img src="{ech(u)}" alt="{ech(e["nom"])}" loading="lazy">'
+            for u in autres_photos) + "</div>") if autres_photos else ""
         contenu = f"""<p><a href="/repertoire.html">← Répertoire</a> · <a href="/categories/{cat_slug[e['categorie']]}.html">{ech(e['categorie'])}</a></p>
 <div class="fiche">
 <span class="cat">{ech(e['categorie'])}</span>
@@ -984,6 +2066,8 @@ def main():
 {img}{desc}
 <dl>{''.join(lignes)}</dl>
 <div class="actions">{liens_entreprise(e)}</div>
+{galerie}
+<p class="reclamer-lien">C'est votre entreprise ? <a href="/compte.html?fiche={ech(e['fiche_id'])}">Réclamer cette fiche</a> pour la compléter ou la corriger.</p>
 </div>"""
         ecrire(f"entreprises/{e['slug']}.html",
               page(titre, meta, contenu, og_image=e["image"], json_ld=ld_fiche))
