@@ -347,6 +347,23 @@ footer p{margin-top:6px}
 .consentement .btns{display:flex;gap:10px;flex-wrap:wrap}
 .consentement button{font:inherit;font-weight:700;padding:10px 20px;border-radius:8px;cursor:pointer}
 .consentement .accepter{background:var(--petrole);color:#fff;border:2px solid var(--petrole)}
+.compte-zone{max-width:560px;margin:0 auto}
+.compte-carte{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:22px;margin:16px 0;box-shadow:0 1px 3px rgba(7,65,79,.08)}
+.compte-carte h2{margin-top:0}
+.compte-carte label{display:block;font-weight:600;margin:14px 0 6px}
+.compte-carte input{width:100%;font:inherit;padding:12px;border:1px solid var(--bord);border-radius:8px;background:#fff}
+.compte-carte input:focus{outline:2px solid var(--petrole);outline-offset:1px}
+.compte-carte .btn{width:100%;border:0;cursor:pointer;text-align:center;margin-top:16px;font-size:1rem}
+.compte-carte .btn[disabled]{opacity:.6;cursor:wait}
+.compte-carte .btn.google{background:#fff;color:var(--texte);border:2px solid var(--bord)}
+.compte-carte .btn.deconnexion{background:#fff;color:#B3261E;border:2px solid #B3261E}
+.compte-erreur{color:#B3261E;font-weight:600;margin-top:12px}
+.compte-succes{color:#1B5E20;font-weight:600;margin-top:12px}
+.compte-note{color:var(--muted);font-size:.92rem;margin-top:12px}
+.compte-lien{background:none;border:0;color:var(--petrole);font:inherit;font-weight:600;cursor:pointer;padding:0;margin-top:12px;text-decoration:underline}
+.compte-infos{margin:14px 0}
+.compte-infos dt{color:var(--muted);font-size:.92rem;margin-top:10px}
+.compte-infos dd{font-weight:600;overflow-wrap:anywhere}
 .consentement .refuser{background:#fff;color:var(--petrole);border:2px solid var(--petrole)}
 """
 
@@ -499,9 +516,10 @@ def page(titre, description, contenu, actif="", og_image="", json_ld=None):
 <a href="/meteo.html" class="{'actif' if actif=='meteo' else ''}">Météo</a>
 <a href="/groupes.html" class="{'actif' if actif=='groupes' else ''}">Groupes</a>
 <a href="/journaux.html" class="{'actif' if actif=='journaux' else ''}">Journaux</a>
+<a href="/compte.html" class="{'actif' if actif=='compte' else ''}">Compte</a>
 </nav></div></header>
 {BANDEAU_HTML}<div class="bandeau-app"><div class="int">
-<p><strong>Disponible sur l'App Store et Google Play.</strong> Créez votre compte dans l'application FrancoPhare pour gérer votre fiche.</p>
+<p><strong>Disponible sur l'App Store et Google Play.</strong> Créez votre compte sur le site ou dans l'application FrancoPhare : c'est le même compte.</p>
 <div class="btns">{boutiques}<a class="btn" href="{FB_URL}">Suivre FrancoPhare sur Facebook</a></div>
 </div></div>
 <main>
@@ -597,6 +615,232 @@ def liens_entreprise(e):
     elif e.get("adresse"):
         out.append(f'<a class="btn secondaire" href="https://www.google.com/maps/dir/?api=1&amp;destination={ech(e["adresse"])}" rel="noopener" target="_blank">Itinéraire</a>')
     return "".join(out)
+
+# ---------------------------------------------------------------- compte
+# Phase 1 « site full fonctionnel » (2026-12-18) : compte et connexion sur
+# le site, MÊME compte Firebase que l'application (projet
+# incontournable-floride). Config publique seulement (identifiants du
+# projet, pas des secrets) ; la protection est dans les règles Firestore :
+# chacun ne lit/écrit que son propre users/{uid}. Profil créé avec
+# EXACTEMENT les mêmes champs que l'app (src/lib/compte.js, assurerProfil) :
+# prenom, role 'particulier', cree (ISO), pionnier (fenêtre 1re année).
+# Messages d'erreur génériques : on ne révèle jamais si un courriel existe.
+FIREBASE_CONFIG_JS = """{
+  apiKey: "AIzaSyD_aRDN-rxXRgBkNvriWKWGS6nzMlYLnBA",
+  authDomain: "incontournable-floride.firebaseapp.com",
+  projectId: "incontournable-floride",
+  storageBucket: "incontournable-floride.firebasestorage.app",
+  messagingSenderId: "602820021893",
+  appId: "1:602820021893:web:b34b165213e96f307c23ec"
+}"""
+
+def construire_compte():
+    return """<div class="compte-zone">
+<h1>Mon compte FrancoPhare</h1>
+<p class="sous-titre">Le même compte que dans l'application : créé ici, il fonctionne dans l'application, et inversement.</p>
+<div id="compte-chargement" class="compte-carte"><p>Un instant…</p></div>
+
+<div id="compte-connecte" class="compte-carte" hidden>
+<h2 id="compte-bonjour">Bonjour</h2>
+<dl class="compte-infos">
+<dt>Courriel</dt><dd id="compte-courriel"></dd>
+<dt>Type de compte</dt><dd id="compte-role"></dd>
+<dt id="compte-statut-titre" hidden>Statut entreprise</dt><dd id="compte-statut" hidden></dd>
+<dt>Membre</dt><dd id="compte-pionnier"></dd>
+</dl>
+<p class="compte-note">La gestion de votre fiche d'entreprise et de vos annonces arrive bientôt sur le site. En attendant, elle se fait dans l'application FrancoPhare, avec ce même compte.</p>
+<button type="button" class="btn deconnexion" id="compte-deconnexion">Se déconnecter</button>
+<p class="compte-erreur" id="compte-erreur-connecte" role="alert" hidden></p>
+</div>
+
+<div id="compte-deconnecte" hidden>
+<div class="compte-carte">
+<h2>🔑 Se connecter</h2>
+<button type="button" class="btn google" id="compte-google">Continuer avec Google</button>
+<form id="form-connexion" novalidate>
+<label for="connexion-courriel">Courriel</label>
+<input id="connexion-courriel" name="courriel" type="email" autocomplete="email" required>
+<label for="connexion-mdp">Mot de passe</label>
+<input id="connexion-mdp" name="motdepasse" type="password" autocomplete="current-password" required>
+<button type="submit" class="btn" id="connexion-bouton">Se connecter</button>
+</form>
+<button type="button" class="compte-lien" id="compte-oublie">Mot de passe oublié ?</button>
+<p class="compte-erreur" id="connexion-erreur" role="alert" hidden></p>
+<p class="compte-succes" id="connexion-succes" role="status" hidden></p>
+</div>
+
+<div class="compte-carte">
+<h2>🆕 Créer un compte</h2>
+<form id="form-inscription" novalidate>
+<label for="inscription-prenom">Prénom</label>
+<input id="inscription-prenom" name="prenom" type="text" autocomplete="given-name" maxlength="200">
+<label for="inscription-courriel">Courriel</label>
+<input id="inscription-courriel" name="courriel" type="email" autocomplete="email" required>
+<label for="inscription-mdp">Mot de passe (6 caractères minimum)</label>
+<input id="inscription-mdp" name="motdepasse" type="password" autocomplete="new-password" required minlength="6">
+<button type="submit" class="btn" id="inscription-bouton">Créer mon compte</button>
+</form>
+<p class="compte-note">Entreprise ? Créez d'abord votre compte, puis passez en compte entreprise dans l'application (numéro de téléphone vérifié, comme dans l'application).</p>
+<p class="compte-erreur" id="inscription-erreur" role="alert" hidden></p>
+</div>
+<p class="compte-note">Vos informations restent les vôtres : un compte connecté ne voit que ses propres informations. <a href="https://fredwalt72.github.io/politiques-confidentialite/incontournable-floride.html">Politique de confidentialité</a></p>
+</div>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
+  signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
+  GoogleAuthProvider, signInWithPopup }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const app = initializeApp(__FIREBASE_CONFIG__);
+const auth = getAuth(app);
+auth.languageCode = "fr";
+const db = getFirestore(app);
+const $ = (id) => document.getElementById(id);
+
+// Messages génériques : ne jamais révéler si un courriel a un compte.
+function messageErreur(e) {
+  const code = (e && e.code) || "";
+  if (code === "auth/invalid-email") return "L'adresse courriel n'est pas valide.";
+  if (code === "auth/weak-password") return "Mot de passe trop faible : 6 caractères minimum.";
+  if (code === "auth/network-request-failed") return "Pas de connexion Internet. Réessaie quand le réseau revient.";
+  if (code === "auth/too-many-requests") return "Trop de tentatives. Attends quelques minutes avant de réessayer.";
+  if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return "";
+  if (code === "auth/unauthorized-domain") return "La connexion Google n'est pas encore activée pour ce site. Utilise ton courriel et ton mot de passe.";
+  return "Ça n'a pas fonctionné. Vérifie ton courriel et ton mot de passe, puis réessaie.";
+}
+function montrer(id, texte) {
+  const el = $(id);
+  el.textContent = texte || "";
+  el.hidden = !texte;
+}
+
+// Même naissance de profil que l'application (assurerProfil) : mêmes
+// champs, rôle toujours « particulier », marque pionnier dans la
+// fenêtre de la première année (limite par défaut 2027-12-01 exclue,
+// src/lib/pionnier.js).
+async function assurerProfil(user, prenomSuggere) {
+  const ref = doc(db, "users", user.uid);
+  const snap = await getDoc(ref);
+  if (snap.exists()) return snap.data();
+  const maintenant = new Date();
+  const donnees = {
+    prenom: String(prenomSuggere || "").trim().slice(0, 200),
+    role: "particulier",
+    cree: maintenant.toISOString(),
+    pionnier: maintenant.toISOString().slice(0, 10) < "2027-12-01",
+  };
+  await setDoc(ref, donnees, { merge: true });
+  return donnees;
+}
+
+let prenomEnAttente = "";
+onAuthStateChanged(auth, async (user) => {
+  $("compte-chargement").hidden = true;
+  if (!user) {
+    $("compte-connecte").hidden = true;
+    $("compte-deconnecte").hidden = false;
+    return;
+  }
+  $("compte-deconnecte").hidden = true;
+  $("compte-connecte").hidden = false;
+  $("compte-courriel").textContent = user.email || "";
+  let profil = null;
+  try {
+    const suggere = prenomEnAttente
+      || (user.displayName ? user.displayName.split(" ")[0] : "");
+    profil = await assurerProfil(user, suggere);
+  } catch (e) { /* le profil se recréera à la prochaine connexion */ }
+  prenomEnAttente = "";
+  const prenom = (profil && profil.prenom)
+    || (user.email ? user.email.split("@")[0] : "");
+  $("compte-bonjour").textContent = prenom ? "Bonjour, " + prenom : "Bonjour";
+  const role = (profil && profil.role) || "particulier";
+  $("compte-role").textContent = role === "entreprise" ? "Entreprise" : "Particulier";
+  const statut = profil && profil.entrepriseStatut;
+  if (role === "entreprise" && statut) {
+    $("compte-statut-titre").hidden = false;
+    $("compte-statut").hidden = false;
+    $("compte-statut").textContent = statut === "validee"
+      ? "Validée" : "En attente de validation";
+  }
+  $("compte-pionnier").textContent = (profil && profil.pionnier)
+    ? "Pionnier — avantages à vie" : "Membre FrancoPhare";
+});
+
+function occuper(id, oui, texte) {
+  const b = $(id);
+  b.disabled = oui;
+  if (texte) b.textContent = texte;
+}
+
+$("form-connexion").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  montrer("connexion-erreur", ""); montrer("connexion-succes", "");
+  occuper("connexion-bouton", true, "Un instant…");
+  try {
+    await signInWithEmailAndPassword(auth,
+      $("connexion-courriel").value.trim(), $("connexion-mdp").value);
+    $("connexion-mdp").value = "";
+  } catch (e) {
+    montrer("connexion-erreur", messageErreur(e));
+  } finally {
+    occuper("connexion-bouton", false, "Se connecter");
+  }
+});
+
+$("compte-google").addEventListener("click", async () => {
+  montrer("connexion-erreur", ""); montrer("connexion-succes", "");
+  try {
+    await signInWithPopup(auth, new GoogleAuthProvider());
+  } catch (e) {
+    montrer("connexion-erreur", messageErreur(e));
+  }
+});
+
+$("compte-oublie").addEventListener("click", async () => {
+  montrer("connexion-erreur", ""); montrer("connexion-succes", "");
+  const courriel = $("connexion-courriel").value.trim();
+  if (!courriel) {
+    montrer("connexion-erreur", "Écris ton courriel, puis touche « Mot de passe oublié ».");
+    return;
+  }
+  try { await sendPasswordResetEmail(auth, courriel); } catch (e) { /* réponse identique, compte ou non */ }
+  montrer("connexion-succes",
+    "Si un compte existe avec ce courriel, un lien pour changer le mot de passe vient d'être envoyé.");
+});
+
+$("form-inscription").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  montrer("inscription-erreur", "");
+  occuper("inscription-bouton", true, "Un instant…");
+  prenomEnAttente = $("inscription-prenom").value.trim();
+  try {
+    await createUserWithEmailAndPassword(auth,
+      $("inscription-courriel").value.trim(), $("inscription-mdp").value);
+    $("inscription-mdp").value = "";
+  } catch (e) {
+    prenomEnAttente = "";
+    const code = (e && e.code) || "";
+    montrer("inscription-erreur",
+      code === "auth/email-already-in-use"
+        ? "Impossible de créer le compte avec ce courriel. Si tu as déjà un compte, connecte-toi ou utilise « Mot de passe oublié »."
+        : messageErreur(e));
+  } finally {
+    occuper("inscription-bouton", false, "Créer mon compte");
+  }
+});
+
+$("compte-deconnexion").addEventListener("click", async () => {
+  montrer("compte-erreur-connecte", "");
+  try { await signOut(auth); }
+  catch (e) { montrer("compte-erreur-connecte", "La déconnexion n'a pas fonctionné. Réessaie."); }
+});
+</script>""".replace("__FIREBASE_CONFIG__", FIREBASE_CONFIG_JS)
+
 
 def main():
     _, rep = lire_onglet("REPERTOIRE")
@@ -1355,7 +1599,7 @@ var EVT={evt_json};
          f"Le répertoire compte {len(entreprises)} fiches dans {len(villes)} villes de Floride. Les mieux couvertes sont {principales}. La carte montre toutes les entreprises géolocalisées, avec un filtre par rayon autour de vous.",
          '<a href="/carte.html">La carte des commerces</a> · <a href="/repertoire.html">Le répertoire complet</a>'),
         ("Comment réclamer la fiche de mon entreprise ?",
-         "Créez un compte entreprise dans l'application FrancoPhare, ouvrez la fiche de votre entreprise et touchez « Réclamer ». Un code de confirmation de 6 chiffres est envoyé par texto ou par courriel aux coordonnées inscrites sur la fiche. Une fois la fiche liée à votre compte, vous pouvez corriger vos coordonnées et ajouter vos photos.",
+         "Créez votre compte sur francophare.com ou dans l'application FrancoPhare, c'est le même compte. Pour réclamer votre fiche, ouvrez-la dans l'application et touchez « Réclamer » : un code de confirmation de 6 chiffres est envoyé par texto ou par courriel aux coordonnées inscrites sur la fiche. Une fois la fiche liée à votre compte, vous pouvez corriger vos coordonnées et ajouter vos photos.",
          f'<a href="{APPSTORE_URL}" rel="noopener" target="_blank">Télécharger sur l\'App Store</a> · <a href="{PLAY_URL}" rel="noopener" target="_blank">Télécharger sur Google Play</a>'),
         ("Mon commerce n'est pas dans le répertoire. Comment l'ajouter ?",
          f"Dans l'application, ouvrez l'onglet Plus et touchez « Proposer une entreprise, un événement, un bien ». Vous pouvez aussi nous écrire à {CONTACT}. L'ajout est gratuit, et notre équipe vérifie chaque proposition avant publication.",
@@ -1386,6 +1630,11 @@ var EVT={evt_json};
         "Questions fréquentes — commerces francophones en Floride | FrancoPhare",
         "Où trouver un garagiste, un dentiste ou un courtier francophone en Floride ? L'application FrancoPhare est-elle gratuite ? Comment réclamer sa fiche d'entreprise ? Réponses directes.",
         contenu, json_ld=ld_qr))
+
+    ecrire("compte.html", page(
+        "Mon compte — FrancoPhare",
+        "Connectez-vous à votre compte FrancoPhare, le même que dans l'application, ou créez votre compte gratuitement.",
+        construire_compte(), actif="compte"))
 
     # ---------------------------------------------------------- sitemap
     urls = ["/", "/repertoire.html", "/carte.html", "/evenements.html", "/immobilier.html",
