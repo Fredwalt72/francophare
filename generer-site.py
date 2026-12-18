@@ -412,6 +412,15 @@ footer p{margin-top:6px}
 .compte-photos img{width:100%;height:100px;object-fit:contain;background:#fff;border-radius:6px}
 .compte-photos figcaption{font-size:.85rem;color:var(--muted)}
 .compte-photos button{font:inherit;font-weight:600;color:#B3261E;background:none;border:0;cursor:pointer;padding:4px}
+.compte-choix{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.compte-choix button{flex:1 1 auto;font:inherit;font-weight:600;padding:11px;border:1px solid var(--bord);border-radius:10px;background:#fff;color:var(--texte);cursor:pointer}
+.compte-choix button.actif{background:var(--petrole);border-color:var(--petrole);color:#fff}
+.compte-progression{height:8px;background:var(--bord);border-radius:4px;overflow:hidden;margin:8px 0 14px}
+.compte-progression div{height:100%;background:var(--soleil,#E8A33D);width:50%;transition:width .2s}
+.compte-statut{font-weight:700;color:var(--petrole-fonce);font-size:.9rem}
+.compte-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:6px}
+.compte-actions button{font:inherit;font-weight:700;color:var(--petrole);background:none;border:0;cursor:pointer;padding:4px 0;text-decoration:underline}
+.compte-actions button.danger{color:#B3261E}
 .certification-plein{position:fixed;inset:0;background:rgba(8,42,54,.74);display:flex;align-items:center;justify-content:center;z-index:80;padding:18px}
 .certification-plein[hidden]{display:none}
 .certification-plein .carte{background:#fff;color:var(--texte);max-width:480px;width:100%;border-radius:14px;padding:24px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
@@ -783,6 +792,11 @@ def construire_compte():
 <div id="mes-fiches-liste"><p class="compte-note">Chargement de tes fiches…</p></div>
 <div id="mes-modifications"></div>
 </div>
+<div id="zone-inscrire-entreprise" hidden>
+<h3>🏢 Inscrire une entreprise</h3>
+<p class="compte-note">Inscris un commerce au répertoire : il paraîtra après validation de notre équipe.</p>
+<button type="button" class="btn" id="inscrire-entreprise-bouton">Inscrire une entreprise</button>
+</div>
 </div>
 
 <div id="zone-modifier" class="compte-carte" hidden>
@@ -815,6 +829,64 @@ def construire_compte():
 </form>
 <p class="compte-erreur" id="modifier-erreur" role="alert" hidden></p>
 <p class="compte-succes" id="modifier-succes" role="status" hidden></p>
+</div>
+
+
+<div id="zone-proposer" class="compte-carte" hidden>
+<h2>📣 Proposer</h2>
+<p class="compte-note">Chaque proposition est relue par notre équipe avant d'être ajoutée au guide, comme dans l'application. Rien n'est publié sans validation.</p>
+<h3>🎟️ Un événement</h3>
+<p class="compte-note">Une activité, un spectacle, une sortie à annoncer à la communauté.</p>
+<button type="button" class="btn secondaire" data-proposer="evenement">Proposer un événement</button>
+<h3>🏠 Un bien immobilier</h3>
+<p class="compte-note">Une propriété à vendre ou à louer en Floride.</p>
+<button type="button" class="btn secondaire" data-proposer="bien">Proposer un bien immobilier</button>
+<h3>🚗 Transport de véhicules</h3>
+<p class="compte-note">Jumelage sans enchères, remorques seulement, aucun prix affiché : ton nom et ton téléphone ne sont jamais affichés publiquement. Un numéro vérifié est requis.</p>
+<button type="button" class="btn secondaire" data-proposer="transport-offre">J'ai de la place pour transporter un véhicule</button>
+<button type="button" class="btn secondaire" data-proposer="transport-demande">Je veux faire transporter mon véhicule</button>
+</div>
+
+<div id="zone-formulaire-proposition" class="compte-carte" hidden>
+<h2 id="form-prop-titre">Proposer</h2>
+<p class="compte-note" id="form-prop-intro"></p>
+<p class="compte-note" id="form-prop-progression"></p>
+<div class="compte-progression"><div id="form-prop-barre"></div></div>
+<p class="compte-note" id="form-prop-limite" hidden></p>
+<form id="form-proposition" novalidate>
+<div id="form-prop-etape1"></div>
+<div id="form-prop-etape2" hidden>
+<div id="form-prop-photos-zone">
+<h3 id="form-prop-photos-titre">Photos</h3>
+<p class="compte-note" id="form-prop-photos-note"></p>
+<div class="compte-photos" id="form-prop-photos"></div>
+<input id="form-prop-photo-fichier" type="file" accept="image/jpeg,image/png,image/webp,image/heic" hidden>
+<button type="button" class="btn secondaire" id="form-prop-photo-ajouter">Ajouter des photos</button>
+<p class="compte-erreur" id="form-prop-photo-erreur" role="alert" hidden></p>
+</div>
+<div id="form-prop-contact-zone"></div>
+</div>
+<p class="compte-erreur" id="form-prop-erreur" role="alert" hidden></p>
+<p class="compte-succes" id="form-prop-succes" role="status" hidden></p>
+<button type="button" class="btn" id="form-prop-continuer">Continuer</button>
+<button type="submit" class="btn" id="form-prop-envoyer" hidden>Envoyer ma proposition</button>
+<button type="button" class="compte-lien" id="form-prop-retour-etape" hidden>← Retour à l'étape 1</button>
+<button type="button" class="compte-lien" id="form-prop-annuler">Annuler</button>
+</form>
+</div>
+
+<div id="zone-mes-propositions" class="compte-carte" hidden>
+<h2>📋 Mes propositions</h2>
+<div id="mes-propositions-liste"><p class="compte-note">Chargement de tes propositions…</p></div>
+<p class="compte-erreur" id="mes-propositions-erreur" role="alert" hidden></p>
+<p class="compte-succes" id="mes-propositions-succes" role="status" hidden></p>
+</div>
+
+<div id="zone-mes-annonces-transport" class="compte-carte" hidden>
+<h2>🚗 Mes annonces transport</h2>
+<div id="mes-annonces-transport-liste"><p class="compte-note">Chargement de tes annonces…</p></div>
+<p class="compte-erreur" id="mes-annonces-transport-erreur" role="alert" hidden></p>
+<p class="compte-succes" id="mes-annonces-transport-succes" role="status" hidden></p>
 </div>
 
 <div id="compte-deconnecte" hidden>
@@ -866,8 +938,8 @@ import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
   signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
   GoogleAuthProvider, signInWithPopup }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, collection, query, where,
-  getDocs, addDoc, serverTimestamp }
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
+  collection, query, where, getDocs, addDoc, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
@@ -1231,7 +1303,15 @@ function afficherSelonProfil() {
   $("zone-verif-tel").hidden = !connecte;
   $("zone-passer-entreprise").hidden = !(connecte && !estEntreprise());
   $("zone-espace-entreprise").hidden = !(connecte && estEntreprise());
-  if (!connecte) { $("zone-modifier").hidden = true; return; }
+  $("zone-proposer").hidden = !connecte;
+  $("zone-mes-propositions").hidden = !connecte;
+  $("zone-mes-annonces-transport").hidden = !connecte;
+  $("zone-inscrire-entreprise").hidden = !(connecte && entrepriseValidee());
+  if (!connecte) {
+    $("zone-modifier").hidden = true;
+    $("zone-formulaire-proposition").hidden = true;
+    return;
+  }
   const verifie = !!(profil && profil.telVerifieLe);
   $("verif-tel-verifie").hidden = !verifie;
   $("verif-tel-saisie").hidden = verifie;
@@ -1292,6 +1372,8 @@ onAuthStateChanged(auth, async (user) => {
     ? "Pionnier — avantages à vie" : "Membre FrancoPhare";
   afficherSelonProfil();
   if (entrepriseValidee()) chargerMesFiches();
+  chargerMesPropositions();
+  chargerMesAnnoncesTransport();
   traiterFicheDemandee();
 });
 async function traiterFicheDemandee() {
@@ -1876,8 +1958,16 @@ $("form-modifier").addEventListener("submit", (ev) => {
 $("certification-annuler").addEventListener("click", () => {
   $("certification").hidden = true;
   changementsEnAttente = null;
+  certificationAction = null;
 });
 $("certification-certifier").addEventListener("click", async () => {
+  if (certificationAction) {
+    const action = certificationAction;
+    certificationAction = null;
+    $("certification").hidden = true;
+    await action();
+    return;
+  }
   if (!changementsEnAttente || !ficheEnModification || !utilisateur) return;
   occuper("certification-certifier", true, "Un instant…");
   try {
@@ -1905,6 +1995,986 @@ $("certification-certifier").addEventListener("click", async () => {
     occuper("certification-certifier", false, "Je certifie");
   }
 });
+
+// ---------- Proposer / Mes propositions / Transport (phase 3) ----------
+// Mêmes types, champs, plafonds, statuts et signaux que l'application
+// (src/lib/propositionsForm.js, limites.js, transport.js,
+// usePropositions.js, useTransport.js). Rien ne paraît avant
+// approbation de l'équipe ; les règles Firestore/Storage inchangées
+// sont le vrai garde-fou (chacun ne touche que ses documents).
+const CHAMPS_PROPOSITION = {
+  entreprise: [
+    { cle: "nom", etiquette: "Nom de l'entreprise", requis: true, max: 300 },
+    { cle: "categorie", etiquette: "Catégorie", max: 120 },
+    { cle: "ville", etiquette: "Ville", requis: true, max: 120 },
+    { cle: "adresse", etiquette: "Adresse", max: 400 },
+    { cle: "telephone", etiquette: "Téléphone", type: "tel", max: 40 },
+    { cle: "courriel", etiquette: "Courriel", type: "email", max: 200 },
+    { cle: "site", etiquette: "Site Internet", max: 500 },
+    { cle: "services", etiquette: "Services en français (décrire)", multiligne: true, max: 1500 },
+    { cle: "contact", etiquette: "Votre nom et votre lien avec l’entreprise", max: 200 },
+  ],
+  evenement: [
+    { cle: "nom", etiquette: "Nom de l'événement", requis: true, max: 300 },
+    { cle: "dateDebut", etiquette: "Date de début", requis: true, selecteur: "date" },
+    { cle: "dateFin", etiquette: "Date de fin (si plusieurs jours)", selecteur: "date" },
+    { cle: "heure", etiquette: "Heure", selecteur: "heure" },
+    { cle: "lieu", etiquette: "Lieu", max: 300 },
+    { cle: "ville", etiquette: "Ville", max: 120 },
+    { cle: "description", etiquette: "Description", multiligne: true, max: 3000 },
+    { cle: "lien", etiquette: "Lien (site ou billetterie)", max: 600 },
+    { cle: "votreNom", etiquette: "Votre nom", max: 200 },
+  ],
+  bien: [
+    { cle: "typeBien", etiquette: "À vendre ou à louer", requis: true,
+      choix: ["À vendre", "À louer"], defaut: "À vendre" },
+    { cle: "ville", etiquette: "Ville", requis: true, max: 120 },
+    { cle: "adresse", etiquette: "Adresse", max: 400 },
+    { cle: "prix", etiquette: "Prix", max: 60 },
+    { cle: "chambres", etiquette: "Nombre de chambres", max: 40 },
+    { cle: "description", etiquette: "Description", multiligne: true, max: 3000 },
+    { cle: "telephone", etiquette: "Téléphone", type: "tel", max: 40 },
+    { cle: "courriel", etiquette: "Courriel", type: "email", max: 200 },
+    { cle: "messenger", etiquette: "Messenger (nom d'utilisateur ou lien m.me)", max: 500 },
+    { cle: "votreNom", etiquette: "Votre nom", max: 200 },
+  ],
+};
+const TITRES_PROPOSITION = {
+  entreprise: "Proposer une entreprise",
+  evenement: "Proposer un événement",
+  bien: "Proposer un bien immobilier",
+};
+const LIBELLES_TYPE_PROPOSITION = {
+  entreprise: "Entreprise", evenement: "Événement", bien: "Bien immobilier",
+};
+const EMOJIS_TYPE_PROPOSITION = { entreprise: "🏢", evenement: "🎟️", bien: "🏠" };
+const PLAFONDS = {
+  particulier: { biensTotal: null, biensParSection: 1, evenements: 1, photosParBien: 5 },
+  entreprise: { biensTotal: 5, biensParSection: null, evenements: 5, photosParBien: 10 },
+  particulierPionnier: { biensTotal: null, biensParSection: 2, evenements: 2, photosParBien: 8 },
+  entreprisePionniere: { biensTotal: 5, biensParSection: null, evenements: 5, photosParBien: 13 },
+};
+function roleEffectif() { return entrepriseValidee() ? "entreprise" : "particulier"; }
+function plafondsPour(role, pionnier) {
+  if (role === "entreprise") return pionnier ? PLAFONDS.entreprisePionniere : PLAFONDS.entreprise;
+  return pionnier ? PLAFONDS.particulierPionnier : PLAFONDS.particulier;
+}
+function photosMaxPour(role, pionnier) { return plafondsPour(role, pionnier).photosParBien; }
+function typeBienNormalise(typeBien) {
+  const s = sansAccents(typeBien || "");
+  if (s.includes("lou") || s.includes("loc")) return "location";
+  if (s.includes("ven")) return "vente";
+  return null;
+}
+const STATUTS_ACTIFS = ["a-valider", "publiee", "masquee"];
+function compterPropositionsActives(propositions) {
+  const c = { biensVente: 0, biensLocation: 0, biensNonClasses: 0, biensTotal: 0, evenements: 0 };
+  (propositions || []).forEach((p) => {
+    if (!p || !STATUTS_ACTIFS.includes(p.statut || "a-valider")) return;
+    if (p.type === "bien") {
+      c.biensTotal += 1;
+      const section = typeBienNormalise(p.champs && p.champs.typeBien);
+      if (section === "vente") c.biensVente += 1;
+      else if (section === "location") c.biensLocation += 1;
+      else c.biensNonClasses += 1;
+    } else if (p.type === "evenement") c.evenements += 1;
+  });
+  return c;
+}
+const FIN_RAISON = " Pour en proposer un autre, retire d’abord une de tes propositions dans « Mes propositions » ci-dessous.";
+function peutProposer(propositions, role, type, champs, pionnier) {
+  if (type === "entreprise") return { ok: true, raison: "" };
+  const plafonds = plafondsPour(role, pionnier);
+  const compteurs = compterPropositionsActives(propositions);
+  if (type === "evenement") {
+    if (compteurs.evenements >= plafonds.evenements) {
+      return { ok: false, raison: role === "entreprise"
+        ? "Tu as déjà " + plafonds.evenements + " événements en validation ou publiés. Pour un compte entreprise, la limite est de " + plafonds.evenements + " événements à la fois." + FIN_RAISON
+        : pionnier
+          ? "Tu as déjà " + plafonds.evenements + " événements en validation ou publiés. Pour un compte particulier pionnier, la limite est de " + plafonds.evenements + " événements à la fois." + FIN_RAISON
+          : "Tu as déjà un événement en validation ou publié. Pour un compte particulier, la limite est d'un événement à la fois." + FIN_RAISON };
+    }
+    return { ok: true, raison: "" };
+  }
+  if (type === "bien") {
+    if (plafonds.biensTotal != null) {
+      if (compteurs.biensTotal >= plafonds.biensTotal) {
+        return { ok: false, raison: "Tu as déjà " + plafonds.biensTotal + " biens immobiliers en validation ou publiés. Pour un compte entreprise, la limite est de " + plafonds.biensTotal + " biens à la fois." + FIN_RAISON };
+      }
+      return { ok: true, raison: "" };
+    }
+    const section = typeBienNormalise(champs && champs.typeBien);
+    const prisVente = compteurs.biensVente + compteurs.biensNonClasses;
+    const prisLocation = compteurs.biensLocation + compteurs.biensNonClasses;
+    const raison = (quoi) => pionnier
+      ? "Tu as déjà " + quoi + " en validation ou publiés. Pour un compte particulier pionnier, la limite est de " + plafonds.biensParSection + " biens par section (" + plafonds.biensParSection + " à vendre et " + plafonds.biensParSection + " à louer)." + FIN_RAISON
+      : "Tu as déjà " + quoi + " en validation ou publié. Pour un compte particulier, la limite est d’un bien par section (un à vendre et un à louer)." + FIN_RAISON;
+    if (section === "vente" && prisVente >= plafonds.biensParSection) {
+      return { ok: false, raison: raison(pionnier ? plafonds.biensParSection + " biens à vendre" : "un bien à vendre") };
+    }
+    if (section === "location" && prisLocation >= plafonds.biensParSection) {
+      return { ok: false, raison: raison(pionnier ? plafonds.biensParSection + " biens à louer" : "un bien à louer") };
+    }
+    if (section === null && (prisVente >= plafonds.biensParSection || prisLocation >= plafonds.biensParSection)) {
+      return { ok: false, raison: raison(pionnier ? plafonds.biensParSection + " biens immobiliers" : "un bien immobilier") };
+    }
+    return { ok: true, raison: "" };
+  }
+  return { ok: true, raison: "" };
+}
+function peutRestaurer(propositions, role, proposition, pionnier) {
+  if (!proposition) return { ok: true, raison: "" };
+  const autres = (propositions || []).filter((p) => p && p.id !== proposition.id);
+  return peutProposer(autres, role, proposition.type, proposition.champs, pionnier);
+}
+function libelleStatut(statut) {
+  switch (statut) {
+    case "publiee": return "Publiée";
+    case "refusee": return "Refusée";
+    case "retiree": return "Retirée";
+    case "masquee": return "Masquée";
+    case "supprimee": return "Supprimée";
+    default: return "En validation";
+  }
+}
+function actionsProposition(statut) {
+  switch (statut || "a-valider") {
+    case "a-valider": return ["supprimer"];
+    case "publiee": return ["masquer", "supprimer"];
+    case "masquee": return ["republier", "supprimer"];
+    case "retiree": return ["supprimer"];
+    case "supprimee": return ["restaurer"];
+    default: return [];
+  }
+}
+const STATUT_PAR_ACTION = {
+  masquer: "masquee", republier: "publiee",
+  supprimer: "supprimee", restaurer: "a-valider",
+};
+function propositionModifiable(p) {
+  if (!p) return false;
+  if (!["bien", "evenement"].includes(p.type)) return false;
+  return ["a-valider", "publiee", "masquee"].includes(p.statut || "a-valider");
+}
+function propositionAfficheeDansListe(p, maintenant) {
+  if (!p || !["refusee", "retiree", "supprimee"].includes(p.statut)) return true;
+  const ref = Date.parse(p.derniereActivite || p.cree || "");
+  if (Number.isNaN(ref)) return true;
+  return maintenant - ref <= 30 * 24 * 60 * 60 * 1000;
+}
+function titreProposition(type, champs) {
+  const c = champs || {};
+  if (type === "bien") {
+    if (c.ville) return c.typeBien ? c.typeBien + " — " + c.ville : "Bien à " + c.ville;
+    return "Bien immobilier";
+  }
+  return c.nom || LIBELLES_TYPE_PROPOSITION[type] || "Proposition";
+}
+function dateJJMMAAAAversISO(s) {
+  const m = /^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/.exec(String(s || "").trim());
+  if (!m) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  return m[3] + "-" + pad(m[2]) + "-" + pad(m[1]);
+}
+function dateISOversJJMMAAAA(s) {
+  const m = /^(\\d{4})-(\\d{1,2})-(\\d{1,2})$/.exec(String(s || "").trim());
+  if (!m) return String(s || "").trim();
+  const pad = (n) => String(n).padStart(2, "0");
+  return pad(m[3]) + "/" + pad(m[2]) + "/" + m[1];
+}
+function analyserDateJJMMAAAA(s) {
+  const m = /^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/.exec(String(s || "").trim());
+  if (!m) return null;
+  const jour = parseInt(m[1], 10), mois = parseInt(m[2], 10), annee = parseInt(m[3], 10);
+  const dt = new Date(annee, mois - 1, jour);
+  if (dt.getFullYear() !== annee || dt.getMonth() !== mois - 1 || dt.getDate() !== jour) return null;
+  return { jour, mois, annee };
+}
+function heureVersStockee(s) {
+  const m = /^(\\d{1,2}):(\\d{2})$/.exec(String(s || "").trim());
+  if (!m) return String(s || "").trim();
+  return parseInt(m[1], 10) + "h" + m[2];
+}
+function heureStockeeVersInput(s) {
+  const m = /^(\\d{1,2})\\s*(?:h|:)\\s*(\\d{1,2})?$/.exec(String(s || "").trim());
+  if (!m) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  return pad(m[1]) + ":" + pad(m[2] || 0);
+}
+function nettoyerChampsProposition(type, valeurs) {
+  const defs = CHAMPS_PROPOSITION[type] || CHAMPS_PROPOSITION.entreprise;
+  const out = {};
+  defs.forEach(({ cle }) => {
+    const v = String((valeurs && valeurs[cle]) ?? "").trim();
+    if (v) out[cle] = v;
+  });
+  return out;
+}
+function validerProposition(type, champs) {
+  const defs = CHAMPS_PROPOSITION[type] || CHAMPS_PROPOSITION.entreprise;
+  const erreurs = {};
+  defs.forEach(({ cle, etiquette, requis, choix }) => {
+    if (requis && !champs[cle]) erreurs[cle] = "Le champ « " + etiquette + " » est requis.";
+    if (choix && champs[cle] && !choix.includes(champs[cle])) {
+      erreurs[cle] = "Choisis une des options proposées pour « " + etiquette + " ».";
+    }
+  });
+  if (champs.courriel && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(champs.courriel)) {
+    erreurs.courriel = "Ce courriel n'a pas l'air valide.";
+  }
+  if (champs.telephone && String(champs.telephone).replace(/\\D/g, "").length < 7) {
+    erreurs.telephone = "Ce numéro semble trop court.";
+  }
+  if (type === "evenement") {
+    if (champs.dateDebut && !analyserDateJJMMAAAA(champs.dateDebut)) {
+      erreurs.dateDebut = "Écris la date comme JJ/MM/AAAA (ex. 24/12/2026).";
+    }
+    if (champs.dateFin && !analyserDateJJMMAAAA(champs.dateFin)) {
+      erreurs.dateFin = "Écris la date comme JJ/MM/AAAA (ex. 26/12/2026).";
+    }
+    const debut = analyserDateJJMMAAAA(champs.dateDebut);
+    const fin = analyserDateJJMMAAAA(champs.dateFin);
+    if (debut && fin
+      && Date.UTC(fin.annee, fin.mois - 1, fin.jour) < Date.UTC(debut.annee, debut.mois - 1, debut.jour)) {
+      erreurs.dateFin = "La date de fin est avant la date de début.";
+    }
+  }
+  return { ok: Object.keys(erreurs).length === 0, erreurs };
+}
+function validerPhotosProp(photos, type) {
+  const max = type === "bien"
+    ? photosMaxPour(roleEffectif(), !!(profil && profil.pionnier)) : 1;
+  if (photos.length > max) {
+    return { ok: false, erreur: type === "bien"
+      ? "Trop de photos : " + max + " maximum par annonce pour ton compte (tu en as " + photos.length + ")."
+      : "Une seule photo par proposition." };
+  }
+  for (const url of photos) {
+    if (!/^https:\\/\\//i.test(String(url).trim())) {
+      return { ok: false, erreur: "Chaque photo doit être une adresse qui commence par https://." };
+    }
+  }
+  return { ok: true, erreur: "" };
+}
+// --- Transport : mêmes champs et validations que l'app ---
+const RAYONS_TRANSPORT = [0, 10, 25, 50, 100];
+const PLACES_TRANSPORT = [1, 2, 3, 4];
+const TYPES_VEHICULE_TRANSPORT = ["Auto", "Camionnette", "VUS", "Moto", "Autre"];
+function contientSuiteChiffres(s) {
+  return /\\d{7,}/.test(String(s || "").replace(/[\\s().-]/g, ""));
+}
+function nettoyerChampsTransport(genre, valeurs) {
+  const v = valeurs || {};
+  const texte = (cle) => String(v[cle] ?? "").trim();
+  const nombre = (cle) => {
+    const n = Number(String(v[cle] ?? "").replace(",", "."));
+    return Number.isFinite(n) ? n : null;
+  };
+  const out = {};
+  if (texte("villeDepart")) out.villeDepart = texte("villeDepart");
+  if (texte("villeArrivee")) out.villeArrivee = texte("villeArrivee");
+  const rayon = nombre("rayonKm");
+  if (rayon !== null) out.rayonKm = rayon;
+  if (texte("date")) out.date = texte("date");
+  if (genre === "offre") {
+    const places = nombre("places");
+    if (places !== null) out.places = places;
+  }
+  if (genre === "demande" && texte("typeVehicule")) out.typeVehicule = texte("typeVehicule");
+  if (texte("nomContact")) out.nomContact = texte("nomContact");
+  if (texte("telephone")) out.telephone = texte("telephone");
+  return out;
+}
+function validerAnnonceTransport(genre, champs) {
+  const erreurs = {};
+  const c = champs || {};
+  const MSG = "N’inscris pas de numéro de téléphone dans ce champ.";
+  if (!c.villeDepart) erreurs.villeDepart = "La ville de départ est requise.";
+  if (!c.villeArrivee) erreurs.villeArrivee = "La ville d'arrivée est requise.";
+  if (!erreurs.villeDepart && contientSuiteChiffres(c.villeDepart)) erreurs.villeDepart = MSG;
+  if (!erreurs.villeArrivee && contientSuiteChiffres(c.villeArrivee)) erreurs.villeArrivee = MSG;
+  if (!c.date) erreurs.date = "La date est requise.";
+  else if (!analyserDateJJMMAAAA(c.date)) erreurs.date = "Cette date n'a pas l'air valide.";
+  if (c.rayonKm === undefined || c.rayonKm === null) erreurs.rayonKm = "Le rayon est requis.";
+  else if (!Number.isFinite(c.rayonKm) || c.rayonKm < 0 || c.rayonKm > 500) {
+    erreurs.rayonKm = "Le rayon doit être entre 0 et 500 km.";
+  }
+  if (genre === "offre") {
+    if (c.places === undefined || c.places === null) erreurs.places = "Le nombre de places est requis.";
+    else if (!Number.isInteger(c.places) || c.places < 1 || c.places > 10) {
+      erreurs.places = "Le nombre de places doit être entre 1 et 10.";
+    }
+  }
+  if (genre === "demande" && !c.typeVehicule) {
+    erreurs.typeVehicule = "Le type de véhicule est requis (auto, moto…).";
+  }
+  if (genre === "demande" && c.typeVehicule && !erreurs.typeVehicule
+    && contientSuiteChiffres(c.typeVehicule)) erreurs.typeVehicule = MSG;
+  if (!c.nomContact) erreurs.nomContact = "Ton nom est requis (il ne sera pas affiché).";
+  if (!c.telephone) erreurs.telephone = "Ton téléphone est requis (il ne sera pas affiché).";
+  else if (String(c.telephone).replace(/\\D/g, "").length < 7) {
+    erreurs.telephone = "Ce numéro n'a pas l'air valide.";
+  }
+  return { ok: Object.keys(erreurs).length === 0, erreurs };
+}
+function libelleStatutTransport(statut) {
+  switch (statut || "a-valider") {
+    case "publiee": return "Publiée";
+    case "refusee": return "Refusée";
+    case "supprimee": return "Supprimée";
+    default: return "En validation";
+  }
+}
+
+// ---------- état du formulaire ----------
+let mesPropositions = [];
+let mesAnnoncesTransport = [];
+let formType = null;
+let propositionEnModification = null;
+let photosProp = [];
+let etapeForm = 1;
+let certificationAction = null;
+
+function estTransport() { return formType === "transport-offre" || formType === "transport-demande"; }
+function genreTransport() { return formType === "transport-demande" ? "demande" : "offre"; }
+function maxPhotosProp() {
+  return formType === "bien"
+    ? photosMaxPour(roleEffectif(), !!(profil && profil.pionnier)) : 1;
+}
+function champHtml(def, valeur) {
+  const id = "prop-" + def.cle;
+  let saisie;
+  if (def.choix) {
+    saisie = "<div class=\\"compte-choix\\">" + def.choix.map((option) =>
+      "<button type=\\"button\\" data-choix=\\"" + echapper(def.cle) + "\\" data-valeur=\\""
+      + echapper(option) + "\\" class=\\""
+      + ((valeur || def.defaut) === option ? "actif" : "") + "\\">"
+      + echapper(option) + "</button>").join("") + "</div>"
+      + "<input type=\\"hidden\\" id=\\"" + id + "\\" value=\\""
+      + echapper(valeur || def.defaut || "") + "\\">";
+  } else if (def.selecteur === "date") {
+    saisie = "<input id=\\"" + id + "\\" type=\\"date\\" value=\\""
+      + echapper(dateJJMMAAAAversISO(valeur)) + "\\">";
+  } else if (def.selecteur === "heure") {
+    saisie = "<input id=\\"" + id + "\\" type=\\"time\\" value=\\""
+      + echapper(heureStockeeVersInput(valeur)) + "\\">";
+  } else if (def.multiligne) {
+    saisie = "<textarea id=\\"" + id + "\\" rows=\\"4\\""
+      + (def.max ? " maxlength=\\"" + def.max + "\\"" : "") + ">"
+      + echapper(valeur || "") + "</textarea>";
+  } else {
+    saisie = "<input id=\\"" + id + "\\" type=\\"" + (def.type || "text") + "\\""
+      + (def.max ? " maxlength=\\"" + def.max + "\\"" : "")
+      + " value=\\"" + echapper(valeur || "") + "\\">";
+  }
+  return "<label for=\\"" + id + "\\">" + echapper(def.etiquette)
+    + (def.requis ? " *" : "") + "</label>" + saisie
+    + "<p class=\\"compte-erreur\\" id=\\"erreur-" + def.cle + "\\" role=\\"alert\\" hidden></p>";
+}
+function pastillesHtml(cle, options, valeur) {
+  return "<div class=\\"compte-choix\\">" + options.map((o) =>
+    "<button type=\\"button\\" data-choix=\\"" + cle + "\\" data-valeur=\\""
+    + echapper(o.valeur) + "\\" class=\\"" + (String(valeur) === String(o.valeur) ? "actif" : "")
+    + "\\">" + echapper(o.texte) + "</button>").join("") + "</div>"
+    + "<input type=\\"hidden\\" id=\\"prop-" + cle + "\\" value=\\"" + echapper(valeur) + "\\">";
+}
+function brancherChoix(zone) {
+  zone.querySelectorAll("button[data-choix]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const cle = b.dataset.choix;
+      $("prop-" + cle).value = b.dataset.valeur;
+      zone.querySelectorAll("button[data-choix=\\"" + cle + "\\"]").forEach((x) =>
+        x.classList.toggle("actif", x === b));
+      if (cle === "typeVehiculeChoix") {
+        $("prop-typeVehicule-precision-zone").hidden = b.dataset.valeur !== "Autre";
+      }
+      majLimiteForm();
+    });
+  });
+}
+function valeursFormulaire() {
+  const valeurs = {};
+  if (estTransport()) {
+    const lire = (cle) => { const el = $("prop-" + cle); return el ? el.value : ""; };
+    valeurs.villeDepart = lire("villeDepart");
+    valeurs.villeArrivee = lire("villeArrivee");
+    valeurs.rayonKm = lire("rayonKm");
+    valeurs.date = dateISOversJJMMAAAA(lire("date"));
+    if (genreTransport() === "offre") valeurs.places = lire("places");
+    else {
+      const choix = lire("typeVehiculeChoix");
+      valeurs.typeVehicule = choix === "Autre" ? lire("typeVehiculePrecision") : choix;
+    }
+    valeurs.nomContact = lire("nomContact");
+    valeurs.telephone = (profil && profil.telVerifieLe && profil.tel)
+      ? String(profil.tel) : "";
+    return valeurs;
+  }
+  (CHAMPS_PROPOSITION[formType] || []).forEach((def) => {
+    const el = $("prop-" + def.cle);
+    let v = el ? el.value : "";
+    if (def.selecteur === "date") v = v ? dateISOversJJMMAAAA(v) : "";
+    if (def.selecteur === "heure") v = v ? heureVersStockee(v) : "";
+    valeurs[def.cle] = v;
+  });
+  return valeurs;
+}
+function afficherErreursForm(erreurs) {
+  document.querySelectorAll("#form-proposition .compte-erreur[id^='erreur-']")
+    .forEach((el) => { el.hidden = true; el.textContent = ""; });
+  Object.keys(erreurs || {}).forEach((cle) => {
+    const el = $("erreur-" + cle);
+    if (el) { el.textContent = erreurs[cle]; el.hidden = false; }
+  });
+}
+function majLimiteForm() {
+  const bandeau = $("form-prop-limite");
+  if (estTransport() || propositionEnModification || !formType) {
+    bandeau.hidden = true;
+    $("form-prop-envoyer").disabled = false;
+    return;
+  }
+  const controle = peutProposer(mesPropositions, roleEffectif(), formType,
+    valeursFormulaire(), !!(profil && profil.pionnier));
+  bandeau.hidden = controle.ok;
+  bandeau.textContent = controle.ok ? "" : "⚠️ " + controle.raison;
+  $("form-prop-envoyer").disabled = !controle.ok;
+}
+function afficherEtape(n) {
+  etapeForm = n;
+  $("form-prop-etape1").hidden = n !== 1;
+  $("form-prop-etape2").hidden = n !== 2;
+  $("form-prop-continuer").hidden = n !== 1;
+  $("form-prop-envoyer").hidden = n !== 2;
+  $("form-prop-retour-etape").hidden = n !== 2;
+  $("form-prop-progression").textContent = "Étape " + n + " sur 2";
+  $("form-prop-barre").style.width = n === 1 ? "50%" : "100%";
+  majLimiteForm();
+}
+function afficherPhotosProp() {
+  const max = maxPhotosProp();
+  $("form-prop-photos-titre").textContent = formType === "bien"
+    ? "Photos du bien (" + photosProp.length + "/" + max + ")"
+    : formType === "evenement" ? "Photo de l'événement" : "Photo de l'entreprise";
+  $("form-prop-photos-note").textContent = formType === "bien"
+    ? "Montre la maison ou l'appartement : jusqu'à " + max + " photos pour ton type de compte. La première sera la photo principale de l'annonce."
+    : formType === "evenement"
+      ? "Elle apparaîtra sur la fiche de l'événement, dans l'onglet Sorties."
+      : "Elle apparaîtra sur la fiche de ton entreprise dans le répertoire.";
+  $("form-prop-photos").innerHTML = photosProp.length === 0
+    ? "<p class=\\"compte-note\\">Aucune photo pour le moment.</p>"
+    : photosProp.map((p, i) =>
+      "<figure><img src=\\"" + echapper(p.url) + "\\" alt=\\"\\">"
+      + "<figcaption>" + (formType === "bien" && i === 0 ? "Photo principale" : "Photo " + (i + 1))
+      + "</figcaption><button type=\\"button\\" data-retirer-photo-prop=\\"" + i
+      + "\\">Retirer</button></figure>").join("");
+  $("form-prop-photos").querySelectorAll("button[data-retirer-photo-prop]")
+    .forEach((b) => b.addEventListener("click", async () => {
+      const i = Number(b.dataset.retirerPhotoProp);
+      const retiree = photosProp[i];
+      photosProp.splice(i, 1);
+      afficherPhotosProp();
+      // Seule une photo téléversée à l'instant, pas encore envoyée,
+      // est effacée du Storage ; une photo déjà jointe à la
+      // proposition reste en place jusqu'à la ré-approbation.
+      if (retiree && retiree.nouvelle) {
+        try { await deleteObject(ref(storage, retiree.url)); } catch (e) { /* déjà partie */ }
+      }
+    }));
+  const ajouter = $("form-prop-photo-ajouter");
+  ajouter.hidden = photosProp.length >= max;
+  ajouter.textContent = formType === "bien" ? "Ajouter des photos" : "Ajouter une photo";
+  $("form-prop-photo-fichier").multiple = formType === "bien";
+}
+function ouvrirFormulaire(type, proposition) {
+  if (!utilisateur) return;
+  if (type === "entreprise" && !entrepriseValidee()) {
+    montrer("mes-propositions-erreur",
+      "L'inscription d'une entreprise se fait depuis un compte entreprise validé, comme dans l'application.");
+    return;
+  }
+  formType = type;
+  propositionEnModification = proposition || null;
+  photosProp = proposition && Array.isArray(proposition.photos)
+    ? proposition.photos.filter((u) => typeof u === "string" && u.trim())
+        .map((url) => ({ url, nouvelle: false }))
+    : [];
+  montrer("form-prop-erreur", ""); montrer("form-prop-succes", "");
+  montrer("form-prop-photo-erreur", "");
+  const prenom = (profil && profil.prenom) || "";
+  if (estTransport()) {
+    const genre = genreTransport();
+    $("form-prop-titre").textContent = genre === "offre"
+      ? "Vous avez de la place pour transporter un véhicule? Créez votre annonce"
+      : "Vous voulez faire transporter votre véhicule? Créez votre annonce";
+    $("form-prop-intro").textContent =
+      "Elle sera publiée après validation par notre équipe, sans ton nom ni ton téléphone.";
+    $("form-prop-etape1").innerHTML =
+      "<label for=\\"prop-villeDepart\\">Ville de départ *</label>"
+      + "<input id=\\"prop-villeDepart\\" type=\\"text\\" maxlength=\\"120\\" placeholder=\\"Ex. : Montréal\\">"
+      + "<p class=\\"compte-erreur\\" id=\\"erreur-villeDepart\\" role=\\"alert\\" hidden></p>"
+      + "<label for=\\"prop-villeArrivee\\">Ville d'arrivée *</label>"
+      + "<input id=\\"prop-villeArrivee\\" type=\\"text\\" maxlength=\\"120\\" placeholder=\\"Ex. : Fort Lauderdale\\">"
+      + "<p class=\\"compte-erreur\\" id=\\"erreur-villeArrivee\\" role=\\"alert\\" hidden></p>"
+      + "<label>Rayon (km) — pour aller chercher / livrer le véhicule</label>"
+      + pastillesHtml("rayonKm", RAYONS_TRANSPORT.map((r) => ({
+          valeur: String(r), texte: r === 0 ? "Sur place" : r + " km" })), "50")
+      + "<p class=\\"compte-erreur\\" id=\\"erreur-rayonKm\\" role=\\"alert\\" hidden></p>"
+      + "<label for=\\"prop-date\\">Date *</label>"
+      + "<input id=\\"prop-date\\" type=\\"date\\">"
+      + "<p class=\\"compte-erreur\\" id=\\"erreur-date\\" role=\\"alert\\" hidden></p>"
+      + (genre === "offre"
+        ? "<label>Places libres sur la remorque *</label>"
+          + pastillesHtml("places", PLACES_TRANSPORT.map((p) => ({
+              valeur: String(p), texte: String(p) })), "1")
+          + "<p class=\\"compte-erreur\\" id=\\"erreur-places\\" role=\\"alert\\" hidden></p>"
+        : "<label>Type de véhicule *</label>"
+          + pastillesHtml("typeVehiculeChoix", TYPES_VEHICULE_TRANSPORT.map((t) => ({
+              valeur: t, texte: t })), "")
+          + "<div id=\\"prop-typeVehicule-precision-zone\\" hidden>"
+          + "<label for=\\"prop-typeVehiculePrecision\\">Précise le type de véhicule</label>"
+          + "<input id=\\"prop-typeVehiculePrecision\\" type=\\"text\\" maxlength=\\"80\\" placeholder=\\"Précise : ex. remorque fermée, triporteur…\\">"
+          + "</div>"
+          + "<p class=\\"compte-erreur\\" id=\\"erreur-typeVehicule\\" role=\\"alert\\" hidden></p>");
+    const verifie = !!(profil && profil.telVerifieLe && profil.tel);
+    $("form-prop-photos-zone").hidden = true;
+    $("form-prop-contact-zone").innerHTML =
+      "<p class=\\"compte-note\\">" + (entrepriseValidee()
+        ? "🏢 Tu publies comme entreprise validée : ton nom et ton numéro seront visibles par les membres de FrancoPhare."
+        : "🔒 Ton nom et ton téléphone ne sont JAMAIS affichés. Ils ne sont montrés qu'à un compte entreprise validé par notre équipe qui appuie sur « Contacter ».")
+      + "</p>"
+      + "<label for=\\"prop-nomContact\\">Ton nom *</label>"
+      + "<input id=\\"prop-nomContact\\" type=\\"text\\" maxlength=\\"200\\" value=\\""
+      + echapper(prenom) + "\\">"
+      + "<p class=\\"compte-erreur\\" id=\\"erreur-nomContact\\" role=\\"alert\\" hidden></p>"
+      + "<label for=\\"prop-telephone\\">Ton téléphone *</label>"
+      + (verifie
+        ? "<input id=\\"prop-telephone\\" type=\\"tel\\" value=\\""
+          + echapper(profil.tel) + "\\" disabled>"
+          + "<p class=\\"compte-note\\">✓ Numéro vérifié — c’est celui de ton profil, il n’est jamais affiché publiquement.</p>"
+        : "<p class=\\"compte-note\\">Vérifie d’abord ton numéro de téléphone dans la carte « Vérifier mon numéro » ci-dessus : le numéro de l’annonce sera celui, vérifié, de ton profil.</p>")
+      + "<p class=\\"compte-erreur\\" id=\\"erreur-telephone\\" role=\\"alert\\" hidden></p>";
+    $("form-prop-envoyer").textContent = "Envoyer mon annonce";
+  } else {
+    const defs = CHAMPS_PROPOSITION[type];
+    $("form-prop-titre").textContent = propositionEnModification
+      ? (type === "bien" ? "Modifier mon bien immobilier" : "Modifier mon événement")
+      : TITRES_PROPOSITION[type];
+    $("form-prop-intro").textContent = propositionEnModification
+      ? "Corrige ce qui a changé, puis enregistre : ta proposition repart en validation, et la version actuelle de ton annonce reste visible dans le guide jusqu’à la ré-approbation de notre équipe."
+      : "Ton compte est rattaché à la proposition. Elle part en validation : rien n’est publié sans la relecture de notre équipe.";
+    const valeurs = {};
+    defs.forEach((def) => {
+      let v = propositionEnModification
+        ? String((proposition.champs || {})[def.cle] ?? "")
+        : (def.defaut || "");
+      if (!propositionEnModification && !v) {
+        if (def.cle === "votreNom" || def.cle === "contact") v = prenom;
+        if (def.cle === "telephone") v = (profil && profil.tel) || "";
+        if (def.cle === "courriel") v = utilisateur.email || "";
+      }
+      valeurs[def.cle] = v;
+    });
+    $("form-prop-etape1").innerHTML =
+      defs.map((def) => champHtml(def, valeurs[def.cle])).join("");
+    $("form-prop-photos-zone").hidden = false;
+    $("form-prop-contact-zone").innerHTML = "";
+    $("form-prop-envoyer").textContent = propositionEnModification
+      ? "Enregistrer les modifications" : "Envoyer ma proposition";
+    afficherPhotosProp();
+  }
+  brancherChoix($("form-proposition"));
+  afficherEtape(1);
+  $("zone-formulaire-proposition").hidden = false;
+  $("zone-formulaire-proposition").scrollIntoView({ behavior: "smooth" });
+}
+function fermerFormulaire() {
+  $("zone-formulaire-proposition").hidden = true;
+  formType = null;
+  propositionEnModification = null;
+  photosProp = [];
+}
+document.querySelectorAll("button[data-proposer]").forEach((b) => {
+  b.addEventListener("click", () => ouvrirFormulaire(b.dataset.proposer, null));
+});
+$("inscrire-entreprise-bouton").addEventListener("click", () =>
+  ouvrirFormulaire("entreprise", null));
+$("form-prop-annuler").addEventListener("click", fermerFormulaire);
+$("form-prop-retour-etape").addEventListener("click", () => afficherEtape(1));
+$("form-prop-continuer").addEventListener("click", () => {
+  montrer("form-prop-erreur", "");
+  const valeurs = valeursFormulaire();
+  let erreurs = {};
+  if (estTransport()) {
+    const champs = nettoyerChampsTransport(genreTransport(), valeurs);
+    erreurs = validerAnnonceTransport(genreTransport(), champs).erreurs;
+    // Le contact se remplit à l'étape 2 : pas encore exigé ici.
+    delete erreurs.nomContact;
+    delete erreurs.telephone;
+  } else {
+    erreurs = validerProposition(formType,
+      nettoyerChampsProposition(formType, valeurs)).erreurs;
+  }
+  afficherErreursForm(erreurs);
+  if (Object.keys(erreurs).length > 0) {
+    montrer("form-prop-erreur", "Certains champs sont à corriger avant de continuer.");
+    return;
+  }
+  afficherEtape(2);
+});
+$("form-prop-photo-ajouter").addEventListener("click", () =>
+  $("form-prop-photo-fichier").click());
+$("form-prop-photo-fichier").addEventListener("change", async (ev) => {
+  const fichiers = Array.from(ev.target.files || []);
+  ev.target.value = "";
+  if (fichiers.length === 0 || !utilisateur || estTransport()) return;
+  montrer("form-prop-photo-erreur", "");
+  const types = ["image/jpeg", "image/jpg", "image/png", "image/webp", "image/heic"];
+  const reste = maxPhotosProp() - photosProp.length;
+  if (reste <= 0) return;
+  occuper("form-prop-photo-ajouter", true, "Téléversement…");
+  try {
+    for (const fichier of fichiers.slice(0, reste)) {
+      if (!types.includes(fichier.type)) {
+        montrer("form-prop-photo-erreur",
+          "Ce fichier n'est pas une photo acceptée (JPEG, PNG, WebP ou HEIC).");
+        continue;
+      }
+      if (fichier.size >= 10 * 1024 * 1024) {
+        montrer("form-prop-photo-erreur", "Cette photo est trop lourde : 10 Mo maximum.");
+        continue;
+      }
+      const dossier = formType === "bien" ? "photos-biens" : "photos-propositions";
+      const chemin = dossier + "/" + utilisateur.uid + "/"
+        + Date.now() + "-" + photosProp.length + ".jpg";
+      const reference = ref(storage, chemin);
+      await uploadBytes(reference, fichier,
+        { contentType: fichier.type || "image/jpeg" });
+      const url = await getDownloadURL(reference);
+      photosProp.push({ url, nouvelle: true });
+      afficherPhotosProp();
+    }
+  } catch (e) {
+    montrer("form-prop-photo-erreur",
+      "Une photo n'a pas pu être envoyée. Elle ne partira pas avec la proposition : retire-la et réessaie, ou envoie sans elle.");
+  } finally {
+    occuper("form-prop-photo-ajouter", false);
+    afficherPhotosProp();
+  }
+});
+async function envoyerProposition(certifieLe) {
+  const valeurs = valeursFormulaire();
+  const propres = nettoyerChampsProposition(formType, valeurs);
+  const urls = photosProp.map((p) => p.url);
+  const maintenant = new Date().toISOString();
+  if (propositionEnModification) {
+    await updateDoc(doc(db, "propositions", propositionEnModification.id), {
+      champs: propres, photos: urls, statut: "a-valider",
+      derniereActivite: maintenant,
+    });
+  } else {
+    const document_ = {
+      uid: utilisateur.uid, type: formType, champs: propres,
+      statut: "a-valider", cree: maintenant, derniereActivite: maintenant,
+    };
+    if (urls.length > 0) document_.photos = urls;
+    if (certifieLe) document_.certifieLe = certifieLe;
+    await addDoc(collection(db, "propositions"), document_);
+  }
+  await signalerModeration("proposition");
+}
+async function envoyerTransport() {
+  const genre = genreTransport();
+  const champs = nettoyerChampsTransport(genre, valeursFormulaire());
+  const maintenant = new Date().toISOString();
+  const document_ = {
+    uid: utilisateur.uid, genre, champs, statut: "a-valider",
+    cree: maintenant, derniereActivite: maintenant,
+  };
+  if (profil && profil.pionnier) document_.auteurPionnier = true;
+  await addDoc(collection(db, "annoncesTransport"), document_);
+  await signalerModeration("transport");
+}
+$("form-proposition").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  if (!utilisateur || !formType) return;
+  montrer("form-prop-erreur", ""); montrer("form-prop-succes", "");
+  const valeurs = valeursFormulaire();
+  if (estTransport()) {
+    if (!(profil && profil.telVerifieLe && profil.tel)) {
+      montrer("form-prop-erreur",
+        "Pour publier une annonce Transport, vérifie d’abord ton numéro de téléphone dans la carte « Vérifier mon numéro » ci-dessus : le numéro de l’annonce est celui, vérifié, de ton profil.");
+      return;
+    }
+    const champs = nettoyerChampsTransport(genreTransport(), valeurs);
+    const validation = validerAnnonceTransport(genreTransport(), champs);
+    if (!validation.ok) {
+      const erreurs = { ...validation.erreurs };
+      if (genreTransport() === "demande"
+        && $("prop-typeVehiculeChoix").value === "Autre"
+        && !$("prop-typeVehiculePrecision").value.trim() && erreurs.typeVehicule) {
+        erreurs.typeVehicule = "Précise le type de véhicule.";
+      }
+      afficherErreursForm(erreurs);
+      montrer("form-prop-erreur", "Certains champs sont à corriger avant l’envoi.");
+      if (erreurs.villeDepart || erreurs.villeArrivee || erreurs.date
+        || erreurs.rayonKm || erreurs.places || erreurs.typeVehicule) afficherEtape(1);
+      return;
+    }
+  } else {
+    const propres = nettoyerChampsProposition(formType, valeurs);
+    const validation = validerProposition(formType, propres);
+    if (!validation.ok) {
+      afficherErreursForm(validation.erreurs);
+      montrer("form-prop-erreur", "Certains champs sont à corriger avant l’envoi.");
+      afficherEtape(1);
+      return;
+    }
+    const controlePhotos = validerPhotosProp(photosProp.map((p) => p.url), formType);
+    if (!controlePhotos.ok) {
+      montrer("form-prop-erreur", controlePhotos.erreur);
+      return;
+    }
+    if (!propositionEnModification) {
+      const controle = peutProposer(mesPropositions, roleEffectif(), formType,
+        propres, !!(profil && profil.pionnier));
+      if (!controle.ok) {
+        montrer("form-prop-erreur", "⚠️ " + controle.raison);
+        return;
+      }
+    }
+  }
+  const faireEnvoi = async (certifieLe) => {
+    occuper("form-prop-envoyer", true, "Envoi…");
+    try {
+      if (estTransport()) {
+        await envoyerTransport();
+        montrer("form-prop-succes",
+          "✅ Annonce envoyée ! Elle sera publiée après validation par notre équipe.");
+        chargerMesAnnoncesTransport();
+      } else {
+        await envoyerProposition(certifieLe);
+        montrer("form-prop-succes", propositionEnModification
+          ? "✅ Modification envoyée : ta modification est en validation, notre équipe la relit avant de l’appliquer au guide. En attendant, la version actuelle de ton annonce reste visible telle quelle. Tu peux suivre son statut dans « Mes propositions » ci-dessous."
+          : "✅ Proposition envoyée : ta proposition est en validation, notre équipe la relit avant de l’ajouter au guide. Tu peux suivre son statut dans « Mes propositions » ci-dessous.");
+        chargerMesPropositions();
+      }
+      photosProp = photosProp.map((p) => ({ ...p, nouvelle: false }));
+    } catch (e) {
+      const code = (e && e.code) || "";
+      montrer("form-prop-erreur", code === "permission-denied"
+        ? "L'envoi a été refusé. Reconnecte-toi, puis réessaie."
+        : "L'envoi n'a pas abouti. Réessaie dans un moment.");
+    } finally {
+      occuper("form-prop-envoyer", false);
+      $("form-prop-envoyer").textContent = estTransport()
+        ? "Envoyer mon annonce"
+        : propositionEnModification
+          ? "Enregistrer les modifications" : "Envoyer ma proposition";
+      majLimiteForm();
+    }
+  };
+  // Certification : fiche d'entreprise seulement, comme l'app.
+  if (formType === "entreprise" && !propositionEnModification) {
+    certificationAction = () => faireEnvoi(new Date().toISOString());
+    $("certification").hidden = false;
+    return;
+  }
+  await faireEnvoi(null);
+});
+
+// ---------- Mes propositions ----------
+const TEXTES_ACTION_PROPOSITION = {
+  masquer: {
+    titre: "Masquer cette annonce ?",
+    corps: "Elle ne paraîtra plus dans le guide, mais tout est conservé : tu pourras la republier telle quelle, sans refaire l’annonce. Notre équipe la retirera du guide à son prochain passage.",
+    succes: "Annonce masquée.",
+    echec: "Le masquage n'a pas abouti. Réessaie dans un moment.",
+  },
+  republier: {
+    titre: "Republier cette annonce ?",
+    corps: "Elle reparaîtra dans le guide telle quelle, dès le prochain passage de notre équipe.",
+    succes: "Annonce republiée.",
+    echec: "La republication n'a pas abouti. Réessaie dans un moment.",
+  },
+  supprimer: {
+    titre: "Supprimer cette annonce ?",
+    corps: "Elle sera retirée du guide immédiatement. Pendant 30 jours, tu pourras la restaurer depuis « Mes propositions » ; passé ce délai, elle sera effacée pour de bon. La suppression libère une place dans tes limites.",
+    succes: "Annonce supprimée.",
+    echec: "La suppression n'a pas abouti. Réessaie dans un moment.",
+  },
+  restaurer: {
+    titre: "Restaurer cette annonce ?",
+    corps: "Elle repartira en validation. Notre équipe la vérifiera, puis elle reparaîtra dans le guide dès son approbation.",
+    succes: "Annonce restaurée — elle est de retour en validation.",
+    echec: "La restauration n'a pas abouti. Réessaie dans un moment.",
+  },
+};
+const LIBELLES_ACTION_PROPOSITION = {
+  masquer: "Masquer", republier: "Republier",
+  supprimer: "Supprimer", restaurer: "Restaurer",
+};
+function dateMembre(iso) {
+  const d = new Date(iso || "");
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("fr-CA", { day: "numeric", month: "long", year: "numeric" });
+}
+async function chargerMesPropositions() {
+  if (!utilisateur) return;
+  const zone = $("mes-propositions-liste");
+  try {
+    const snap = await getDocs(query(collection(db, "propositions"),
+      where("uid", "==", utilisateur.uid)));
+    mesPropositions = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    mesPropositions.sort((a, b) =>
+      String(b.cree || "").localeCompare(String(a.cree || "")));
+    const visibles = mesPropositions.filter((p) =>
+      propositionAfficheeDansListe(p, Date.now()));
+    if (visibles.length === 0) {
+      zone.innerHTML = "<p class=\\"compte-note\\">"
+        + (estEntreprise()
+          ? "Aucune proposition pour le moment. Propose un événement ou un bien immobilier ci-dessus, ou inscris une entreprise depuis ton Espace entreprise."
+          : "Aucune proposition pour le moment. Propose un événement ou un bien immobilier ci-dessus.")
+        + "</p>";
+      majLimiteForm();
+      return;
+    }
+    zone.innerHTML = "<ul class=\\"compte-resultats\\">" + visibles.map((p) => {
+      const actions = actionsProposition(p.statut);
+      const boutons = [];
+      if (propositionModifiable(p)) {
+        boutons.push("<button type=\\"button\\" data-modifier-prop=\\"" + echapper(p.id)
+          + "\\">Modifier</button>");
+      }
+      actions.forEach((action) => {
+        boutons.push("<button type=\\"button\\" data-action-prop=\\"" + action
+          + "\\" data-id-prop=\\"" + echapper(p.id) + "\\""
+          + (action === "supprimer" ? " class=\\"danger\\"" : "") + ">"
+          + LIBELLES_ACTION_PROPOSITION[action] + "</button>");
+      });
+      return "<li><span class=\\"nom\\">"
+        + echapper((EMOJIS_TYPE_PROPOSITION[p.type] || "📋") + " "
+          + titreProposition(p.type, p.champs)) + "</span>"
+        + " <span class=\\"compte-statut\\">" + echapper(libelleStatut(p.statut)) + "</span>"
+        + "<div class=\\"meta\\">"
+        + echapper(LIBELLES_TYPE_PROPOSITION[p.type] || "Proposition")
+        + (p.cree ? " · envoyée le " + echapper(dateMembre(p.cree)) : "")
+        + "</div>"
+        + (p.statut === "masquee"
+          ? "<div class=\\"meta\\">Invisible dans le guide — tout est conservé, tu peux la republier telle quelle.</div>" : "")
+        + (p.statut === "supprimee"
+          ? "<div class=\\"meta\\">Supprimée du guide — tu peux la restaurer pendant 30 jours ; elle repartira en validation avant de reparaître.</div>" : "")
+        + (boutons.length
+          ? "<div class=\\"compte-actions\\">" + boutons.join("") + "</div>" : "")
+        + "</li>";
+    }).join("") + "</ul>";
+    zone.querySelectorAll("button[data-modifier-prop]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const p = mesPropositions.find((x) => x.id === b.dataset.modifierProp);
+        if (p) ouvrirFormulaire(p.type, p);
+      }));
+    zone.querySelectorAll("button[data-action-prop]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const p = mesPropositions.find((x) => x.id === b.dataset.idProp);
+        if (p) actionProposition(p, b.dataset.actionProp);
+      }));
+    majLimiteForm();
+  } catch (e) {
+    zone.innerHTML = "<p class=\\"compte-note\\">Impossible de charger tes propositions pour le moment. Vérifie ta connexion — elles restent enregistrées.</p>";
+  }
+}
+async function actionProposition(p, action) {
+  montrer("mes-propositions-erreur", ""); montrer("mes-propositions-succes", "");
+  const textes = TEXTES_ACTION_PROPOSITION[action];
+  if (!textes) return;
+  if (action === "restaurer") {
+    const controle = peutRestaurer(mesPropositions, roleEffectif(), p,
+      !!(profil && profil.pionnier));
+    if (!controle.ok) {
+      montrer("mes-propositions-erreur", controle.raison);
+      return;
+    }
+  }
+  if (!window.confirm(textes.titre + "\\n\\n" + textes.corps)) return;
+  try {
+    const maintenant = new Date().toISOString();
+    if (action === "restaurer") {
+      await updateDoc(doc(db, "propositions", p.id), {
+        statut: STATUT_PAR_ACTION.restaurer, derniereActivite: maintenant,
+      });
+      await signalerModeration("proposition");
+    } else {
+      const statut = STATUT_PAR_ACTION[action];
+      await updateDoc(doc(db, "propositions", p.id), {
+        statut, derniereActivite: maintenant,
+      });
+      // État public recopié, comme l'app : l'annonce publiée
+      // correspondante se cache aussitôt dans le guide.
+      await setDoc(doc(db, "etatsPropositions", p.id),
+        { statut, maj: maintenant });
+    }
+    montrer("mes-propositions-succes", "✅ " + textes.succes);
+    chargerMesPropositions();
+  } catch (e) {
+    montrer("mes-propositions-erreur", textes.echec);
+  }
+}
+
+// ---------- Mes annonces transport ----------
+async function chargerMesAnnoncesTransport() {
+  if (!utilisateur) return;
+  const zone = $("mes-annonces-transport-liste");
+  try {
+    const snap = await getDocs(query(collection(db, "annoncesTransport"),
+      where("uid", "==", utilisateur.uid)));
+    mesAnnoncesTransport = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    mesAnnoncesTransport.sort((a, b) =>
+      String(b.derniereActivite || "").localeCompare(String(a.derniereActivite || "")));
+    if (mesAnnoncesTransport.length === 0) {
+      zone.innerHTML = "<p class=\\"compte-note\\">Aucune annonce transport pour le moment. Crée-en une dans la carte « Proposer » ci-dessus.</p>";
+      return;
+    }
+    zone.innerHTML = "<ul class=\\"compte-resultats\\">"
+      + mesAnnoncesTransport.map((a) => {
+        const c = a.champs || {};
+        return "<li><span class=\\"nom\\">"
+          + echapper((c.villeDepart || "?") + " → " + (c.villeArrivee || "?"))
+          + "</span> <span class=\\"compte-statut\\">"
+          + echapper(libelleStatutTransport(a.statut)) + "</span>"
+          + "<div class=\\"meta\\">"
+          + echapper(a.genre === "demande"
+            ? "Je veux faire transporter mon véhicule"
+            : "J'ai de la place pour transporter un véhicule")
+          + " · 📅 " + echapper(c.date || "—") + "</div>"
+          + (a.statut !== "supprimee"
+            ? "<div class=\\"compte-actions\\"><button type=\\"button\\" class=\\"danger\\" data-supprimer-transport=\\""
+              + echapper(a.id) + "\\">Supprimer</button></div>" : "")
+          + "</li>";
+      }).join("") + "</ul>";
+    zone.querySelectorAll("button[data-supprimer-transport]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        if (!window.confirm("Supprimer cette annonce ?\\n\\nElle ne sera plus affichée.")) return;
+        montrer("mes-annonces-transport-erreur", "");
+        montrer("mes-annonces-transport-succes", "");
+        try {
+          await updateDoc(doc(db, "annoncesTransport", b.dataset.supprimerTransport), {
+            statut: "supprimee", derniereActivite: new Date().toISOString(),
+          });
+          try {
+            await deleteDoc(doc(db, "transportPublic", b.dataset.supprimerTransport));
+          } catch (e) { /* copie publique absente : rien à retirer */ }
+          montrer("mes-annonces-transport-succes", "✅ Annonce supprimée.");
+          chargerMesAnnoncesTransport();
+        } catch (e) {
+          montrer("mes-annonces-transport-erreur",
+            "Suppression impossible. Réessaie dans un moment.");
+        }
+      }));
+  } catch (e) {
+    zone.innerHTML = "<p class=\\"compte-note\\">Impossible de charger tes annonces pour le moment. Vérifie ta connexion — rien n'est perdu.</p>";
+  }
+}
+
 </script>""".replace("__FIREBASE_CONFIG__", FIREBASE_CONFIG_JS)
 
 def main():
