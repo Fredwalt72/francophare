@@ -3742,9 +3742,6 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
 <p class="meteo-ligne" id="meteo-accueil"></p>
 </div>
 </div>
-<h2>Prochains événements</h2>
-<div class="defile" id="prochains"></div>
-<p><a href="/evenements.html">Tous les événements →</a></p>
 <h2>Parcourir</h2>
 <div class="grille-app">
 <a class="tuile-app" href="/repertoire.html"><span class="ic">💼</span><span class="lb">Répertoire</span></a>
@@ -3756,6 +3753,9 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
 <a class="tuile-app" href="/meteo.html"><span class="ic">🌤️</span><span class="lb">Météo</span></a>
 <a class="tuile-app" href="/transport.html"><span class="ic">🚗</span><span class="lb">Transport</span></a>
 </div>
+<h2>Prochains événements</h2>
+<div class="defile" id="prochains"></div>
+<p><a href="/evenements.html">Tous les événements →</a></p>
 <h2>FrancoPhare, c'est quoi?</h2>
 <div class="grille">
 <article class="carte"><h3>On vous accueille en français</h3><p class="note">Des commerces et des services où l'on parle votre langue, près de vous.</p></article>
