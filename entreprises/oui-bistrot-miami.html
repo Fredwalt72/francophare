@@ -137,5 +137,32 @@ document.querySelectorAll('.courriel-masque').forEach(function(a){
   });
 })();
 </script>
+<script>
+// Compteur anonyme en totaux (2026-12-23) : pages vues et clics
+// importants comptés en totaux seulement, sans cookie, sans identifiant,
+// sans suivi entre pages. Indépendant de Google Analytics et du bandeau.
+(function(){
+  var URL_COMPTEUR='https://compteur-francophare.fredwalt.workers.dev/compter';
+  function envoyer(evt){
+    try{
+      var corps=JSON.stringify(evt);
+      if(navigator.sendBeacon&&navigator.sendBeacon(URL_COMPTEUR,new Blob([corps],{type:'text/plain'})))return;
+      fetch(URL_COMPTEUR,{method:'POST',body:corps,keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(function(){});
+    }catch(e){}
+  }
+  envoyer({type:'vue',page:location.pathname});
+  document.addEventListener('click',function(ev){
+    var a=ev.target&&ev.target.closest?ev.target.closest('a[href]'):null;
+    if(!a)return;
+    var href=a.getAttribute('href')||'';
+    var clic=null;
+    if(href.indexOf('tel:')===0)clic='telephone';
+    else if(href.indexOf('mailto:')===0)clic='courriel';
+    else if(href.indexOf('play.google.com')!==-1||href.indexOf('apps.apple.com')!==-1)clic='boutique';
+    else if(href.indexOf('google.com/maps')!==-1||href.indexOf('maps.google')!==-1)clic='itineraire';
+    if(clic)envoyer({type:'clic',clic:clic});
+  },true);
+})();
+</script>
 </body>
 </html>
