@@ -457,6 +457,28 @@ CONSENTEMENT_HTML = """<div class="consentement" id="consentement-analytics" rol
     function gtag(){dataLayer.push(arguments);} window.gtag=gtag;
     gtag('js',new Date()); gtag('config','G-VNRCF1794F');
   }
+  // Mesure de la recherche interne (2026-12-23) : événement GA4
+  // view_search_results, envoyé seulement si le consentement Analytics
+  // est accordé. Si le choix n'est pas encore fait, l'événement attend
+  // en file et ne part qu'en cas d'acceptation ; refus = file jetée.
+  window.fpMesurerRecherche=function(terme,nombre,zone){
+    terme=String(terme||'').trim().slice(0,100);
+    if(terme.length<2)return;
+    var evt={search_term:terme};
+    if(typeof nombre==='number'&&isFinite(nombre))evt.nombre_resultats=nombre;
+    if(zone)evt.zone_recherche=String(zone).slice(0,50);
+    var c=null; try{c=localStorage.getItem(CLE);}catch(e){}
+    if(c==='accepte'&&window.gtag){window.gtag('event','view_search_results',evt);return;}
+    if(c==='refuse')return;
+    window.__fpFileRecherches=window.__fpFileRecherches||[];
+    if(window.__fpFileRecherches.length<20)window.__fpFileRecherches.push(evt);
+  };
+  function viderFileRecherches(){
+    if(!window.gtag)return;
+    var file=window.__fpFileRecherches||[];
+    window.__fpFileRecherches=[];
+    file.forEach(function(evt){window.gtag('event','view_search_results',evt);});
+  }
   var modifier=document.getElementById('consentement-modifier');
   if(modifier){modifier.addEventListener('click',function(ev){
     ev.preventDefault();
@@ -465,17 +487,18 @@ CONSENTEMENT_HTML = """<div class="consentement" id="consentement-analytics" rol
   });}
   var choix=null;
   try{choix=localStorage.getItem(CLE);}catch(e){}
-  if(choix==='accepte'){chargerGA();return;}
-  if(choix==='refuse'){return;}
+  if(choix==='accepte'){chargerGA();viderFileRecherches();return;}
+  if(choix==='refuse'){window.__fpFileRecherches=[];return;}
   var b=document.getElementById('consentement-analytics');
   if(!b)return;
   b.hidden=false;
   document.getElementById('consentement-accepter').addEventListener('click',function(){
     try{localStorage.setItem(CLE,'accepte');}catch(e){}
-    b.hidden=true; chargerGA();
+    b.hidden=true; chargerGA(); viderFileRecherches();
   });
   document.getElementById('consentement-refuser').addEventListener('click',function(){
     try{localStorage.setItem(CLE,'refuse');}catch(e){}
+    window.__fpFileRecherches=[];
     b.hidden=true;
   });
 })();
@@ -1565,6 +1588,8 @@ $("passer-entreprise-bouton").addEventListener("click", async () => {
 });
 
 // ---------- réclamation ----------
+let minuteurMesureFiche = null;
+let dernierTermeFiche = "";
 $("recherche-fiche").addEventListener("input", async () => {
   const q = sansAccents($("recherche-fiche").value.trim());
   const liste = $("resultats-fiche");
@@ -1582,6 +1607,14 @@ $("recherche-fiche").addEventListener("input", async () => {
     .filter((f) => sansAccents(displayName(f) + " " + (f["Ville"] || "")
       + " " + (f["Catégorie"] || "")).includes(q))
     .slice(0, 20);
+  const termeBrut = $("recherche-fiche").value.trim();
+  if (minuteurMesureFiche) clearTimeout(minuteurMesureFiche);
+  minuteurMesureFiche = setTimeout(() => {
+    if (termeBrut.length < 2 || termeBrut.toLowerCase() === dernierTermeFiche) return;
+    dernierTermeFiche = termeBrut.toLowerCase();
+    if (window.fpMesurerRecherche)
+      window.fpMesurerRecherche(termeBrut, resultats.length, "compte-reclamer");
+  }, 1200);
   liste.innerHTML = resultats.map((f) => {
     const mienne = mesReclamations.some(
       (r) => r.ficheId === f._id && r.statut === "accordee");
@@ -3303,17 +3336,38 @@ function filtrer(){{
       +(e.note?'<p class="note">'+esc(e.note)+'</p>':'')+'</a>';
   }}).join('');
 }}
+var dernierTermeMesure='', minuteurRecherche=null, zoneRecherche='repertoire';
+function mesurerRecherche(){{
+  var t=q.value.trim(); if(t.length<2)return;
+  var cle=t.toLowerCase()+'|'+vil.value+'|'+catSel;
+  if(cle===dernierTermeMesure)return; dernierTermeMesure=cle;
+  var nb=res.children.length;
+  if(window.fpMesurerRecherche)window.fpMesurerRecherche(t,nb,zoneRecherche);
+  else{{window.__fpFileRecherches=window.__fpFileRecherches||[];
+    window.__fpFileRecherches.push({{search_term:t.slice(0,100),nombre_resultats:nb,zone_recherche:zoneRecherche}});}}
+  zoneRecherche='repertoire';
+}}
+function programmerMesureRecherche(){{
+  if(minuteurRecherche)clearTimeout(minuteurRecherche);
+  minuteurRecherche=setTimeout(mesurerRecherche,1200);
+}}
 [q,vil].forEach(function(el){{el.addEventListener('input',filtrer);}});
+q.addEventListener('input',programmerMesureRecherche);
+q.addEventListener('keydown',function(ev){{if(ev.key==='Enter'){{
+  if(minuteurRecherche)clearTimeout(minuteurRecherche); mesurerRecherche();}}}});
+vil.addEventListener('change',programmerMesureRecherche);
 document.querySelectorAll('#cats button').forEach(function(b){{b.addEventListener('click',function(){{
   document.querySelectorAll('#cats button').forEach(function(x){{x.classList.remove('actif');}});
-  b.classList.add('actif'); catSel=b.getAttribute('data-cat'); filtrer();
+  b.classList.add('actif'); catSel=b.getAttribute('data-cat'); filtrer(); programmerMesureRecherche();
 }});}});
 var params=new URLSearchParams(location.search);
 var q0=params.get('q'); if(q0) q.value=q0;
 var v0=params.get('v'); if(v0) vil.value=v0;
 var c0=params.get('cat');
 if(c0){{ catSel=c0; document.querySelectorAll('#cats button').forEach(function(x){{ x.classList.toggle('actif', x.getAttribute('data-cat')===c0); }}); }}
+if(params.get('src')==='accueil')zoneRecherche='accueil';
 filtrer();
+if(q0)programmerMesureRecherche();
 </script>"""
     ecrire("repertoire.html", page(
         "Répertoire des francophones | FrancoPhare",
@@ -3648,6 +3702,7 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
 <h1>Commerces et services francophones en Floride</h1>
 <p class="sous">{len(entreprises)} commerces et services où l'on vous accueille en français, autour de vous.</p>
 <form class="hero-recherche" action="/repertoire.html" method="get">
+<input type="hidden" name="src" value="accueil">
 <input type="search" name="q" placeholder="Quoi ? Restaurant, avocat, garage…" aria-label="Quoi">
 <select name="v" aria-label="Où"><option value="">Partout</option>{opts_vil_hero}</select>
 <button class="btn" type="submit">Rechercher</button>

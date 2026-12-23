@@ -102,6 +102,28 @@ document.querySelectorAll('.courriel-masque').forEach(function(a){
     function gtag(){dataLayer.push(arguments);} window.gtag=gtag;
     gtag('js',new Date()); gtag('config','G-VNRCF1794F');
   }
+  // Mesure de la recherche interne (2026-12-23) : événement GA4
+  // view_search_results, envoyé seulement si le consentement Analytics
+  // est accordé. Si le choix n'est pas encore fait, l'événement attend
+  // en file et ne part qu'en cas d'acceptation ; refus = file jetée.
+  window.fpMesurerRecherche=function(terme,nombre,zone){
+    terme=String(terme||'').trim().slice(0,100);
+    if(terme.length<2)return;
+    var evt={search_term:terme};
+    if(typeof nombre==='number'&&isFinite(nombre))evt.nombre_resultats=nombre;
+    if(zone)evt.zone_recherche=String(zone).slice(0,50);
+    var c=null; try{c=localStorage.getItem(CLE);}catch(e){}
+    if(c==='accepte'&&window.gtag){window.gtag('event','view_search_results',evt);return;}
+    if(c==='refuse')return;
+    window.__fpFileRecherches=window.__fpFileRecherches||[];
+    if(window.__fpFileRecherches.length<20)window.__fpFileRecherches.push(evt);
+  };
+  function viderFileRecherches(){
+    if(!window.gtag)return;
+    var file=window.__fpFileRecherches||[];
+    window.__fpFileRecherches=[];
+    file.forEach(function(evt){window.gtag('event','view_search_results',evt);});
+  }
   var modifier=document.getElementById('consentement-modifier');
   if(modifier){modifier.addEventListener('click',function(ev){
     ev.preventDefault();
@@ -110,17 +132,18 @@ document.querySelectorAll('.courriel-masque').forEach(function(a){
   });}
   var choix=null;
   try{choix=localStorage.getItem(CLE);}catch(e){}
-  if(choix==='accepte'){chargerGA();return;}
-  if(choix==='refuse'){return;}
+  if(choix==='accepte'){chargerGA();viderFileRecherches();return;}
+  if(choix==='refuse'){window.__fpFileRecherches=[];return;}
   var b=document.getElementById('consentement-analytics');
   if(!b)return;
   b.hidden=false;
   document.getElementById('consentement-accepter').addEventListener('click',function(){
     try{localStorage.setItem(CLE,'accepte');}catch(e){}
-    b.hidden=true; chargerGA();
+    b.hidden=true; chargerGA(); viderFileRecherches();
   });
   document.getElementById('consentement-refuser').addEventListener('click',function(){
     try{localStorage.setItem(CLE,'refuse');}catch(e){}
+    window.__fpFileRecherches=[];
     b.hidden=true;
   });
 })();
