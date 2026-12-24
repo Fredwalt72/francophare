@@ -66,7 +66,7 @@ function filtrer(){
     if(t && (e.n+' '+e.c+' '+e.v+' '+(e.note||'')).toLowerCase().indexOf(t)<0) return false;
     return true;
   });
-  liste.sort(function(a,b){return (b.vf?1:0)-(a.vf?1:0);});
+  liste.sort(function(a,b){var d=(b.pn?1:0)-(a.pn?1:0);return d!==0?d:(b.vf?1:0)-(a.vf?1:0);});
   cpt.textContent=liste.length+' résultat(s)';
   res.innerHTML=liste.map(function(e){
     return '<a class="carte" href="/entreprises/'+e.s+'.html">'

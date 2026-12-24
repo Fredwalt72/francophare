@@ -3100,7 +3100,7 @@ def main():
     for e in entreprises:
         if e["ville"]:
             combos.setdefault((e["categorie"], e["ville"]), []).append(e)
-    combos = {k: sorted(v, key=lambda e: (not e["verifie"], e["nom"]))
+    combos = {k: sorted(v, key=lambda e: (not e["pionnier"], not e["verifie"], e["nom"]))
               for k, v in combos.items() if len(v) >= 3}
     combo_slug = {}
     for (c, v) in combos:
@@ -3205,7 +3205,7 @@ def main():
     # ---------------------------------------------------------- pages catégorie
     for c in categories:
         items = [e for e in entreprises if e["categorie"] == c]
-        items.sort(key=lambda e: (not e["verifie"], e["ville"], e["nom"]))
+        items.sort(key=lambda e: (not e["pionnier"], not e["verifie"], e["ville"], e["nom"]))
         cartes = "".join(carte_entreprise(e) for e in items)
         titre_cat, _ = cat_client(c)
         par_ville = ""
@@ -3235,7 +3235,7 @@ def main():
     # ---------------------------------------------------------- pages ville
     for v in villes:
         items = [e for e in entreprises if e["ville"] == v]
-        items.sort(key=lambda e: (not e["verifie"], e["categorie"], e["nom"]))
+        items.sort(key=lambda e: (not e["pionnier"], not e["verifie"], e["categorie"], e["nom"]))
         cartes = "".join(carte_entreprise(e) for e in items)
         par_service = ""
         if combos_par_ville.get(v):
@@ -3352,7 +3352,7 @@ function filtrer(){{
     if(t && (e.n+' '+e.c+' '+e.v+' '+(e.note||'')).toLowerCase().indexOf(t)<0) return false;
     return true;
   }});
-  liste.sort(function(a,b){{return (b.vf?1:0)-(a.vf?1:0);}});
+  liste.sort(function(a,b){{var d=(b.pn?1:0)-(a.pn?1:0);return d!==0?d:(b.vf?1:0)-(a.vf?1:0);}});
   cpt.textContent=liste.length+' résultat(s)';
   res.innerHTML=liste.map(function(e){{
     return '<a class="carte" href="/entreprises/'+e.s+'.html">'
