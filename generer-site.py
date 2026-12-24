@@ -375,12 +375,6 @@ footer p{margin-top:6px}
 .accueil-plein .carte{background:#fff;color:#20303a;max-width:520px;border-radius:14px;padding:26px 24px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3)}
 .accueil-plein .carte p{font-size:1.05rem;line-height:1.55}
 .accueil-plein .carte button{margin-top:16px;background:var(--petrole);color:#fff;border:0;border-radius:8px;padding:10px 24px;font-size:1rem;cursor:pointer}
-.consentement{position:fixed;left:12px;right:12px;bottom:12px;z-index:70;background:#fff;color:var(--texte);border:1px solid var(--bord);border-radius:12px;box-shadow:0 8px 30px rgba(8,42,54,.28);padding:16px;max-width:640px;margin:0 auto}
-.consentement[hidden]{display:none}
-.consentement p{font-size:.95rem;margin-bottom:12px}
-.consentement .btns{display:flex;gap:10px;flex-wrap:wrap}
-.consentement button{font:inherit;font-weight:700;padding:10px 20px;border-radius:8px;cursor:pointer}
-.consentement .accepter{background:var(--petrole);color:#fff;border:2px solid var(--petrole)}
 .compte-zone{max-width:560px;margin:0 auto}
 .compte-carte{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:22px;margin:16px 0;box-shadow:0 1px 3px rgba(7,65,79,.08)}
 .compte-carte h2{margin-top:0}
@@ -428,7 +422,6 @@ footer p{margin-top:6px}
 .certification-plein .btn{width:100%;border:0;cursor:pointer;text-align:center;margin-top:14px;font-size:1rem}
 .certification-plein .btn.annuler{background:#fff;color:var(--petrole);border:2px solid var(--petrole)}
 .reclamer-lien{margin-top:16px}
-.consentement .refuser{background:#fff;color:var(--petrole);border:2px solid var(--petrole)}
 """
 
 CSS_V = hashlib.md5(CSS.encode("utf-8")).hexdigest()[:8]
@@ -438,76 +431,14 @@ CSS_V = hashlib.md5(CSS.encode("utf-8")).hexdigest()[:8]
 BANDEAU_HTML = ""
 ACCUEIL_HTML = ""
 
-# Consentement mesure d'audience (2026-12-16) : Google Analytics ne se
-# charge qu'après acceptation explicite ; refus possible, choix mémorisé
-# dans le navigateur (localStorage), modifiable via le lien du pied de page.
-CONSENTEMENT_HTML = """<div class="consentement" id="consentement-analytics" role="dialog" aria-label="Consentement à la mesure d'audience" hidden>
-<p><strong>Mesure d'audience.</strong> Nous aimerions mesurer la fréquentation de francophare.com avec Google Analytics pour améliorer le site. Rien n'est chargé sans votre accord, et refuser ne change rien à votre visite. <a href="https://fredwalt72.github.io/politiques-confidentialite/incontournable-floride.html">Politique de confidentialité</a></p>
-<div class="btns"><button type="button" class="accepter" id="consentement-accepter">Accepter</button><button type="button" class="refuser" id="consentement-refuser">Refuser</button></div>
-</div>
-<script>
+# Mesure d'audience sans bandeau (2026-12-24) : Google Analytics et le
+# bandeau de consentement sont retirés. Reste le compteur anonyme en
+# totaux (2026-12-23) : pages vues, clics importants et termes de
+# recherche interne comptés en totaux seulement, sans cookie, sans
+# identifiant, sans adresse IP conservée, sans suivi entre pages.
+COMPTEUR_HTML = """<script>
 (function(){
-  var CLE='fp_consentement_analytics';
-  function chargerGA(){
-    if(window.__fpGA)return; window.__fpGA=true;
-    var s=document.createElement('script'); s.async=true;
-    s.src='https://www.googletagmanager.com/gtag/js?id=G-VNRCF1794F';
-    document.head.appendChild(s);
-    window.dataLayer=window.dataLayer||[];
-    function gtag(){dataLayer.push(arguments);} window.gtag=gtag;
-    gtag('js',new Date()); gtag('config','G-VNRCF1794F');
-  }
-  // Mesure de la recherche interne (2026-12-23) : événement GA4
-  // view_search_results, envoyé seulement si le consentement Analytics
-  // est accordé. Si le choix n'est pas encore fait, l'événement attend
-  // en file et ne part qu'en cas d'acceptation ; refus = file jetée.
-  window.fpMesurerRecherche=function(terme,nombre,zone){
-    terme=String(terme||'').trim().slice(0,100);
-    if(terme.length<2)return;
-    var evt={search_term:terme};
-    if(typeof nombre==='number'&&isFinite(nombre))evt.nombre_resultats=nombre;
-    if(zone)evt.zone_recherche=String(zone).slice(0,50);
-    var c=null; try{c=localStorage.getItem(CLE);}catch(e){}
-    if(c==='accepte'&&window.gtag){window.gtag('event','view_search_results',evt);return;}
-    if(c==='refuse')return;
-    window.__fpFileRecherches=window.__fpFileRecherches||[];
-    if(window.__fpFileRecherches.length<20)window.__fpFileRecherches.push(evt);
-  };
-  function viderFileRecherches(){
-    if(!window.gtag)return;
-    var file=window.__fpFileRecherches||[];
-    window.__fpFileRecherches=[];
-    file.forEach(function(evt){window.gtag('event','view_search_results',evt);});
-  }
-  var modifier=document.getElementById('consentement-modifier');
-  if(modifier){modifier.addEventListener('click',function(ev){
-    ev.preventDefault();
-    try{localStorage.removeItem(CLE);}catch(e){}
-    location.reload();
-  });}
-  var choix=null;
-  try{choix=localStorage.getItem(CLE);}catch(e){}
-  if(choix==='accepte'){chargerGA();viderFileRecherches();return;}
-  if(choix==='refuse'){window.__fpFileRecherches=[];return;}
-  var b=document.getElementById('consentement-analytics');
-  if(!b)return;
-  b.hidden=false;
-  document.getElementById('consentement-accepter').addEventListener('click',function(){
-    try{localStorage.setItem(CLE,'accepte');}catch(e){}
-    b.hidden=true; chargerGA(); viderFileRecherches();
-  });
-  document.getElementById('consentement-refuser').addEventListener('click',function(){
-    try{localStorage.setItem(CLE,'refuse');}catch(e){}
-    window.__fpFileRecherches=[];
-    b.hidden=true;
-  });
-})();
-</script>
-<script>
-// Compteur anonyme en totaux (2026-12-23) : pages vues et clics
-// importants comptés en totaux seulement, sans cookie, sans identifiant,
-// sans suivi entre pages. Indépendant de Google Analytics et du bandeau.
-(function(){
+  try{localStorage.removeItem('fp_consentement_analytics');}catch(e){}
   var URL_COMPTEUR='https://compteur-francophare.fredwalt.workers.dev/compter';
   function envoyer(evt){
     try{
@@ -516,6 +447,16 @@ CONSENTEMENT_HTML = """<div class="consentement" id="consentement-analytics" rol
       fetch(URL_COMPTEUR,{method:'POST',body:corps,keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(function(){});
     }catch(e){}
   }
+  // Recherche interne comptée en totaux dans le compteur anonyme :
+  // terme, zone et nombre de résultats, sans lien avec le visiteur.
+  window.fpMesurerRecherche=function(terme,nombre,zone){
+    terme=String(terme||'').trim().toLowerCase().slice(0,100);
+    if(terme.length<2)return;
+    var evt={type:'recherche',terme:terme};
+    if(typeof nombre==='number'&&isFinite(nombre))evt.nombre=Math.max(0,Math.round(nombre));
+    if(zone)evt.zone=String(zone).slice(0,50);
+    envoyer(evt);
+  };
   envoyer({type:'vue',page:location.pathname});
   document.addEventListener('click',function(ev){
     var a=ev.target&&ev.target.closest?ev.target.closest('a[href]'):null;
@@ -615,8 +556,6 @@ def page(titre, description, contenu, actif="", og_image="", json_ld=None):
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FrancoPhare">
 {og}{json_ld_html(json_ld)}<link rel="stylesheet" href="/styles.css?v={CSS_V}">
-<!-- Google Analytics (GA4) : chargé seulement après consentement,
-     voir CONSENTEMENT_HTML en bas de page (2026-12-16). -->
 </head>
 <body>
 <header class="site"><div class="barre">
@@ -640,7 +579,7 @@ def page(titre, description, contenu, actif="", og_image="", json_ld=None):
 {contenu}
 </main>
 <footer>
-<p><a href="/questions-frequentes.html">Questions fréquentes</a> · <a href="/suppression-compte.html">Supprimer votre compte FrancoPhare</a> · <a href="https://fredwalt72.github.io/politiques-confidentialite/incontournable-floride.html">Politique de confidentialité</a> · <a href="#" id="consentement-modifier">Modifier mon choix de mesure d'audience</a></p>
+<p><a href="/questions-frequentes.html">Questions fréquentes</a> · <a href="/suppression-compte.html">Supprimer votre compte FrancoPhare</a> · <a href="https://fredwalt72.github.io/politiques-confidentialite/incontournable-floride.html">Politique de confidentialité</a></p>
 <p>Une question, un commerce à proposer ? <a href="mailto:{CONTACT}">{CONTACT}</a></p>
 <p>FrancoPhare est une application de <a href="https://fredwalt72.github.io/">Waltzing Technologie</a>, Roberval, Québec, Canada.</p>
 </footer>
@@ -666,7 +605,7 @@ document.querySelectorAll('.courriel-masque').forEach(function(a){{
   }},{{once:true}});
 }});
 </script>
-{CONSENTEMENT_HTML}</body>
+{COMPTEUR_HTML}</body>
 </html>
 """
 
