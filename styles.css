@@ -125,11 +125,6 @@ footer p{margin-top:6px}
 .bandeau-defilant .seg{display:inline-flex;align-items:center;gap:8px;font-size:.92rem;font-weight:600}
 .bandeau-defilant .seg img{width:28px;height:28px;border-radius:6px;object-fit:cover}
 @keyframes defile{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.accueil-plein{position:fixed;inset:0;background:rgba(8,42,54,.74);display:flex;align-items:center;justify-content:center;z-index:60;padding:18px}
-.accueil-plein[hidden]{display:none}
-.accueil-plein .carte{background:#fff;color:#20303a;max-width:520px;border-radius:14px;padding:26px 24px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3)}
-.accueil-plein .carte p{font-size:1.05rem;line-height:1.55}
-.accueil-plein .carte button{margin-top:16px;background:var(--petrole);color:#fff;border:0;border-radius:8px;padding:10px 24px;font-size:1rem;cursor:pointer}
 .compte-zone{max-width:560px;margin:0 auto}
 .compte-carte{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:22px;margin:16px 0;box-shadow:0 1px 3px rgba(7,65,79,.08)}
 .compte-carte h2{margin-top:0}

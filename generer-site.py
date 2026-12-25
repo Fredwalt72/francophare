@@ -370,11 +370,6 @@ footer p{margin-top:6px}
 .bandeau-defilant .seg{display:inline-flex;align-items:center;gap:8px;font-size:.92rem;font-weight:600}
 .bandeau-defilant .seg img{width:28px;height:28px;border-radius:6px;object-fit:cover}
 @keyframes defile{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.accueil-plein{position:fixed;inset:0;background:rgba(8,42,54,.74);display:flex;align-items:center;justify-content:center;z-index:60;padding:18px}
-.accueil-plein[hidden]{display:none}
-.accueil-plein .carte{background:#fff;color:#20303a;max-width:520px;border-radius:14px;padding:26px 24px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3)}
-.accueil-plein .carte p{font-size:1.05rem;line-height:1.55}
-.accueil-plein .carte button{margin-top:16px;background:var(--petrole);color:#fff;border:0;border-radius:8px;padding:10px 24px;font-size:1rem;cursor:pointer}
 .compte-zone{max-width:560px;margin:0 auto}
 .compte-carte{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:22px;margin:16px 0;box-shadow:0 1px 3px rgba(7,65,79,.08)}
 .compte-carte h2{margin-top:0}
@@ -426,10 +421,11 @@ footer p{margin-top:6px}
 
 CSS_V = hashlib.md5(CSS.encode("utf-8")).hexdigest()[:8]
 
-# Bandeau défilant et message d'accueil : alimentés par l'onglet Config du
-# classeur, exactement comme l'application (annexion site <-> app, 2026-12-03).
+# Bandeau défilant : alimenté par l'onglet Config du classeur, exactement
+# comme l'application (annexion site <-> app, 2026-12-03).
+# Message plein écran « Allons-y ! » à l'ouverture : retiré le 2026-12-25
+# sur demande de Frédéric ; ne pas le remettre à la synchro.
 BANDEAU_HTML = ""
-ACCUEIL_HTML = ""
 
 # Mesure d'audience sans bandeau (2026-12-24) : Google Analytics et le
 # bandeau de consentement sont retirés. Reste le compteur anonyme en
@@ -509,26 +505,6 @@ def construire_bandeau(config):
             f'style="animation-duration:{duree}s">{piste}{piste}</div></div>')
 
 
-def construire_accueil(config):
-    """Message d'accueil (MessagePleinEcran) montré à l'entrée de la page
-    d'accueil du site, une fois par session, comme à l'ouverture de l'app."""
-    texte = (config.get("MessagePleinEcran") or "").strip()
-    if not texte:
-        return ""
-    bouton = (config.get("BoutonPleinEcran") or "").strip() or "Entrer"
-    return f"""<div class="accueil-plein" id="accueilPlein" hidden>
-<div class="carte"><p>{ech(texte)}</p>
-<button type="button" id="accueilPleinBtn">{ech(bouton)}</button></div></div>
-<script>
-try{{
-if(!sessionStorage.getItem("fp_accueil_vu")){{
-var a=document.getElementById("accueilPlein");a.hidden=false;
-document.getElementById("accueilPleinBtn").addEventListener("click",function(){{
-a.hidden=true;sessionStorage.setItem("fp_accueil_vu","1");}});
-}}
-}}catch(e){{}}
-</script>"""
-
 
 def page(titre, description, contenu, actif="", og_image="", json_ld=None):
     if not og_image:
@@ -583,7 +559,7 @@ def page(titre, description, contenu, actif="", og_image="", json_ld=None):
 <p>Une question, un commerce à proposer ? <a href="mailto:{CONTACT}">{CONTACT}</a></p>
 <p>FrancoPhare est une application de <a href="https://fredwalt72.github.io/">Waltzing Technologie</a>, Roberval, Québec, Canada.</p>
 </footer>
-{ACCUEIL_HTML}<script>
+<script>
 document.querySelectorAll('.tel-masque').forEach(function(a){{
   a.addEventListener('click',function(ev){{
     ev.preventDefault();
@@ -2985,10 +2961,8 @@ def main():
     _, jrn = lire_onglet("Journaux")
     _, cfg = lire_onglet("Config")
     config = {(r.get("Cle") or "").strip(): (r.get("Valeur") or "") for r in cfg}
-    global BANDEAU_HTML, ACCUEIL_HTML
+    global BANDEAU_HTML
     BANDEAU_HTML = construire_bandeau(config)
-    accueil_html = construire_accueil(config)
-    ACCUEIL_HTML = ""
 
     slugs = Slugs()
     entreprises = []
@@ -3720,7 +3694,6 @@ var EVT={evt_json};
   }}).join('')||'<p class="note">Aucun événement à venir pour le moment.</p>';
 }})();
 </script>"""
-    ACCUEIL_HTML = accueil_html
     ld_accueil = {
         "@context": "https://schema.org",
         "@graph": [
@@ -3736,7 +3709,6 @@ var EVT={evt_json};
         "FrancoPhare — Commerces et services francophones en Floride",
         f"FrancoPhare : {len(entreprises)} commerces et services francophones en Floride où l'on vous accueille en français. Carte, événements, immobilier, météo, groupes et journaux.",
         contenu, actif="accueil", json_ld=ld_accueil))
-    ACCUEIL_HTML = ""
 
     # ---------------------------------------------------------- questions fréquentes
     # Réponses vérifiées contre l'app et les données du classeur ; les

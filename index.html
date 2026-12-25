@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "FrancoPhare", "url": "https://francophare.com/", "inLanguage": "fr", "description": "Commerces et services francophones en Floride : répertoire, carte, événements, immobilier et transport."}, {"@type": "Organization", "name": "FrancoPhare", "url": "https://francophare.com/", "logo": "https://francophare.com/logo.png", "email": "contact@francophare.com", "sameAs": ["https://www.facebook.com/1511412032058088", "https://play.google.com/store/apps/details?id=com.waltzingtech.francophare", "https://apps.apple.com/ca/app/francophare/id6844812009"]}]}</script>
-<link rel="stylesheet" href="/styles.css?v=f944be27">
+<link rel="stylesheet" href="/styles.css?v=32859c12">
 </head>
 <body>
 <header class="site"><div class="barre">
@@ -101,22 +101,7 @@ var EVT=[{"nom": "Soirée lumières de Noël en bateau privé — Baymingo", "li
 <p>Une question, un commerce à proposer ? <a href="mailto:contact@francophare.com">contact@francophare.com</a></p>
 <p>FrancoPhare est une application de <a href="https://fredwalt72.github.io/">Waltzing Technologie</a>, Roberval, Québec, Canada.</p>
 </footer>
-<div class="accueil-plein" id="accueilPlein" hidden>
-<div class="carte"><p>Commerçants francophones de Floride, à vous de jouer ! 🏪
-
-Réclamez gratuitement votre fiche dans le Répertoire et devenez membre Pionnier : les commerces qui se joignent dès le lancement seront mis en valeur dans FrancoPhare et bénéficieront des avantages réservés aux membres pionniers, des avantages qu’ils garderont pour toujours.
-
-L’offre membre Pionnier est pour un temps limité — trouvez votre commerce dans le Répertoire, touchez « Réclamer cette fiche » et suivez les étapes.</p>
-<button type="button" id="accueilPleinBtn">Allons-y !</button></div></div>
 <script>
-try{
-if(!sessionStorage.getItem("fp_accueil_vu")){
-var a=document.getElementById("accueilPlein");a.hidden=false;
-document.getElementById("accueilPleinBtn").addEventListener("click",function(){
-a.hidden=true;sessionStorage.setItem("fp_accueil_vu","1");});
-}
-}catch(e){}
-</script><script>
 document.querySelectorAll('.tel-masque').forEach(function(a){
   a.addEventListener('click',function(ev){
     ev.preventDefault();
