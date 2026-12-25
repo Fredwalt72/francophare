@@ -311,7 +311,9 @@ text-decoration:none;color:inherit;display:block}
 .carte .ville{color:var(--muted);font-size:.95rem}
 .carte .note{font-size:.95rem;margin-top:6px}
 .carte img{width:100%;height:150px;object-fit:contain;background:#fff;border-radius:8px;margin-bottom:10px}
-.hero-photo{position:relative;border-radius:12px;overflow:hidden;margin:6px 0 4px;min-height:480px;display:flex}
+.hero-photo{position:relative;border-radius:12px;overflow:hidden;margin:6px 0 4px;min-height:340px;display:flex}
+.liens-discrets{text-align:center;color:var(--muted);font-size:.9rem;margin:14px 0 0}
+.liens-discrets a{color:var(--petrole);font-weight:600}
 .hero-photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero-texte{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px 16px;background:linear-gradient(rgba(6,54,66,.05),rgba(6,54,66,.45));color:#fff}
 .hero-texte h1{color:#fff;font-size:2rem;margin:0 0 8px;text-shadow:0 2px 10px rgba(0,0,0,.5)}
@@ -324,12 +326,21 @@ text-decoration:none;color:inherit;display:block}
 .hero-chips a{background:#fff;color:var(--petrole-fonce);text-decoration:none;font-weight:600;padding:8px 13px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .hero-chips a .n{background:var(--petrole);color:#fff;border-radius:999px;padding:1px 8px;margin-left:5px;font-size:.85em}
 .grille-app{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-@media (max-width:640px){.tuile-app{padding:10px 4px}.tuile-app .ic{width:42px;height:42px;font-size:21px}.tuile-app .lb{font-size:.8rem}}
+@media (max-width:640px){.grille-app{grid-template-columns:repeat(3,1fr);gap:8px}.tuile-app{padding:10px 2px;min-width:0}.tuile-app .ic{width:42px;height:42px;font-size:21px}.tuile-app .lb{font-size:.8rem}.hero-texte h1{font-size:1.45rem}}
 .defile{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
 .defile .carte{flex:0 0 270px;scroll-snap-align:start}
 .tuile-app{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:16px 8px;text-align:center;text-decoration:none;color:var(--texte);display:block;box-shadow:0 1px 3px rgba(7,65,79,.08)}
 .tuile-app .ic{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;background:#E1EEF0;font-size:26px;margin:0 auto 6px}
 .tuile-app .lb{font-weight:600;font-size:.95rem}
+/* Répertoire et Carte en évidence à l'accueil (2026-12-25, demande de Frédéric) */
+.grille-principale{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.tuile-principale{border-radius:16px;padding:26px 14px;text-align:center;text-decoration:none;display:block;box-shadow:0 4px 14px rgba(7,65,79,.22)}
+.tuile-principale.repertoire{background:var(--petrole-fonce);color:#fff}
+.tuile-principale.carte-tuile{background:var(--soleil);color:var(--petrole-fonce)}
+.tuile-principale .ic{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:18px;background:rgba(255,255,255,.22);font-size:38px;margin:0 auto 10px}
+.tuile-principale .lb{display:block;font-weight:800;font-size:1.45rem;line-height:1.15}
+.tuile-principale .st{display:block;margin-top:6px;font-size:.95rem;opacity:.92}
+@media (max-width:640px){.grille-principale{gap:10px}.tuile-principale{padding:20px 8px}.tuile-principale .ic{width:60px;height:60px;font-size:32px}.tuile-principale .lb{font-size:1.2rem}.tuile-principale .st{font-size:.82rem}}
 .carte-banniere{display:block;background:var(--petrole);color:#fff;text-decoration:none;border-radius:12px;padding:18px;margin:14px 0 4px}
 .carte-banniere .cb-titre{display:block;font-size:1.25rem;font-weight:800;margin-bottom:4px}
 .carte-banniere .cb-texte{display:block;opacity:.92}
@@ -515,9 +526,18 @@ def page(titre, description, contenu, actif="", og_image="", json_ld=None):
                '<meta property="og:image:height" content="630">\n')
     og += '<meta name="twitter:card" content="summary_large_image">\n'
     boutiques = ""
-    if actif == "accueil":
-        boutiques = (f'<a class="btn" href="{APPSTORE_URL}" rel="noopener" target="_blank">App Store</a>'
-                     f'<a class="btn" href="{PLAY_URL}" rel="noopener" target="_blank">Google Play</a>')
+    # Accueil épuré (2026-12-25, « trop d'encombrement ») : ni bandeau
+    # défilant ni bandeau app en haut de l'accueil ; les liens boutiques
+    # et Facebook vivent en une ligne discrète dans le contenu d'accueil.
+    # Les autres pages gardent les deux bandeaux.
+    bandeaux = ""
+    if actif != "accueil":
+        bandeaux = (f'{BANDEAU_HTML}<div class="bandeau-app"><div class="int">'
+                    f"<p><strong>Disponible sur l'App Store et Google Play.</strong> "
+                    f"Créez votre compte sur le site ou dans l'application "
+                    f"FrancoPhare : c'est le même compte.</p>"
+                    f'<div class="btns">{boutiques}<a class="btn" href="{FB_URL}">'
+                    f"Suivre FrancoPhare sur Facebook</a></div></div></div>")
     return f"""<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -547,10 +567,7 @@ def page(titre, description, contenu, actif="", og_image="", json_ld=None):
 <a href="/journaux.html" class="{'actif' if actif=='journaux' else ''}">Journaux</a>
 <a href="/compte.html" class="{'actif' if actif=='compte' else ''}">Compte</a>
 </nav></div></header>
-{BANDEAU_HTML}<div class="bandeau-app"><div class="int">
-<p><strong>Disponible sur l'App Store et Google Play.</strong> Créez votre compte sur le site ou dans l'application FrancoPhare : c'est le même compte.</p>
-<div class="btns">{boutiques}<a class="btn" href="{FB_URL}">Suivre FrancoPhare sur Facebook</a></div>
-</div></div>
+{bandeaux}
 <main>
 {contenu}
 </main>
@@ -3630,10 +3647,7 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
         "label": date_fr(e["debut"].strftime("%d/%m/%Y")) + (
             " au " + date_fr(e["fin"].strftime("%d/%m/%Y")) if e["fin"] != e["debut"] else ""),
     } for e in evenements], ensure_ascii=False)
-    url_meteo_fll = ("https://api.open-meteo.com/v1/forecast?latitude=26.1224&longitude=-80.1373"
-                     "&current=temperature_2m,weather_code"
-                     "&daily=temperature_2m_max,temperature_2m_min"
-                     "&timezone=America%2FNew_York&forecast_days=1")
+    # Météo retirée de l'accueil le 2026-12-25 (demande de Frédéric) ; page et menu gardés.
     opts_vil_hero = "".join(f'<option value="{ech(v)}">{ech(v)}</option>' for v in villes)
     nb_epingles = len(points)
     contenu = f"""<div class="hero-photo">
@@ -3643,29 +3657,25 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
 <p class="sous">{len(entreprises)} commerces et services où l'on vous accueille en français, autour de vous.</p>
 <form class="hero-recherche" action="/repertoire.html" method="get">
 <input type="hidden" name="src" value="accueil">
-<input type="search" name="q" placeholder="Quoi ? Restaurant, avocat, garage…" aria-label="Quoi">
+<input type="search" name="q" placeholder="Quoi ?" aria-label="Quoi">
 <select name="v" aria-label="Où"><option value="">Partout</option>{opts_vil_hero}</select>
 <button class="btn" type="submit">Rechercher</button>
 </form>
-<a class="carte-banniere" href="/carte.html">
-<span class="cb-titre">🗺️ La carte des francophones</span>
-<span class="cb-texte">{nb_epingles} entreprises épinglées sur la carte — touchez pour l'ouvrir, avec le filtre par rayon autour de vous.</span>
-<span class="cb-cta">Ouvrir la carte →</span>
-</a>
-<p class="meteo-ligne" id="meteo-accueil"></p>
 </div>
 </div>
 <h2>Parcourir</h2>
+<div class="grille-principale">
+<a class="tuile-principale repertoire" href="/repertoire.html"><span class="ic">💼</span><span class="lb">Répertoire</span><span class="st">{len(entreprises)} commerces et services en français</span></a>
+<a class="tuile-principale carte-tuile" href="/carte.html"><span class="ic">🗺️</span><span class="lb">Carte</span><span class="st">{nb_epingles} entreprises épinglées près de vous</span></a>
+</div>
 <div class="grille-app">
-<a class="tuile-app" href="/repertoire.html"><span class="ic">💼</span><span class="lb">Répertoire</span></a>
-<a class="tuile-app" href="/carte.html"><span class="ic">🗺️</span><span class="lb">Carte</span></a>
 <a class="tuile-app" href="/evenements.html"><span class="ic">🎟️</span><span class="lb">Événements</span></a>
 <a class="tuile-app" href="/immobilier.html"><span class="ic">🏠</span><span class="lb">Immobilier</span></a>
 <a class="tuile-app" href="/groupes.html"><span class="ic">👥</span><span class="lb">Groupes</span></a>
 <a class="tuile-app" href="/journaux.html"><span class="ic">📰</span><span class="lb">Journaux</span></a>
-<a class="tuile-app" href="/meteo.html"><span class="ic">🌤️</span><span class="lb">Météo</span></a>
 <a class="tuile-app" href="/transport.html"><span class="ic">🚗</span><span class="lb">Transport</span></a>
 </div>
+<p class="liens-discrets">Aussi sur <a href="{APPSTORE_URL}" rel="noopener" target="_blank">App Store</a> · <a href="{PLAY_URL}" rel="noopener" target="_blank">Google Play</a> · <a href="{FB_URL}">Facebook</a> — même compte que sur le site.</p>
 <h2>Prochains événements</h2>
 <div class="defile" id="prochains"></div>
 <p><a href="/evenements.html">Tous les événements →</a></p>
@@ -3677,13 +3687,6 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
 </div>
 <script>
 function esc(s){{return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}}
-var LIBM={{0:"Ensoleillé",1:"Plutôt ensoleillé",2:"Partiellement nuageux",3:"Couvert",45:"Brouillard",48:"Brouillard givrant",51:"Bruine légère",53:"Bruine",55:"Bruine forte",61:"Pluie légère",63:"Pluie",65:"Pluie forte",71:"Neige légère",73:"Neige",75:"Neige forte",80:"Averses légères",81:"Averses",82:"Averses violentes",95:"Orage",96:"Orage et grêle",99:"Orage et grêle"}};
-fetch("{url_meteo_fll}").then(function(r){{return r.json();}}).then(function(v){{
-  var el=document.getElementById('meteo-accueil');
-  el.innerHTML='<a href="/meteo.html">🌤️ Fort Lauderdale · '+Math.round(v.current.temperature_2m)+' °C — '+(LIBM[v.current.weather_code]||'')+' · max '+Math.round(v.daily.temperature_2m_max[0])+'°, min '+Math.round(v.daily.temperature_2m_min[0])+'°</a>';
-}}).catch(function(){{
-  document.getElementById('meteo-accueil').innerHTML='';
-}});
 var EVT={evt_json};
 (function(){{
   var zone=document.getElementById('prochains'); if(!zone) return;

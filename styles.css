@@ -66,7 +66,9 @@ text-decoration:none;color:inherit;display:block}
 .carte .ville{color:var(--muted);font-size:.95rem}
 .carte .note{font-size:.95rem;margin-top:6px}
 .carte img{width:100%;height:150px;object-fit:contain;background:#fff;border-radius:8px;margin-bottom:10px}
-.hero-photo{position:relative;border-radius:12px;overflow:hidden;margin:6px 0 4px;min-height:480px;display:flex}
+.hero-photo{position:relative;border-radius:12px;overflow:hidden;margin:6px 0 4px;min-height:340px;display:flex}
+.liens-discrets{text-align:center;color:var(--muted);font-size:.9rem;margin:14px 0 0}
+.liens-discrets a{color:var(--petrole);font-weight:600}
 .hero-photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero-texte{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px 16px;background:linear-gradient(rgba(6,54,66,.05),rgba(6,54,66,.45));color:#fff}
 .hero-texte h1{color:#fff;font-size:2rem;margin:0 0 8px;text-shadow:0 2px 10px rgba(0,0,0,.5)}
@@ -79,12 +81,21 @@ text-decoration:none;color:inherit;display:block}
 .hero-chips a{background:#fff;color:var(--petrole-fonce);text-decoration:none;font-weight:600;padding:8px 13px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .hero-chips a .n{background:var(--petrole);color:#fff;border-radius:999px;padding:1px 8px;margin-left:5px;font-size:.85em}
 .grille-app{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-@media (max-width:640px){.tuile-app{padding:10px 4px}.tuile-app .ic{width:42px;height:42px;font-size:21px}.tuile-app .lb{font-size:.8rem}}
+@media (max-width:640px){.grille-app{grid-template-columns:repeat(3,1fr);gap:8px}.tuile-app{padding:10px 2px;min-width:0}.tuile-app .ic{width:42px;height:42px;font-size:21px}.tuile-app .lb{font-size:.8rem}.hero-texte h1{font-size:1.45rem}}
 .defile{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
 .defile .carte{flex:0 0 270px;scroll-snap-align:start}
 .tuile-app{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:16px 8px;text-align:center;text-decoration:none;color:var(--texte);display:block;box-shadow:0 1px 3px rgba(7,65,79,.08)}
 .tuile-app .ic{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;background:#E1EEF0;font-size:26px;margin:0 auto 6px}
 .tuile-app .lb{font-weight:600;font-size:.95rem}
+/* Répertoire et Carte en évidence à l'accueil (2026-12-25, demande de Frédéric) */
+.grille-principale{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.tuile-principale{border-radius:16px;padding:26px 14px;text-align:center;text-decoration:none;display:block;box-shadow:0 4px 14px rgba(7,65,79,.22)}
+.tuile-principale.repertoire{background:var(--petrole-fonce);color:#fff}
+.tuile-principale.carte-tuile{background:var(--soleil);color:var(--petrole-fonce)}
+.tuile-principale .ic{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:18px;background:rgba(255,255,255,.22);font-size:38px;margin:0 auto 10px}
+.tuile-principale .lb{display:block;font-weight:800;font-size:1.45rem;line-height:1.15}
+.tuile-principale .st{display:block;margin-top:6px;font-size:.95rem;opacity:.92}
+@media (max-width:640px){.grille-principale{gap:10px}.tuile-principale{padding:20px 8px}.tuile-principale .ic{width:60px;height:60px;font-size:32px}.tuile-principale .lb{font-size:1.2rem}.tuile-principale .st{font-size:.82rem}}
 .carte-banniere{display:block;background:var(--petrole);color:#fff;text-decoration:none;border-radius:12px;padding:18px;margin:14px 0 4px}
 .carte-banniere .cb-titre{display:block;font-size:1.25rem;font-weight:800;margin-bottom:4px}
 .carte-banniere .cb-texte{display:block;opacity:.92}
