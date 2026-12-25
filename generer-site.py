@@ -3647,7 +3647,11 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
         "label": date_fr(e["debut"].strftime("%d/%m/%Y")) + (
             " au " + date_fr(e["fin"].strftime("%d/%m/%Y")) if e["fin"] != e["debut"] else ""),
     } for e in evenements], ensure_ascii=False)
-    # Météo retirée de l'accueil le 2026-12-25 (demande de Frédéric) ; page et menu gardés.
+    # Tuile Météo retirée de Parcourir le 2026-12-25 ; ligne météo du hero gardée.
+    url_meteo_fll = ("https://api.open-meteo.com/v1/forecast?latitude=26.1224&longitude=-80.1373"
+                     "&current=temperature_2m,weather_code"
+                     "&daily=temperature_2m_max,temperature_2m_min"
+                     "&timezone=America%2FNew_York&forecast_days=1")
     opts_vil_hero = "".join(f'<option value="{ech(v)}">{ech(v)}</option>' for v in villes)
     nb_epingles = len(points)
     contenu = f"""<div class="hero-photo">
@@ -3661,6 +3665,7 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
 <select name="v" aria-label="Où"><option value="">Partout</option>{opts_vil_hero}</select>
 <button class="btn" type="submit">Rechercher</button>
 </form>
+<p class="meteo-ligne" id="meteo-accueil"></p>
 </div>
 </div>
 <h2>Parcourir</h2>
@@ -3687,6 +3692,13 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
 </div>
 <script>
 function esc(s){{return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}}
+var LIBM={{0:"Ensoleillé",1:"Plutôt ensoleillé",2:"Partiellement nuageux",3:"Couvert",45:"Brouillard",48:"Brouillard givrant",51:"Bruine légère",53:"Bruine",55:"Bruine forte",61:"Pluie légère",63:"Pluie",65:"Pluie forte",71:"Neige légère",73:"Neige",75:"Neige forte",80:"Averses légères",81:"Averses",82:"Averses violentes",95:"Orage",96:"Orage et grêle",99:"Orage et grêle"}};
+fetch("{url_meteo_fll}").then(function(r){{return r.json();}}).then(function(v){{
+  var el=document.getElementById('meteo-accueil');
+  el.innerHTML='<a href="/meteo.html">🌤️ Fort Lauderdale · '+Math.round(v.current.temperature_2m)+' °C — '+(LIBM[v.current.weather_code]||'')+' · max '+Math.round(v.daily.temperature_2m_max[0])+'°, min '+Math.round(v.daily.temperature_2m_min[0])+'°</a>';
+}}).catch(function(){{
+  document.getElementById('meteo-accueil').innerHTML='';
+}});
 var EVT={evt_json};
 (function(){{
   var zone=document.getElementById('prochains'); if(!zone) return;
