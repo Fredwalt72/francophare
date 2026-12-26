@@ -92,6 +92,35 @@ def cat_ville(categorie):
     return CAT_VILLE.get((categorie or "").strip().upper(),
                          ((categorie or "").strip().capitalize(), "francophones"))
 
+# Mots que les gens tapent vraiment dans la recherche, par catégorie
+# (compteur du 2026-12-25 : « restaurant » 44 fois, 0 résultat, parce que
+# la catégorie s'appelle RESTAURATION). La recherche du répertoire cherche
+# aussi dans ces mots, par préfixe de 4-5 lettres.
+MOTS_CLES = {
+    "ANIMAUX": "animal animaux chien chat vétérinaire toilettage",
+    "AUTOMOBILE": "automobile auto garage voiture mécanique pneu",
+    "BEAUTÉ": "beauté coiffeur coiffeuse coiffure salon esthétique ongles spa",
+    "CONSTRUCTION & RÉNOVATION": "construction rénovation entrepreneur plombier plomberie électricien toiture peinture",
+    "DIVERS": "services divers",
+    "ENTRETIEN": "nettoyage entretien ménage piscine pelouse",
+    "HÉBERGEMENT": "hébergement hôtel motel location chambre",
+    "IMMOBILIER": "immobilier courtier agent condo propriété location vente achat",
+    "LOISIRS": "loisirs activités bateau excursion pêche golf",
+    "MAISON": "maison décoration meubles",
+    "MÉDIAS": "média journal radio télévision",
+    "RESTAURATION": "restaurant restaurants resto restauration manger repas cuisine café boulangerie pâtisserie",
+    "SANTÉ": "santé dentiste médecin clinique pharmacie optométriste physiothérapie",
+    "SERVICES FINANCIERS & JURIDIQUES": "assurance avocat comptable notaire hypothèque banque finance financier juridique impôts taxes",
+    "TRANSPORT": "transport location voiture",
+    "TRANSPORTS & VR": "transport véhicule vr remorque roulotte",
+    "VOYAGES": "voyage voyages agence billets croisière",
+}
+
+def mots_cles(categorie):
+    cle = (categorie or "").strip().upper()
+    titre, libelle = cat_client(categorie)
+    return (MOTS_CLES.get(cle, "") + " " + titre + " " + libelle).strip()
+
 def est_francophone(langue):
     """Vrai seulement si la langue française est confirmée dans les données."""
     l = (langue or "").strip().lower()
@@ -3251,6 +3280,7 @@ def main():
     opts_vil = "".join(f'<option value="{ech(v)}">{ech(v)}</option>' for v in villes)
     donnees = [{
         "n": e["nom"], "c": e["categorie"], "v": e["ville"], "s": e["slug"],
+        "m": mots_cles(e["categorie"]),
         "note": e["note"], "img": e["image"], "vf": e["verifie"], "pn": e["pionnier"],
     } for e in entreprises]
     donnees_json = json.dumps(donnees, ensure_ascii=False)
@@ -3274,15 +3304,89 @@ var q=document.getElementById('q'), catSel='',
     cpt=document.getElementById('compteur');
 function esc(s){{return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}}
 function ini(n){{var m=String(n||'').split(/\s+/).filter(function(w){{return /^[A-Za-zÀ-ÿ]/.test(w);}});return ((m[0]?m[0][0]:'F')+(m[1]?m[1][0]:'')).toUpperCase();}}
-function filtrer(){{
-  var t=q.value.trim().toLowerCase();
-  var liste=DONNEES.filter(function(e){{
-    if(catSel && e.c!==catSel) return false;
-    if(vil.value && e.v!==vil.value) return false;
-    if(t && (e.n+' '+e.c+' '+e.v+' '+(e.note||'')).toLowerCase().indexOf(t)<0) return false;
-    return true;
+function norm(s){{return String(s||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');}}
+function mots(s){{return norm(s).split(/[^a-z0-9]+/).filter(function(w){{return w.length>0;}});}}
+// Correspondance par préfixe (idée de Frédéric, 2026-12-26) : les 4-5
+// premières lettres du mot tapé suffisent. « restaurant », « restaurent »
+// et « restauran » rejoignent RESTAURATION ; « coiffeur », « coiffeuse »
+// et « coiffure » se rejoignent. Score : exact 3, préfixe 5 lettres 2,
+// préfixe 4 lettres 1, sinon 0.
+function scoreMot(tape, mot){{
+  if(tape===mot) return 3;
+  if(tape.length>=3 && mot.indexOf(tape)===0) return 2;
+  if(mot.length>=4 && tape.indexOf(mot)===0) return 2;
+  var n=0; while(n<tape.length && n<mot.length && tape[n]===mot[n]) n++;
+  if(n>=5) return 2;
+  if(n>=4 && tape.length>=4 && mot.length>=4) return 1;
+  return 0;
+}}
+function scoresFiche(e, tapes){{
+  var forts=mots(e.n+' '+e.c+' '+(e.m||'')+' '+e.v);
+  var faibles=mots(e.note||'');
+  var noms=mots(e.n);
+  return tapes.map(function(tape){{
+    var meilleur=0;
+    forts.forEach(function(mot){{var s=scoreMot(tape,mot); if(s>meilleur)meilleur=s;}});
+    faibles.forEach(function(mot){{
+      // Description : mot exact 2 points, préfixe 1 point seulement,
+      // pour ne pas battre une correspondance de catégorie
+      // (« assurance maison »).
+      var s=mot===tape?2:(scoreMot(tape,mot)>0?1:0);
+      if(s>meilleur)meilleur=s;
+    }});
+    // Mot exact dans le nom ou la description : la fiche précise
+    // passe avant sa catégorie (« plombier » : Acer Plumbing d'abord).
+    if(meilleur>0 && (noms.indexOf(tape)>=0 || faibles.indexOf(tape)>=0))
+      meilleur+=1;
+    return meilleur;
   }});
-  liste.sort(function(a,b){{var d=(b.pn?1:0)-(a.pn?1:0);return d!==0?d:(b.vf?1:0)-(a.vf?1:0);}});
+}}
+function filtrer(){{
+  var tapes=mots(q.value);
+  var liste=[];
+  DONNEES.forEach(function(e){{
+    if(catSel && e.c!==catSel) return;
+    if(vil.value && e.v!==vil.value) return;
+    if(!tapes.length){{liste.push({{e:e,total:0,trouves:0,scores:[]}}); return;}}
+    var scores=scoresFiche(e,tapes);
+    if(scores.some(function(s){{return s>0;}}))
+      liste.push({{e:e,total:0,trouves:0,scores:scores}});
+  }});
+  // Un préfixe de 4 lettres (score 1) ne compte que si aucun mot tapé
+  // ne trouve mieux ailleurs : « renofix » ne doit pas sortir toutes
+  // les fiches « rénovation », mais « hallendale » doit trouver
+  // Hallandale.
+  tapes.forEach(function(tape,i){{
+    var max=0;
+    liste.forEach(function(x){{if(x.scores[i]>max)max=x.scores[i];}});
+    if(max>=2) liste.forEach(function(x){{if(x.scores[i]===1)x.scores[i]=0;}});
+  }});
+  liste=liste.filter(function(x){{
+    if(!tapes.length) return true;
+    x.trouves=x.scores.filter(function(s){{return s>0;}}).length;
+    // Le premier mot tapé pèse double (« assurance maison » :
+    // les assurances avant les maisons).
+    x.total=x.scores.reduce(function(a,s,i){{return a+s*(i===0?2:1);}},0);
+    return x.trouves>0;
+  }});
+  // Si des fiches correspondent à tous les mots tapés au moins aussi
+  // bien que les partielles, on ne garde qu'elles ; sinon on montre
+  // tout, classé par score.
+  if(tapes.length>1){{
+    var completes=liste.filter(function(x){{return x.trouves===tapes.length;}});
+    var partielles=liste.filter(function(x){{return x.trouves<tapes.length;}});
+    if(completes.length && partielles.length){{
+      var mc=Math.max.apply(null,completes.map(function(x){{return x.total;}}));
+      var mp=Math.max.apply(null,partielles.map(function(x){{return x.total;}}));
+      if(mc>=mp) liste=completes;
+    }} else if(completes.length) liste=completes;
+  }}
+  liste.sort(function(a,b){{
+    if(b.total!==a.total) return b.total-a.total;
+    if(b.trouves!==a.trouves) return b.trouves-a.trouves;
+    var d=(b.e.pn?1:0)-(a.e.pn?1:0); return d!==0?d:(b.e.vf?1:0)-(a.e.vf?1:0);
+  }});
+  liste=liste.map(function(x){{return x.e;}});
   cpt.textContent=liste.length+' résultat(s)';
   res.innerHTML=liste.map(function(e){{
     return '<a class="carte" href="/entreprises/'+e.s+'.html">'
