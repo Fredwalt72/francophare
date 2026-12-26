@@ -379,7 +379,7 @@ text-decoration:none;color:inherit;display:block}
 padding:4px 10px 4px 7px;border-radius:20px;margin-left:6px;vertical-align:middle;line-height:1}
 .badge.verifie{background:#2e7d32}
 .badge.pionnier{background:#E8A33D;color:#3a2703}
-.badge.pionnier img{width:14px;height:14px;flex:none;display:block;border-radius:50%;box-shadow:0 0 0 1.5px #fff}
+.badge.pionnier img{width:16px;height:16px;flex:none;display:block;margin:0;border-radius:50%;box-shadow:0 0 0 1.5px #fff}
 .fiche{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:22px}
 .fiche .cat{color:var(--soleil);font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.4px}
 .fiche h1{margin-top:4px}
