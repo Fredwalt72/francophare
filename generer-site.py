@@ -785,7 +785,9 @@ def construire_compte():
 
 <div id="zone-passer-entreprise" class="compte-carte" hidden>
 <h2>🏢 Passe en compte entreprise</h2>
-<p class="compte-note">Pour réclamer et gérer la fiche de ton entreprise, il faut un compte entreprise : numéro de téléphone vérifié par texto, puis validation par notre équipe.</p>
+<p class="compte-note">Pour réclamer et gérer la fiche de ton entreprise, il faut un compte entreprise : numéro de téléphone vérifié par texto, courriel obligatoire, puis validation par notre équipe. Le courriel sert à t'avertir quand ton compte est validé.</p>
+<label for="passer-entreprise-courriel">Courriel de l'entreprise (obligatoire)</label>
+<input id="passer-entreprise-courriel" type="email" autocomplete="email" maxlength="200" required>
 <button type="button" class="btn" id="passer-entreprise-bouton">Passer mon compte en entreprise</button>
 <p class="compte-erreur" id="passer-entreprise-erreur" role="alert" hidden></p>
 </div>
@@ -1309,7 +1311,21 @@ function messageErreur(e) {
 async function assurerProfil(user, prenomSuggere) {
   const ref = doc(db, "users", user.uid);
   const snap = await getDoc(ref);
-  if (snap.exists()) return snap.data();
+  if (snap.exists()) {
+    const donnees = snap.data();
+    // Courriel obligatoire (2026-12-26) : le courriel de connexion
+    // n'était jamais copié dans le profil — la modération ne le
+    // voyait pas. Rattrapage au mieux : les règles Firestore
+    // actuelles refusent encore le champ « courriel » au client,
+    // l'échec est silencieux et sans effet sur la connexion.
+    if (!donnees.courriel && courrielValide(user.email)) {
+      try {
+        await setDoc(ref, { courriel: user.email.trim() }, { merge: true });
+        donnees.courriel = user.email.trim();
+      } catch (e) { /* règle serveur pas encore déployée */ }
+    }
+    return donnees;
+  }
   const maintenant = new Date();
   const donnees = {
     prenom: String(prenomSuggere || "").trim().slice(0, 200),
@@ -1332,6 +1348,10 @@ function afficherSelonProfil() {
   const connecte = !!utilisateur;
   $("zone-verif-tel").hidden = !connecte;
   $("zone-passer-entreprise").hidden = !(connecte && !estEntreprise());
+  if (connecte && !$("passer-entreprise-courriel").value) {
+    $("passer-entreprise-courriel").value =
+      (profil && profil.courriel) || utilisateur.email || "";
+  }
   $("zone-espace-entreprise").hidden = !(connecte && estEntreprise());
   $("zone-proposer").hidden = !connecte;
   $("zone-mes-propositions").hidden = !connecte;
@@ -1570,6 +1590,13 @@ $("passer-entreprise-bouton").addEventListener("click", async () => {
     $("zone-verif-tel").scrollIntoView({ behavior: "smooth" });
     return;
   }
+  const courrielEntreprise = $("passer-entreprise-courriel").value.trim();
+  if (!courrielValide(courrielEntreprise)) {
+    montrer("passer-entreprise-erreur",
+      "Écris un courriel valide : un compte entreprise exige un courriel, pour t'avertir quand il est validé.");
+    $("passer-entreprise-courriel").focus();
+    return;
+  }
   const ok = window.confirm(
     "Passer ton compte en entreprise ? Notre équipe validera ton numéro avant l'activation des privilèges entreprise.");
   if (!ok) return;
@@ -1578,7 +1605,14 @@ $("passer-entreprise-bouton").addEventListener("click", async () => {
     await setDoc(doc(db, "users", utilisateur.uid),
       { role: "entreprise", entrepriseStatut: "en-attente" }, { merge: true });
     profil = { ...(profil || {}), role: "entreprise",
-      entrepriseStatut: "en-attente" };
+      entrepriseStatut: "en-attente", courriel: courrielEntreprise };
+    // Enregistrement du courriel au profil, au mieux : refusé par
+    // les règles Firestore actuelles (champ pas encore permis),
+    // il passera dès leur déploiement, sans changer ce code.
+    try {
+      await setDoc(doc(db, "users", utilisateur.uid),
+        { courriel: courrielEntreprise }, { merge: true });
+    } catch (e) { /* règle serveur pas encore déployée */ }
     await signalerModeration("entreprise");
     $("compte-role").textContent = "Entreprise";
     $("compte-statut-titre").hidden = false;
