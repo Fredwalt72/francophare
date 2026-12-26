@@ -457,7 +457,8 @@ footer p{margin-top:6px}
 .certification-plein h2{margin-top:0}
 .certification-plein .btn{width:100%;border:0;cursor:pointer;text-align:center;margin-top:14px;font-size:1rem}
 .certification-plein .btn.annuler{background:#fff;color:var(--petrole);border:2px solid var(--petrole)}
-.reclamer-lien{margin-top:16px}
+.reclamer-bouton{display:block;margin-top:16px;background:var(--soleil);color:#20303a;font-weight:800;font-size:1.05rem;text-align:center;text-decoration:none;padding:16px 18px;border-radius:12px}
+.reclamer-bouton:hover,.reclamer-bouton:focus-visible{filter:brightness(1.05)}
 """
 
 CSS_V = hashlib.md5(CSS.encode("utf-8")).hexdigest()[:8]
@@ -3158,8 +3159,8 @@ def main():
 {img}{desc}
 <dl>{''.join(lignes)}</dl>
 <div class="actions">{liens_entreprise(e)}</div>
+<a class="reclamer-bouton" href="/compte.html?fiche={ech(e['fiche_id'])}">C'est la fiche de votre entreprise ? Réclamez-la</a>
 {galerie}
-<p class="reclamer-lien">C'est votre entreprise ? <a href="/compte.html?fiche={ech(e['fiche_id'])}">Réclamer cette fiche</a> pour la compléter ou la corriger.</p>
 </div>"""
         ecrire(f"entreprises/{e['slug']}.html",
               page(titre, meta, contenu, og_image=e["image"], json_ld=ld_fiche))

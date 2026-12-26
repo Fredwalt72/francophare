@@ -183,4 +183,5 @@ footer p{margin-top:6px}
 .certification-plein h2{margin-top:0}
 .certification-plein .btn{width:100%;border:0;cursor:pointer;text-align:center;margin-top:14px;font-size:1rem}
 .certification-plein .btn.annuler{background:#fff;color:var(--petrole);border:2px solid var(--petrole)}
-.reclamer-lien{margin-top:16px}
+.reclamer-bouton{display:block;margin-top:16px;background:var(--soleil);color:#20303a;font-weight:800;font-size:1.05rem;text-align:center;text-decoration:none;padding:16px 18px;border-radius:12px}
+.reclamer-bouton:hover,.reclamer-bouton:focus-visible{filter:brightness(1.05)}
