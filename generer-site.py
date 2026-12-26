@@ -354,13 +354,14 @@ text-decoration:none;color:inherit;display:block}
 .hero-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
 .hero-chips a{background:#fff;color:var(--petrole-fonce);text-decoration:none;font-weight:600;padding:8px 13px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .hero-chips a .n{background:var(--petrole);color:#fff;border-radius:999px;padding:1px 8px;margin-left:5px;font-size:.85em}
-.grille-app{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-@media (max-width:640px){.grille-app{grid-template-columns:repeat(3,1fr);gap:8px}.tuile-app{padding:10px 2px;min-width:0}.tuile-app .ic{width:42px;height:42px;font-size:21px}.tuile-app .lb{font-size:.8rem}.hero-texte h1{font-size:1.45rem}}
+.grille-app{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media (max-width:640px){.grille-app{gap:6px}.tuile-app{padding:10px 1px;min-width:0}.tuile-app .ic{width:38px;height:38px;font-size:19px;border-radius:11px}.tuile-app .lb{font-size:clamp(.56rem,2.7vw,.68rem);letter-spacing:-.03em}.hero-texte h1{font-size:1.45rem}}
+@media (max-width:360px){.tuile-app .ic{width:34px;height:34px;font-size:17px}}
 .defile{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
 .defile .carte{flex:0 0 270px;scroll-snap-align:start}
-.tuile-app{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:16px 8px;text-align:center;text-decoration:none;color:var(--texte);display:block;box-shadow:0 1px 3px rgba(7,65,79,.08)}
-.tuile-app .ic{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;background:#E1EEF0;font-size:26px;margin:0 auto 6px}
-.tuile-app .lb{font-weight:600;font-size:.95rem}
+.tuile-app{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:12px 4px;text-align:center;text-decoration:none;color:var(--texte);display:block;box-shadow:0 1px 3px rgba(7,65,79,.08);min-width:0}
+.tuile-app .ic{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:#E1EEF0;font-size:22px;margin:0 auto 5px}
+.tuile-app .lb{display:block;font-weight:600;font-size:.9rem;white-space:nowrap}
 /* Répertoire et Carte en évidence à l'accueil (2026-12-25, demande de Frédéric) */
 .grille-principale{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
 .tuile-principale{border-radius:16px;padding:26px 14px;text-align:center;text-decoration:none;display:block;box-shadow:0 4px 14px rgba(7,65,79,.22)}
@@ -3779,10 +3780,10 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
 </div>
 <div class="grille-app">
 <a class="tuile-app" href="/evenements.html"><span class="ic">🎟️</span><span class="lb">Événements</span></a>
+<a class="tuile-app" href="/transport.html"><span class="ic">🚗</span><span class="lb">Transport</span></a>
 <a class="tuile-app" href="/immobilier.html"><span class="ic">🏠</span><span class="lb">Immobilier</span></a>
 <a class="tuile-app" href="/groupes.html"><span class="ic">👥</span><span class="lb">Groupes</span></a>
 <a class="tuile-app" href="/journaux.html"><span class="ic">📰</span><span class="lb">Journaux</span></a>
-<a class="tuile-app" href="/transport.html"><span class="ic">🚗</span><span class="lb">Transport</span></a>
 </div>
 <p class="liens-discrets">Aussi sur <a href="{APPSTORE_URL}" rel="noopener" target="_blank">App Store</a> · <a href="{PLAY_URL}" rel="noopener" target="_blank">Google Play</a> · <a href="{FB_URL}">Facebook</a> — même compte que sur le site.</p>
 <h2>Prochains événements</h2>
