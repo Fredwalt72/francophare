@@ -127,6 +127,15 @@ text-decoration:none;color:var(--petrole);font-weight:600;font-size:.92rem}
 .qr-reponse{margin-bottom:6px}
 .qr-liens{margin-bottom:14px}
 #carte{height:70vh;min-height:420px;border-radius:12px;border:1px solid var(--bord);z-index:0}
+.epingle{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);box-sizing:border-box;position:relative}
+.epingle::after{content:"";position:absolute;top:50%;left:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#fff}
+.epingle.verifiee{background:#2e9e4f}
+.epingle.autre{background:#0A5C6E}
+.legende-carte{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;font-size:.92rem;color:var(--texte)}
+.legende-carte span{display:inline-flex;align-items:center;gap:7px}
+.legende-carte .pastille{width:16px;height:16px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4);box-sizing:border-box;flex:none}
+.legende-carte .pastille.verifiee{background:#2e9e4f}
+.legende-carte .pastille.autre{background:#0A5C6E}
 .evt-date{color:var(--petrole);font-weight:700}
 footer{background:var(--petrole-fonce);color:#fff;padding:28px 16px;text-align:center;font-size:.92rem}
 footer a{color:var(--soleil)}

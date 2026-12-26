@@ -401,6 +401,15 @@ text-decoration:none;color:var(--petrole);font-weight:600;font-size:.92rem}
 .qr-reponse{margin-bottom:6px}
 .qr-liens{margin-bottom:14px}
 #carte{height:70vh;min-height:420px;border-radius:12px;border:1px solid var(--bord);z-index:0}
+.epingle{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);box-sizing:border-box;position:relative}
+.epingle::after{content:"";position:absolute;top:50%;left:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#fff}
+.epingle.verifiee{background:#2e9e4f}
+.epingle.autre{background:#0A5C6E}
+.legende-carte{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;font-size:.92rem;color:var(--texte)}
+.legende-carte span{display:inline-flex;align-items:center;gap:7px}
+.legende-carte .pastille{width:16px;height:16px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4);box-sizing:border-box;flex:none}
+.legende-carte .pastille.verifiee{background:#2e9e4f}
+.legende-carte .pastille.autre{background:#0A5C6E}
 .evt-date{color:var(--petrole);font-weight:700}
 footer{background:var(--petrole-fonce);color:#fff;padding:28px 16px;text-align:center;font-size:.92rem}
 footer a{color:var(--soleil)}
@@ -3453,9 +3462,11 @@ if(q0)programmerMesureRecherche();
         contenu, actif="repertoire"))
 
     # ---------------------------------------------------------- carte
+    # vérifiées en dernier : dessinées à l'avant sur la carte
     points = [{"n": e["nom"], "c": e["categorie"], "v": e["ville"],
-               "s": e["slug"], "lat": float(e["lat"]), "lng": float(e["lng"])}
-              for e in geo]
+               "s": e["slug"], "lat": float(e["lat"]), "lng": float(e["lng"]),
+               "vf": e["verifie"]}
+              for e in sorted(geo, key=lambda e: e["verifie"])]
     centres_villes = {}
     for e in geo:
         if e["ville"] and e["ville"] not in centres_villes:
@@ -3470,14 +3481,19 @@ if(q0)programmerMesureRecherche();
 <button class="btn" id="geo" type="button">Autour de moi</button>
 </div>
 <p class="compteur" id="compteur-carte"></p>
+<div class="legende-carte"><span><i class="pastille verifiee"></i>Entreprise vérifiée</span><span><i class="pastille autre"></i>Autre entreprise</span></div>
 <div id="carte"></div>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
 <script>
 var POINTS = {json.dumps(points, ensure_ascii=False)};
 var VILLES = {json.dumps(centres_villes, ensure_ascii=False)};
-var carte = L.map('carte').setView([26.1, -80.15], 9);
-L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}}).addTo(carte);
+var plan = L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}});
+var satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{{z}}/{{y}}/{{x}}', {{maxZoom: 18, attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'}});
+var carte = L.map('carte', {{layers: [plan]}}).setView([26.1, -80.15], 9);
+L.control.layers({{'Plan': plan, 'Satellite': satellite}}, null, {{collapsed: false}}).addTo(carte);
+var iconeVerifiee = L.divIcon({{className: '', html: '<div class="epingle verifiee"></div>', iconSize: [26, 26], iconAnchor: [13, 26], popupAnchor: [0, -24]}});
+var iconeAutre = L.divIcon({{className: '', html: '<div class="epingle autre"></div>', iconSize: [26, 26], iconAnchor: [13, 26], popupAnchor: [0, -24]}});
 var groupe = L.layerGroup().addTo(carte);
 var centre = null;
 function km(a, b, c, d){{var R=6371, p=Math.PI/180;
@@ -3491,8 +3507,11 @@ function afficher(){{
   POINTS.forEach(function(p){{
     if(centre && rayon>0 && km(centre[0], centre[1], p.lat, p.lng)>rayon) return;
     n++;
-    L.marker([p.lat, p.lng]).addTo(groupe).bindPopup(
-      '<strong>'+p.n+'</strong><br>'+p.c+' · '+p.v
+    L.marker([p.lat, p.lng], {{icon: p.vf ? iconeVerifiee : iconeAutre,
+      zIndexOffset: p.vf ? 1000 : 0}}).addTo(groupe).bindPopup(
+      '<strong>'+p.n+'</strong>'
+      +(p.vf ? ' <span class="badge verifie">✓ Vérifié</span>' : '')
+      +'<br>'+p.c+' · '+p.v
       +'<br><a href="/entreprises/'+p.s+'.html">Voir la fiche</a>');
   }});
   document.getElementById('compteur-carte').textContent=n+' entreprise(s) affichée(s)';
