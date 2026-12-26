@@ -375,11 +375,11 @@ text-decoration:none;color:inherit;display:block}
 .carte-banniere .cb-titre{display:block;font-size:1.25rem;font-weight:800;margin-bottom:4px}
 .carte-banniere .cb-texte{display:block;opacity:.92}
 .carte-banniere .cb-cta{display:inline-block;margin-top:10px;background:var(--soleil);color:var(--petrole-fonce);font-weight:700;padding:8px 14px;border-radius:8px}
-.badge{display:inline-block;background:var(--petrole);color:#fff;font-size:.8rem;font-weight:700;
-padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
+.badge{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;background:var(--petrole);color:#fff;font-size:.8rem;font-weight:700;
+padding:3px 10px 3px 8px;border-radius:20px;margin-left:6px;vertical-align:middle;line-height:1.2}
 .badge.verifie{background:#2e7d32}
 .badge.pionnier{background:#E8A33D;color:#3a2703}
-.badge.pionnier img{width:14px;height:14px;vertical-align:-2px;margin-right:3px}
+.badge.pionnier img{width:16px;height:16px;flex:none;border-radius:50%;box-shadow:0 0 0 1.5px #fff}
 .fiche{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:22px}
 .fiche .cat{color:var(--soleil);font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.4px}
 .fiche h1{margin-top:4px}
@@ -409,7 +409,7 @@ footer p{margin-top:6px}
 .bandeau-defilant{background:var(--soleil);color:#20303a;overflow:hidden;white-space:nowrap}
 .bandeau-defilant .piste{display:inline-flex;gap:56px;padding:6px 0;animation:defile 30s linear infinite;will-change:transform}
 .bandeau-defilant .seg{display:inline-flex;align-items:center;gap:8px;font-size:.92rem;font-weight:600}
-.bandeau-defilant .seg img{width:28px;height:28px;border-radius:6px;object-fit:cover}
+.bandeau-defilant .seg img{width:28px;height:28px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1.5px #fff}
 @keyframes defile{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .compte-zone{max-width:560px;margin:0 auto}
 .compte-carte{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:22px;margin:16px 0;box-shadow:0 1px 3px rgba(7,65,79,.08)}
