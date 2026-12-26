@@ -3148,6 +3148,12 @@ def main():
             pass
         if e["site"]:
             ld_fiche["sameAs"] = [site_href(e["site"])]
+        # Bouton de réclamation seulement sur les fiches non réclamées :
+        # dans le classeur, « Vérifié = oui » marque les fiches déjà
+        # réclamées/validées (aucun autre champ de réclamation).
+        bouton_reclamer = "" if e["verifie"] else (
+            f'<a class="reclamer-bouton" href="/compte.html?fiche={ech(e["fiche_id"])}">'
+            "C'est la fiche de votre entreprise ? Réclamez-la</a>\n")
         autres_photos = (e.get("photos") or [])[1:]
         galerie = ("<div class=\"galerie\">" + "".join(
             f'<img src="{ech(u)}" alt="{ech(e["nom"])}" loading="lazy">'
@@ -3159,8 +3165,7 @@ def main():
 {img}{desc}
 <dl>{''.join(lignes)}</dl>
 <div class="actions">{liens_entreprise(e)}</div>
-<a class="reclamer-bouton" href="/compte.html?fiche={ech(e['fiche_id'])}">C'est la fiche de votre entreprise ? Réclamez-la</a>
-{galerie}
+{bouton_reclamer}{galerie}
 </div>"""
         ecrire(f"entreprises/{e['slug']}.html",
               page(titre, meta, contenu, og_image=e["image"], json_ld=ld_fiche))
