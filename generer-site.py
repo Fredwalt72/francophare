@@ -556,11 +556,13 @@ def page(titre, description, contenu, actif="", og_image="", json_ld=None):
                '<meta property="og:image:height" content="630">\n')
     og += '<meta name="twitter:card" content="summary_large_image">\n'
     boutiques = ""
-    # Accueil épuré (2026-12-25, « trop d'encombrement ») : ni bandeau
-    # défilant ni bandeau app en haut de l'accueil ; les liens boutiques
-    # et Facebook vivent en une ligne discrète dans le contenu d'accueil.
+    # Accueil épuré (2026-12-25, « trop d'encombrement ») : pas de bandeau
+    # app en haut de l'accueil ; les liens boutiques et Facebook vivent en
+    # une ligne discrète dans le contenu d'accueil. Correction de Frédéric
+    # le 2026-12-26 : le bandeau défilant, lui, reste sur l'accueil — c'est
+    # le message plein écran à l'ouverture qu'il voulait enlever.
     # Les autres pages gardent les deux bandeaux.
-    bandeaux = ""
+    bandeaux = BANDEAU_HTML
     if actif != "accueil":
         bandeaux = (f'{BANDEAU_HTML}<div class="bandeau-app"><div class="int">'
                     f"<p><strong>Disponible sur l'App Store et Google Play.</strong> "
