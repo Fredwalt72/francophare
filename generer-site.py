@@ -355,7 +355,7 @@ text-decoration:none;color:inherit;display:block}
 .hero-chips a{background:#fff;color:var(--petrole-fonce);text-decoration:none;font-weight:600;padding:8px 13px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .hero-chips a .n{background:var(--petrole);color:#fff;border-radius:999px;padding:1px 8px;margin-left:5px;font-size:.85em}
 .grille-app{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
-@media (max-width:640px){.grille-app{gap:6px}.tuile-app{padding:10px 1px;min-width:0}.tuile-app .ic{width:38px;height:38px;font-size:19px;border-radius:11px}.tuile-app .lb{font-size:clamp(.56rem,2.7vw,.68rem);letter-spacing:-.03em}.hero-texte h1{font-size:1.45rem}}
+@media (max-width:640px){.grille-app{gap:6px}.tuile-app{padding:10px 1px;min-width:0}.tuile-app .ic{width:38px;height:38px;font-size:19px;border-radius:11px}.tuile-app .lb{font-size:clamp(.48rem,2.3vw,.68rem);letter-spacing:-.04em}.hero-texte h1{font-size:1.45rem}}
 @media (max-width:360px){.tuile-app .ic{width:34px;height:34px;font-size:17px}}
 .defile{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
 .defile .carte{flex:0 0 270px;scroll-snap-align:start}
