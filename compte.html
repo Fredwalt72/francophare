@@ -1795,6 +1795,18 @@ function champHtml(def, valeur) {
     saisie = "<textarea id=\"" + id + "\" rows=\"4\""
       + (def.max ? " maxlength=\"" + def.max + "\"" : "") + ">"
       + echapper(valeur || "") + "</textarea>";
+  } else if (def.cle === "telephone" && formType === "entreprise") {
+    // Décision de Frédéric (2026-12-27) : le téléphone du
+    // formulaire entreprise EST le numéro vérifié du compte,
+    // inchangeable. Affiché verrouillé ; valeursFormulaire()
+    // force la même valeur à l'envoi.
+    const telVerifie = (profil && profil.telVerifieLe && profil.tel)
+      ? String(profil.tel) : "";
+    saisie = "<input id=\"" + id + "\" type=\"tel\" value=\""
+      + echapper(telVerifie) + "\" disabled readonly>"
+      + "<p class=\"compte-note\">" + (telVerifie
+        ? "✓ Numéro vérifié de ton compte — il ne peut pas être changé ici."
+        : "Vérifie d’abord ton numéro de téléphone dans la carte « Vérifier mon numéro » ci-dessus : c’est ce numéro vérifié qui partira avec ta proposition.") + "</p>";
   } else {
     saisie = "<input id=\"" + id + "\" type=\"" + (def.type || "text") + "\""
       + (def.max ? " maxlength=\"" + def.max + "\"" : "")
@@ -1846,6 +1858,12 @@ function valeursFormulaire() {
   (CHAMPS_PROPOSITION[formType] || []).forEach((def) => {
     const el = $("prop-" + def.cle);
     let v = el ? el.value : "";
+    // Entreprise : jamais une valeur tapée, toujours le
+    // numéro vérifié du compte (décision du 2026-12-27).
+    if (formType === "entreprise" && def.cle === "telephone") {
+      v = (profil && profil.telVerifieLe && profil.tel)
+        ? String(profil.tel) : "";
+    }
     if (def.selecteur === "date") v = v ? dateISOversJJMMAAAA(v) : "";
     if (def.selecteur === "heure") v = v ? heureVersStockee(v) : "";
     valeurs[def.cle] = v;
@@ -2003,7 +2021,9 @@ function ouvrirFormulaire(type, proposition) {
         : (def.defaut || "");
       if (!propositionEnModification && !v) {
         if (def.cle === "votreNom" || def.cle === "contact") v = prenom;
-        if (def.cle === "telephone") v = (profil && profil.tel) || "";
+        if (def.cle === "telephone") v = (type === "entreprise")
+          ? ((profil && profil.telVerifieLe && profil.tel) ? String(profil.tel) : "")
+          : ((profil && profil.tel) || "");
         if (def.cle === "courriel") v = utilisateur.email || "";
       }
       valeurs[def.cle] = v;
