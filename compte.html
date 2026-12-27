@@ -634,10 +634,6 @@ async function assurerProfil(user, prenomSuggere) {
     pionnier: maintenant.toISOString().slice(0, 10) < "2027-12-01",
   };
   await setDoc(ref, donnees, { merge: true });
-  // Signal « nouveau compte » (2026-12-27, demande de Frédéric) :
-  // aucun renseignement personnel, juste le genre et l'heure, pour
-  // que l'équipe soit avertie et vérifie chaque nouveau compte.
-  signalerModeration("compte");
   return donnees;
 }
 function estEntreprise() { return !!(profil && profil.role === "entreprise"); }
