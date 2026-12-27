@@ -498,7 +498,7 @@ COMPTEUR_HTML = """<script>
   // terme, zone et nombre de résultats, sans lien avec le visiteur.
   window.fpMesurerRecherche=function(terme,nombre,zone){
     terme=String(terme||'').trim().toLowerCase().slice(0,100);
-    if(terme.length<2)return;
+    if(terme.length<3)return;
     var evt={type:'recherche',terme:terme};
     if(typeof nombre==='number'&&isFinite(nombre))evt.nombre=Math.max(0,Math.round(nombre));
     if(zone)evt.zone=String(zone).slice(0,50);
@@ -1629,13 +1629,25 @@ $("passer-entreprise-bouton").addEventListener("click", async () => {
 });
 
 // ---------- réclamation ----------
-let minuteurMesureFiche = null;
+// Même règle que le répertoire : seul le terme final est compté, une
+// fois, à la sortie du champ, au clic sur un résultat ou au départ.
+let termeFicheEnAttente = "";
+let nbFicheEnAttente = 0;
 let dernierTermeFiche = "";
+function mesurerRechercheFiche() {
+  const t = termeFicheEnAttente.trim();
+  if (t.length < 3 || t.toLowerCase() === dernierTermeFiche) return;
+  dernierTermeFiche = t.toLowerCase();
+  if (window.fpMesurerRecherche)
+    window.fpMesurerRecherche(t, nbFicheEnAttente, "compte-reclamer");
+}
+$("recherche-fiche").addEventListener("blur", mesurerRechercheFiche);
+window.addEventListener("pagehide", mesurerRechercheFiche);
 $("recherche-fiche").addEventListener("input", async () => {
   const q = sansAccents($("recherche-fiche").value.trim());
   const liste = $("resultats-fiche");
   montrer("recherche-fiche-erreur", "");
-  if (q.length < 2) { liste.innerHTML = ""; return; }
+  if (q.length < 2) { termeFicheEnAttente = ""; liste.innerHTML = ""; return; }
   let fiches;
   try { fiches = await chargerFiches(); }
   catch (e) {
@@ -1648,14 +1660,8 @@ $("recherche-fiche").addEventListener("input", async () => {
     .filter((f) => sansAccents(displayName(f) + " " + (f["Ville"] || "")
       + " " + (f["Catégorie"] || "")).includes(q))
     .slice(0, 20);
-  const termeBrut = $("recherche-fiche").value.trim();
-  if (minuteurMesureFiche) clearTimeout(minuteurMesureFiche);
-  minuteurMesureFiche = setTimeout(() => {
-    if (termeBrut.length < 2 || termeBrut.toLowerCase() === dernierTermeFiche) return;
-    dernierTermeFiche = termeBrut.toLowerCase();
-    if (window.fpMesurerRecherche)
-      window.fpMesurerRecherche(termeBrut, resultats.length, "compte-reclamer");
-  }, 1200);
+  termeFicheEnAttente = $("recherche-fiche").value.trim();
+  nbFicheEnAttente = resultats.length;
   liste.innerHTML = resultats.map((f) => {
     const mienne = mesReclamations.some(
       (r) => r.ficheId === f._id && r.statut === "accordee");
@@ -1667,6 +1673,7 @@ $("recherche-fiche").addEventListener("input", async () => {
   }).join("") || "<li>Aucune fiche trouvée avec ce nom.</li>";
   liste.querySelectorAll("button[data-fiche]").forEach((b) => {
     b.addEventListener("click", () => {
+      mesurerRechercheFiche();
       const fiche = fiches.find((f) => f._id === b.dataset.fiche);
       if (!fiche) return;
       const mienne = mesReclamations.some(
@@ -3457,10 +3464,16 @@ function filtrer(){{
       +(e.note?'<p class="note">'+esc(e.note)+'</p>':'')+'</a>';
   }}).join('');
 }}
-var dernierTermeMesure='', minuteurRecherche=null, zoneRecherche='repertoire';
+// Comptage des recherches (corrigé le 2026-12-26) : on ne compte que le
+// terme FINAL, une seule fois, quand la personne a fini : Entrée, sortie
+// du champ, clic sur un résultat ou départ de la page. Avant, un délai
+// de 1,2 s comptait chaque pause en cours de frappe (« res », « rest »…),
+// ce qui gonflait le nombre de recherches et de « sans résultat ».
+// La recherche elle-même reste instantanée à l'écran.
+var dernierTermeMesure='', zoneRecherche='repertoire';
 function mesurerRecherche(){{
-  var t=q.value.trim(); if(t.length<2)return;
-  var cle=t.toLowerCase()+'|'+vil.value+'|'+catSel;
+  var t=q.value.trim(); if(t.length<3)return;
+  var cle=t.toLowerCase();
   if(cle===dernierTermeMesure)return; dernierTermeMesure=cle;
   var nb=res.children.length;
   if(window.fpMesurerRecherche)window.fpMesurerRecherche(t,nb,zoneRecherche);
@@ -3468,18 +3481,14 @@ function mesurerRecherche(){{
     window.__fpFileRecherches.push({{search_term:t.slice(0,100),nombre_resultats:nb,zone_recherche:zoneRecherche}});}}
   zoneRecherche='repertoire';
 }}
-function programmerMesureRecherche(){{
-  if(minuteurRecherche)clearTimeout(minuteurRecherche);
-  minuteurRecherche=setTimeout(mesurerRecherche,1200);
-}}
 [q,vil].forEach(function(el){{el.addEventListener('input',filtrer);}});
-q.addEventListener('input',programmerMesureRecherche);
-q.addEventListener('keydown',function(ev){{if(ev.key==='Enter'){{
-  if(minuteurRecherche)clearTimeout(minuteurRecherche); mesurerRecherche();}}}});
-vil.addEventListener('change',programmerMesureRecherche);
+q.addEventListener('keydown',function(ev){{if(ev.key==='Enter')mesurerRecherche();}});
+q.addEventListener('blur',mesurerRecherche);
+res.addEventListener('click',mesurerRecherche,true);
+window.addEventListener('pagehide',mesurerRecherche);
 document.querySelectorAll('#cats button').forEach(function(b){{b.addEventListener('click',function(){{
   document.querySelectorAll('#cats button').forEach(function(x){{x.classList.remove('actif');}});
-  b.classList.add('actif'); catSel=b.getAttribute('data-cat'); filtrer(); programmerMesureRecherche();
+  b.classList.add('actif'); catSel=b.getAttribute('data-cat'); filtrer();
 }});}});
 var params=new URLSearchParams(location.search);
 var q0=params.get('q'); if(q0) q.value=q0;
@@ -3488,7 +3497,8 @@ var c0=params.get('cat');
 if(c0){{ catSel=c0; document.querySelectorAll('#cats button').forEach(function(x){{ x.classList.toggle('actif', x.getAttribute('data-cat')===c0); }}); }}
 if(params.get('src')==='accueil')zoneRecherche='accueil';
 filtrer();
-if(q0)programmerMesureRecherche();
+// Arrivée depuis l'accueil avec un terme : compté une fois, au départ
+// de la page, au clic sur un résultat ou à la sortie du champ.
 </script>"""
     ecrire("repertoire.html", page(
         "Répertoire des francophones | FrancoPhare",

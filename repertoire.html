@@ -148,10 +148,16 @@ function filtrer(){
       +(e.note?'<p class="note">'+esc(e.note)+'</p>':'')+'</a>';
   }).join('');
 }
-var dernierTermeMesure='', minuteurRecherche=null, zoneRecherche='repertoire';
+// Comptage des recherches (corrigé le 2026-12-26) : on ne compte que le
+// terme FINAL, une seule fois, quand la personne a fini : Entrée, sortie
+// du champ, clic sur un résultat ou départ de la page. Avant, un délai
+// de 1,2 s comptait chaque pause en cours de frappe (« res », « rest »…),
+// ce qui gonflait le nombre de recherches et de « sans résultat ».
+// La recherche elle-même reste instantanée à l'écran.
+var dernierTermeMesure='', zoneRecherche='repertoire';
 function mesurerRecherche(){
-  var t=q.value.trim(); if(t.length<2)return;
-  var cle=t.toLowerCase()+'|'+vil.value+'|'+catSel;
+  var t=q.value.trim(); if(t.length<3)return;
+  var cle=t.toLowerCase();
   if(cle===dernierTermeMesure)return; dernierTermeMesure=cle;
   var nb=res.children.length;
   if(window.fpMesurerRecherche)window.fpMesurerRecherche(t,nb,zoneRecherche);
@@ -159,18 +165,14 @@ function mesurerRecherche(){
     window.__fpFileRecherches.push({search_term:t.slice(0,100),nombre_resultats:nb,zone_recherche:zoneRecherche});}
   zoneRecherche='repertoire';
 }
-function programmerMesureRecherche(){
-  if(minuteurRecherche)clearTimeout(minuteurRecherche);
-  minuteurRecherche=setTimeout(mesurerRecherche,1200);
-}
 [q,vil].forEach(function(el){el.addEventListener('input',filtrer);});
-q.addEventListener('input',programmerMesureRecherche);
-q.addEventListener('keydown',function(ev){if(ev.key==='Enter'){
-  if(minuteurRecherche)clearTimeout(minuteurRecherche); mesurerRecherche();}});
-vil.addEventListener('change',programmerMesureRecherche);
+q.addEventListener('keydown',function(ev){if(ev.key==='Enter')mesurerRecherche();});
+q.addEventListener('blur',mesurerRecherche);
+res.addEventListener('click',mesurerRecherche,true);
+window.addEventListener('pagehide',mesurerRecherche);
 document.querySelectorAll('#cats button').forEach(function(b){b.addEventListener('click',function(){
   document.querySelectorAll('#cats button').forEach(function(x){x.classList.remove('actif');});
-  b.classList.add('actif'); catSel=b.getAttribute('data-cat'); filtrer(); programmerMesureRecherche();
+  b.classList.add('actif'); catSel=b.getAttribute('data-cat'); filtrer();
 });});
 var params=new URLSearchParams(location.search);
 var q0=params.get('q'); if(q0) q.value=q0;
@@ -179,7 +181,8 @@ var c0=params.get('cat');
 if(c0){ catSel=c0; document.querySelectorAll('#cats button').forEach(function(x){ x.classList.toggle('actif', x.getAttribute('data-cat')===c0); }); }
 if(params.get('src')==='accueil')zoneRecherche='accueil';
 filtrer();
-if(q0)programmerMesureRecherche();
+// Arrivée depuis l'accueil avec un terme : compté une fois, au départ
+// de la page, au clic sur un résultat ou à la sortie du champ.
 </script>
 </main>
 <footer>
@@ -224,7 +227,7 @@ document.querySelectorAll('.courriel-masque').forEach(function(a){
   // terme, zone et nombre de résultats, sans lien avec le visiteur.
   window.fpMesurerRecherche=function(terme,nombre,zone){
     terme=String(terme||'').trim().toLowerCase().slice(0,100);
-    if(terme.length<2)return;
+    if(terme.length<3)return;
     var evt={type:'recherche',terme:terme};
     if(typeof nombre==='number'&&isFinite(nombre))evt.nombre=Math.max(0,Math.round(nombre));
     if(zone)evt.zone=String(zone).slice(0,50);

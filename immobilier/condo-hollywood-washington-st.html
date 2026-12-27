@@ -83,7 +83,7 @@ document.querySelectorAll('.courriel-masque').forEach(function(a){
   // terme, zone et nombre de résultats, sans lien avec le visiteur.
   window.fpMesurerRecherche=function(terme,nombre,zone){
     terme=String(terme||'').trim().toLowerCase().slice(0,100);
-    if(terme.length<2)return;
+    if(terme.length<3)return;
     var evt={type:'recherche',terme:terme};
     if(typeof nombre==='number'&&isFinite(nombre))evt.nombre=Math.max(0,Math.round(nombre));
     if(zone)evt.zone=String(zone).slice(0,50);
