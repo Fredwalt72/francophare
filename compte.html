@@ -51,6 +51,15 @@
 <p class="compte-erreur" id="compte-erreur-connecte" role="alert" hidden></p>
 </div>
 
+<div id="zone-confirmation-courriel" class="compte-carte" hidden>
+<h2>✉️ Confirme ton courriel</h2>
+<p class="compte-note" id="confirmation-courriel-texte">On t'a envoyé un courriel avec un lien de confirmation. Clique le lien pour confirmer ton adresse. Tant que ce n'est pas fait, tu ne peux pas passer en compte entreprise ni proposer d'événement, de bien ou de transport.</p>
+<button type="button" class="btn" id="confirmation-courriel-renvoyer">Renvoyer le courriel de confirmation</button>
+<button type="button" class="compte-lien" id="confirmation-courriel-verifier">J'ai cliqué le lien, vérifier</button>
+<p class="compte-erreur" id="confirmation-courriel-erreur" role="alert" hidden></p>
+<p class="compte-succes" id="confirmation-courriel-succes" role="status" hidden></p>
+</div>
+
 <div id="zone-verif-tel" class="compte-carte" hidden>
 <h2>📱 Vérifier mon numéro</h2>
 <div id="verif-tel-verifie" hidden>
@@ -260,7 +269,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
-  signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
+  signInWithEmailAndPassword, signOut, sendPasswordResetEmail, sendEmailVerification,
   GoogleAuthProvider, signInWithPopup }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
@@ -648,16 +657,29 @@ function entrepriseValidee() {
   return estEntreprise() && profil.entrepriseStatut === "validee"
     && !!(profil && profil.telVerifieLe);
 }
+// Confirmation du courriel (2026-12-27, demande de Frédéric) :
+// les comptes courriel/mot de passe créés à partir d'aujourd'hui
+// doivent cliquer le lien reçu. Google/Apple confirment déjà.
+// Les comptes d'avant le 2026-12-27 ne sont pas bloqués après coup.
+function courrielAConfirmer() {
+  if (!utilisateur || utilisateur.emailVerified) return false;
+  const fournisseurs = (utilisateur.providerData || []).map((f) => f.providerId);
+  if (!fournisseurs.includes("password")) return false;
+  const cree = String((profil && profil.cree) || "");
+  return cree >= "2026-12-27";
+}
 function afficherSelonProfil() {
   const connecte = !!utilisateur;
+  const aConfirmer = courrielAConfirmer();
+  $("zone-confirmation-courriel").hidden = !aConfirmer;
   $("zone-verif-tel").hidden = !connecte;
-  $("zone-passer-entreprise").hidden = !(connecte && !estEntreprise());
+  $("zone-passer-entreprise").hidden = !(connecte && !estEntreprise() && !aConfirmer);
   if (connecte && !$("passer-entreprise-courriel").value) {
     $("passer-entreprise-courriel").value =
       (profil && profil.courriel) || utilisateur.email || "";
   }
   $("zone-espace-entreprise").hidden = !(connecte && estEntreprise());
-  $("zone-proposer").hidden = !connecte;
+  $("zone-proposer").hidden = !(connecte && !aConfirmer);
   $("zone-mes-propositions").hidden = !connecte;
   $("zone-mes-annonces-transport").hidden = !connecte;
   $("zone-inscrire-entreprise").hidden = !(connecte && entrepriseValidee());
@@ -797,9 +819,10 @@ $("form-inscription").addEventListener("submit", async (ev) => {
   occuper("inscription-bouton", true, "Un instant…");
   prenomEnAttente = $("inscription-prenom").value.trim();
   try {
-    await createUserWithEmailAndPassword(auth,
+    const cred = await createUserWithEmailAndPassword(auth,
       $("inscription-courriel").value.trim(), $("inscription-mdp").value);
     $("inscription-mdp").value = "";
+    try { await sendEmailVerification(cred.user); } catch (e) { /* renvoi possible dans Mon compte */ }
   } catch (e) {
     prenomEnAttente = "";
     const code = (e && e.code) || "";
@@ -809,6 +832,31 @@ $("form-inscription").addEventListener("submit", async (ev) => {
         : messageErreur(e));
   } finally {
     occuper("inscription-bouton", false, "Créer mon compte");
+  }
+});
+$("confirmation-courriel-renvoyer").addEventListener("click", async () => {
+  montrer("confirmation-courriel-erreur", ""); montrer("confirmation-courriel-succes", "");
+  if (!utilisateur) return;
+  try {
+    await sendEmailVerification(utilisateur);
+    montrer("confirmation-courriel-succes", "✓ Courriel de confirmation renvoyé. Clique le lien reçu.");
+  } catch (e) {
+    montrer("confirmation-courriel-erreur", messageErreur(e));
+  }
+});
+$("confirmation-courriel-verifier").addEventListener("click", async () => {
+  montrer("confirmation-courriel-erreur", ""); montrer("confirmation-courriel-succes", "");
+  if (!utilisateur) return;
+  try {
+    await utilisateur.reload();
+    if (utilisateur.emailVerified) {
+      afficherSelonProfil();
+    } else {
+      montrer("confirmation-courriel-erreur",
+        "Pas encore confirmé. Clique le lien dans le courriel reçu, puis réessaie.");
+    }
+  } catch (e) {
+    montrer("confirmation-courriel-erreur", messageErreur(e));
   }
 });
 $("compte-deconnexion").addEventListener("click", async () => {
