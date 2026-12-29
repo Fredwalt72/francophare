@@ -807,6 +807,11 @@ def construire_compte():
 <div id="zone-espace-entreprise" class="compte-carte" hidden>
 <h2>🏢 Espace entreprise</h2>
 <p class="compte-note" id="espace-entreprise-statut"></p>
+<div id="zone-fiche-cible" hidden>
+<h3>🔑 Ta fiche est gardée</h3>
+<p class="compte-note" id="fiche-cible-texte"></p>
+<button type="button" class="btn" id="reclamer-fiche-cible" hidden>Réclamer ma fiche</button>
+</div>
 <div id="zone-reclamer" hidden>
 <h3>🔑 Réclamer ma fiche</h3>
 <p class="compte-note">Cherche ton entreprise dans le répertoire, puis prouve qu'elle est à toi : un code de confirmation est envoyé par texto au numéro de la fiche ou par courriel à l'adresse de la fiche. Aucune pièce d'identité n'est demandée.</p>
@@ -1399,6 +1404,18 @@ function afficherSelonProfil() {
     $("verif-tel-confirme").textContent = "Ton numéro est confirmé"
       + (profil.tel ? " : " + masquerNumero(profil.tel) : "") + ".";
   }
+  // Fiche cible gardée dès le départ (2026-12-28) : visible
+  // pendant l'attente, bouton un clic dès la validation.
+  const cibleId = profil && profil.ficheCibleId;
+  $("zone-fiche-cible").hidden = !(connecte && estEntreprise() && cibleId);
+  if (cibleId) {
+    $("fiche-cible-texte").textContent = entrepriseValidee()
+      ? "Ta fiche « " + (profil.ficheCibleNom || "ton entreprise")
+        + " » est déjà choisie : réclame-la en un clic, sans nouvelle recherche."
+      : "Ta fiche « " + (profil.ficheCibleNom || "ton entreprise")
+        + " » est gardée. Dès la validation, tu pourras la réclamer en un clic, sans nouvelle recherche.";
+    $("reclamer-fiche-cible").hidden = !entrepriseValidee();
+  }
   if (estEntreprise()) {
     if (entrepriseEnAttente()) {
       $("espace-entreprise-statut").textContent =
@@ -1455,9 +1472,38 @@ onAuthStateChanged(auth, async (user) => {
   chargerMesAnnoncesTransport();
   traiterFicheDemandee();
 });
+// Fiche cible (2026-12-28) : gardée côté serveur par le Worker
+// dès le premier clic « Réclamer », même avant le passage en
+// entreprise ou pendant l'attente de validation.
+async function enregistrerFicheCible(fiche) {
+  try {
+    const rep = await appelWorker("/fiche-cible", { ficheId: fiche._id });
+    profil = { ...(profil || {}), ficheCibleId: rep.ficheId || fiche._id,
+      ficheCibleNom: rep.nomFiche || displayName(fiche) };
+    afficherSelonProfil();
+  } catch (e) { /* le lien ?fiche= reste un filet */ }
+}
+async function ouvrirFicheCible() {
+  const ficheId = profil && profil.ficheCibleId;
+  if (!ficheId) return;
+  try {
+    const fiches = await chargerFiches();
+    const fiche = fiches.find((f) => f._id === ficheId) || null;
+    if (!fiche) {
+      montrer("compte-demande-fiche",
+        "Cette fiche n'est plus dans le répertoire. Cherche ton entreprise ci-dessous.");
+      return;
+    }
+    choisirFiche(fiche);
+    $("zone-espace-entreprise").scrollIntoView({ behavior: "smooth" });
+  } catch (e) { /* recherche manuelle ci-dessous reste offerte */ }
+}
+$("reclamer-fiche-cible").addEventListener("click", ouvrirFicheCible);
 async function traiterFicheDemandee() {
-  const ficheId = new URLSearchParams(location.search).get("fiche");
-  if (!ficheId || !utilisateur) return;
+  if (!utilisateur) return;
+  const ficheId = new URLSearchParams(location.search).get("fiche")
+    || (profil && profil.ficheCibleId) || "";
+  if (!ficheId) return;
   let fiche = null;
   try {
     const fiches = await chargerFiches();
@@ -1469,14 +1515,18 @@ async function traiterFicheDemandee() {
       "Cette fiche n'est plus dans le répertoire. Cherche ton entreprise ci-dessous.");
     return;
   }
+  // Garder la fiche dès le départ, quel que soit l'état du compte.
+  if (!profil || profil.ficheCibleId !== fiche._id) {
+    await enregistrerFicheCible(fiche);
+  }
   if (!estEntreprise()) {
     montrer("compte-demande-fiche",
-      "Vous êtes le propriétaire de " + nom + " ? Pour réclamer sa fiche, il faut un compte entreprise : vérifie ton numéro, puis passe en compte entreprise ci-dessous.");
+      "Vous êtes le propriétaire de " + nom + " ? Ta fiche est gardée. Pour la réclamer, il faut un compte entreprise : vérifie ton numéro, puis passe en compte entreprise ci-dessous. Après validation, un seul clic suffira.");
     return;
   }
   if (entrepriseEnAttente()) {
     montrer("compte-demande-fiche",
-      "⏳ Validation en cours : ton compte entreprise est en validation. Tu pourras réclamer la fiche de " + nom + " dès la validation.");
+      "⏳ Validation en cours : ta fiche de " + nom + " est gardée. Tu pourras la réclamer en un clic dès la validation, sans nouvelle recherche.");
     return;
   }
   montrer("compte-demande-fiche", "");
@@ -1669,6 +1719,13 @@ $("passer-entreprise-bouton").addEventListener("click", async () => {
         { courriel: courrielEntreprise }, { merge: true });
     } catch (e) { /* règle serveur pas encore déployée */ }
     await signalerModeration("entreprise");
+    // Demande datée côté serveur (2026-12-28) : c'est elle qui
+    // déclenchera le courriel de validation automatique avec le
+    // lien direct vers la fiche gardée. Au mieux, sans bloquer.
+    try {
+      await appelWorker("/entreprise/demande",
+        { ficheId: (profil && profil.ficheCibleId) || "" });
+    } catch (e) { /* le signal de modération est déjà parti */ }
     $("compte-role").textContent = "Entreprise";
     $("compte-statut-titre").hidden = false;
     $("compte-statut").hidden = false;
@@ -1844,6 +1901,7 @@ async function demarrerReclamation(canal) {
   }
 }
 function reclamationAccordee() {
+  $("zone-fiche-cible").hidden = true;
   $("reclamation-titre").textContent = "✅ Fiche réclamée";
   $("reclamation-texte").textContent =
     "Ta propriété de la fiche est confirmée : elle est maintenant rattachée à ton compte entreprise. Tu peux la modifier dans « Mes fiches » ci-dessous.";
