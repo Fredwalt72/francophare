@@ -814,7 +814,7 @@ def construire_compte():
 </div>
 <div id="zone-reclamer" hidden>
 <h3>🔑 Réclamer ma fiche</h3>
-<p class="compte-note">Cherche ton entreprise dans le répertoire, puis prouve qu'elle est à toi : un code de confirmation est envoyé par texto au numéro de la fiche ou par courriel à l'adresse de la fiche. Aucune pièce d'identité n'est demandée.</p>
+<p class="compte-note">Cherche ton entreprise dans le répertoire. Si ton compte entreprise est validé, ta fiche gardée et tes coordonnées correspondent à la fiche, la réclamation se fait sans code supplémentaire. Sinon, un code de confirmation est envoyé par texto au numéro de la fiche ou par courriel à l'adresse de la fiche.</p>
 <label for="recherche-fiche">Nom de ton entreprise</label>
 <input id="recherche-fiche" type="search" placeholder="Rechercher ton entreprise…">
 <ul class="compte-resultats" id="resultats-fiche"></ul>
@@ -1820,6 +1820,20 @@ async function choisirFiche(fiche) {
     const snap = await getDoc(doc(db, "fichesReclamees", fiche._id));
     dejaReclamee = snap.exists();
   } catch (e) { /* le Worker reste le juge */ }
+  // Étape 3 : tentative sans code seulement pour la fiche
+  // gardée d'un compte validé; le Worker revérifie tout et
+  // répond « code-requis » en cas d'écart.
+  if (entrepriseValidee() && profil && profil.ficheCibleId === fiche._id) {
+    $("reclamation-texte").textContent =
+      "Ton compte est validé et ta fiche est déjà choisie : on vérifie la correspondance de tes coordonnées, sans code supplémentaire si elles correspondent." ;
+    $("reclamation-texto").hidden = true;
+    $("reclamation-courriel").hidden = true;
+    $("reclamation-manuelle-bouton").hidden = true;
+    $("reclamation-manuelle-lien").hidden = true;
+    panneau.scrollIntoView({ behavior: "smooth" });
+    const repAuto = await demarrerReclamation("auto");
+    if (!repAuto || repAuto.voie !== "code-requis") return;
+  }
   const canaux = canauxDisponibles(fiche["Téléphone"] || "", fiche["Courriel"] || "");
   if (dejaReclamee) {
     $("reclamation-texte").textContent =
@@ -1832,7 +1846,7 @@ async function choisirFiche(fiche) {
   }
   if (canaux.length > 0) {
     $("reclamation-texte").textContent =
-      "Vous êtes le propriétaire de " + nom + " ? Pour prouver que ce commerce est le tien, on envoie un code de confirmation aux coordonnées qui figurent sur la fiche. Choisis le moyen :";
+      "Vous êtes le propriétaire de " + nom + " ? Tes coordonnées ne correspondent pas encore à la fiche, ou la fiche n'était pas gardée : un code de confirmation aux coordonnées de la fiche est donc requis. Choisis le moyen :";
     $("reclamation-texto").hidden = !canaux.includes("texto");
     if (canaux.includes("texto")) {
       $("reclamation-texto").textContent =
@@ -1869,7 +1883,9 @@ async function demarrerReclamation(canal) {
       courrielFiche: ficheChoisie["Courriel"] || "",
       canal,
     });
-    if (rep.statut === "accordee") {
+    if (rep.voie === "code-requis") {
+      return rep;
+    } else if (rep.statut === "accordee") {
       reclamationAccordee();
     } else if (rep.voie === "texto" || rep.voie === "courriel") {
       canalActif = rep.voie;
@@ -1896,6 +1912,7 @@ async function demarrerReclamation(canal) {
     }
   } catch (e) {
     montrer("reclamation-erreur", messageErreurReclamation(e && e.code));
+    return rep;
   } finally {
     boutons.forEach((id) => { $(id).disabled = false; });
   }
@@ -4078,7 +4095,7 @@ var EVT={evt_json};
          f"Le répertoire compte {len(entreprises)} fiches dans {len(villes)} villes de Floride. Les mieux couvertes sont {principales}. La carte montre toutes les entreprises géolocalisées, avec un filtre par rayon autour de vous.",
          '<a href="/carte.html">La carte des commerces</a> · <a href="/repertoire.html">Le répertoire complet</a>'),
         ("Comment réclamer la fiche de mon entreprise ?",
-         "Créez votre compte sur francophare.com ou dans l'application FrancoPhare, c'est le même compte. Pour réclamer votre fiche, ouvrez-la sur le site ou dans l'application et touchez « Réclamer cette fiche » : un code de confirmation de 6 chiffres est envoyé par texto ou par courriel aux coordonnées inscrites sur la fiche. Une fois la fiche liée à votre compte, vous pouvez corriger vos coordonnées et ajouter vos photos, sur le site comme dans l'application.",
+         "Créez votre compte sur francophare.com ou dans l'application FrancoPhare, c'est le même compte. Pour réclamer votre fiche, ouvrez-la sur le site ou dans l'application et touchez « Réclamer cette fiche » : si votre compte entreprise est validé, votre fiche gardée et vos coordonnées correspondent à la fiche, aucun code supplémentaire n'est demandé; sinon, un code de confirmation de 6 chiffres est envoyé par texto ou par courriel aux coordonnées inscrites sur la fiche. Une fois la fiche liée à votre compte, vous pouvez corriger vos coordonnées et ajouter vos photos, sur le site comme dans l'application.",
          '<a href="/compte.html">Mon compte FrancoPhare</a> · <a href="/repertoire.html">Le répertoire</a>'),
         ("Mon commerce n'est pas dans le répertoire. Comment l'ajouter ?",
          f"Créez votre compte gratuit sur francophare.com ou dans l'application, c'est le même compte, puis proposez votre entreprise, un événement, un bien immobilier ou un transport de véhicule depuis votre compte. Vous pouvez aussi nous écrire à {CONTACT}. L'ajout est gratuit, et notre équipe vérifie chaque proposition avant publication.",
