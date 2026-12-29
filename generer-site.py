@@ -330,7 +330,25 @@ h2{color:var(--petrole);font-size:1.2rem;margin:28px 0 10px}
 .filtres input,.filtres select{font:inherit;padding:10px 12px;border:1px solid var(--bord);
 border-radius:8px;background:#fff;min-width:0}
 .filtres input[type=search]{flex:1;min-width:200px}
+/* Barre de recherche du répertoire bien visible sur téléphone
+   (demande de Frédéric, 2026-12-29) : gros bloc encadré pétrole,
+   champs hauts et lisibles, séparé des catégories en dessous. */
+.recherche-repertoire{background:#fff;border:3px solid var(--petrole);border-radius:16px;
+padding:14px;box-shadow:0 6px 20px rgba(7,66,79,.22);margin:18px 0 22px;gap:12px}
+.recherche-repertoire input[type=search],.recherche-repertoire select{
+font-size:1.15rem;padding:16px 14px;border:2.5px solid var(--petrole);
+border-radius:12px;min-height:60px;color:var(--texte);background:#fff}
+.recherche-repertoire input[type=search]{flex:2 1 260px;font-weight:600}
+.recherche-repertoire input[type=search]::placeholder{color:#3d5459;opacity:1}
+.recherche-repertoire select{flex:1 1 190px;font-weight:700;color:var(--petrole-fonce)}
+.recherche-repertoire input[type=search]:focus,.recherche-repertoire select:focus{
+outline:3px solid var(--soleil);outline-offset:1px}
+@media (max-width:640px){.recherche-repertoire{flex-direction:column}
+.recherche-repertoire input[type=search],.recherche-repertoire select{width:100%;flex:none}}
 .compteur{color:var(--muted);font-size:.95rem;margin:6px 0 14px}
+.info-ville{background:#E1EEF0;border:1px solid var(--petrole);border-radius:12px;padding:12px 16px;margin:6px 0 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.info-ville p{flex:1;min-width:220px;font-weight:700;color:var(--petrole-fonce)}
+.info-ville button{font:inherit;cursor:pointer;border:0}
 .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
 .carte{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:16px 18px;
 text-decoration:none;color:inherit;display:block}
@@ -3501,13 +3519,16 @@ def main():
     donnees_json = json.dumps(donnees, ensure_ascii=False)
     contenu = f"""<h1>Répertoire des francophones</h1>
 <p class="sous-titre">{len(entreprises)} entreprises et services où l'on vous accueille en français.</p>
-<div class="filtres">
+<div class="filtres recherche-repertoire">
 <input type="search" id="q" placeholder="Rechercher un commerce, un service…" aria-label="Rechercher">
 <select id="vil" aria-label="Ville"><option value="">Toutes les villes</option>{opts_vil}</select>
 </div>
 <div class="cats-boutons" id="cats">{boutons_cat}</div>
 <p class="compteur" id="compteur"></p>
+<div class="info-ville" id="info-ville" hidden></div>
 <div class="grille" id="resultats"></div>
+<h2 id="titre-elargie" hidden></h2>
+<div class="grille" id="resultats-elargis"></div>
 <h2>Parcourir par catégorie</h2>
 <div class="pilules">{''.join(f'<a href="/categories/{cat_slug[c]}.html">{ech(c)}</a>' for c in categories)}</div>
 <h2>Parcourir par ville</h2>
@@ -3516,7 +3537,10 @@ def main():
 var DONNEES = {donnees_json};
 var q=document.getElementById('q'), catSel='',
     vil=document.getElementById('vil'), res=document.getElementById('resultats'),
-    cpt=document.getElementById('compteur');
+    cpt=document.getElementById('compteur'),
+    infoVille=document.getElementById('info-ville'),
+    titreElargie=document.getElementById('titre-elargie'),
+    resElargis=document.getElementById('resultats-elargis');
 function esc(s){{return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}}
 function ini(n){{var m=String(n||'').split(/\s+/).filter(function(w){{return /^[A-Za-zÀ-ÿ]/.test(w);}});return ((m[0]?m[0][0]:'F')+(m[1]?m[1][0]:'')).toUpperCase();}}
 function norm(s){{return String(s||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');}}
@@ -3556,12 +3580,15 @@ function scoresFiche(e, tapes){{
     return meilleur;
   }});
 }}
-function filtrer(){{
+// Même recherche, avec ou sans la ville : sert aux résultats dans la
+// ville choisie et à la recherche élargie (partout), pour que les deux
+// nombres soient calculés exactement de la même façon.
+function chercher(villeChoisie){{
   var tapes=mots(q.value);
   var liste=[];
   DONNEES.forEach(function(e){{
     if(catSel && e.c!==catSel) return;
-    if(vil.value && e.v!==vil.value) return;
+    if(villeChoisie && e.v!==villeChoisie) return;
     if(!tapes.length){{liste.push({{e:e,total:0,trouves:0,scores:[]}}); return;}}
     var scores=scoresFiche(e,tapes);
     if(scores.some(function(s){{return s>0;}}))
@@ -3603,16 +3630,46 @@ function filtrer(){{
     d=(b.e.vf?1:0)-(a.e.vf?1:0); if(d!==0) return d;
     return (b.e.ph?1:0)-(a.e.ph?1:0);
   }});
-  liste=liste.map(function(x){{return x.e;}});
+  return liste.map(function(x){{return x.e;}});
+}}
+function carteHTML(e){{
+  return '<a class="carte" href="/entreprises/'+e.s+'.html">'
+    +(e.img?'<img src="'+esc(e.img)+'" alt="" loading="lazy">':'<span class="sans-photo">'+ini(e.n)+'</span>')
+    +'<span class="cat">'+esc(e.c)+'</span>'
+    +'<h3>'+esc(e.n)+(e.vf?' <span class="badge verifie">✓ Vérifié</span>':'')+(e.pn?' <span class="badge pionnier"><img src="/badge-pionnier.png" alt="">Pionnier</span>':'')+'</h3>'
+    +'<p class="ville">'+esc(e.v)+'</p>'
+    +(e.note?'<p class="note">'+esc(e.note)+'</p>':'')+'</a>';
+}}
+function nbResultats(n){{return n+(n>1?' résultats':' résultat');}}
+function filtrer(){{
+  var liste=chercher(vil.value);
   cpt.textContent=liste.length+' résultat(s)';
-  res.innerHTML=liste.map(function(e){{
-    return '<a class="carte" href="/entreprises/'+e.s+'.html">'
-      +(e.img?'<img src="'+esc(e.img)+'" alt="" loading="lazy">':'<span class="sans-photo">'+ini(e.n)+'</span>')
-      +'<span class="cat">'+esc(e.c)+'</span>'
-      +'<h3>'+esc(e.n)+(e.vf?' <span class="badge verifie">✓ Vérifié</span>':'')+(e.pn?' <span class="badge pionnier"><img src="/badge-pionnier.png" alt="">Pionnier</span>':'')+'</h3>'
-      +'<p class="ville">'+esc(e.v)+'</p>'
-      +(e.note?'<p class="note">'+esc(e.note)+'</p>':'')+'</a>';
-  }}).join('');
+  res.innerHTML=liste.map(carteHTML).join('');
+  // Ville choisie (recherche de l'accueil Quoi ? / Où ?, ou filtre du
+  // répertoire) : toujours dire combien de résultats dans cette ville,
+  // même 0 et même s'il y en a quelques-uns, et toujours offrir la
+  // recherche élargie partout (demande de Frédéric, 2026-12-29).
+  // À 0 dans la ville, les résultats de partout s'affichent tout de
+  // suite en dessous ; sinon, le bouton « Voir partout » les montre.
+  if(!vil.value){{
+    infoVille.hidden=true; infoVille.innerHTML='';
+    titreElargie.hidden=true; resElargis.innerHTML='';
+    return;
+  }}
+  var partout=chercher('');
+  infoVille.hidden=false;
+  infoVille.innerHTML='<p>'+nbResultats(liste.length)+' dans cette ville ('+esc(vil.value)+')</p>'
+    +'<button type="button" class="btn" id="voir-partout">Recherche élargie : voir partout ('+nbResultats(partout.length)+')</button>';
+  document.getElementById('voir-partout').addEventListener('click',function(){{
+    vil.value=''; filtrer();
+  }});
+  if(liste.length===0 && partout.length>0){{
+    titreElargie.hidden=false;
+    titreElargie.textContent='Recherche élargie — '+nbResultats(partout.length)+' partout';
+    resElargis.innerHTML=partout.map(carteHTML).join('');
+  }} else {{
+    titreElargie.hidden=true; resElargis.innerHTML='';
+  }}
 }}
 // Comptage des recherches (corrigé le 2026-12-26) : on ne compte que le
 // terme FINAL, une seule fois, quand la personne a fini : Entrée, sortie
