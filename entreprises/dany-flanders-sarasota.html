@@ -91,9 +91,9 @@ document.querySelectorAll('.courriel-masque').forEach(function(a){
     envoyer(evt);
   };
   envoyer({type:'vue',page:location.pathname});
-  // Presence « en ligne » anonyme (2026-12-28) : ping aux 60 s pendant
+  // Presence « en ligne » anonyme (2026-12-28, allégé 2026-12-29) : ping aux 5 minutes pendant
   // que la page est visible, aucun cookie, rien conserve sur l'appareil.
-  setInterval(function(){if(!document.hidden)envoyer({type:'ping'});},60000);
+  setInterval(function(){if(!document.hidden)envoyer({type:'ping'});},300000);
   document.addEventListener('click',function(ev){
     var a=ev.target&&ev.target.closest?ev.target.closest('a[href]'):null;
     if(!a)return;
