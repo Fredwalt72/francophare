@@ -92,34 +92,141 @@ def cat_ville(categorie):
     return CAT_VILLE.get((categorie or "").strip().upper(),
                          ((categorie or "").strip().capitalize(), "francophones"))
 
-# Mots que les gens tapent vraiment dans la recherche, par catégorie
+# Mots que les gens tapent vraiment dans la recherche.
 # (compteur du 2026-12-25 : « restaurant » 44 fois, 0 résultat, parce que
 # la catégorie s'appelle RESTAURATION). La recherche du répertoire cherche
 # aussi dans ces mots, par préfixe de 4-5 lettres.
+#
+# Correction du 2026-12-30 (Frédéric) : les mots de MÉTIER ne vont plus à
+# toute la catégorie. Avant, « assurance » sortait les 45 fiches Services
+# financiers et juridiques (avocats et comptables compris) et Bell & Lyons
+# arrivait 34e. Maintenant : MOTS_CLES ne contient que les mots vrais pour
+# (presque) toutes les fiches de la catégorie, et REGLES_METIER ajoute les
+# mots du vrai métier de chaque fiche, d'après son nom, sa note et son site.
+# Même logique dans l'app (src/lib/business.js, motsClesFiche).
 MOTS_CLES = {
-    "ANIMAUX": "animal animaux chien chat vétérinaire toilettage",
-    "AUTOMOBILE": "automobile auto garage voiture mécanique pneu",
-    "BEAUTÉ": "beauté coiffeur coiffeuse coiffure salon esthétique ongles spa",
-    "CONSTRUCTION & RÉNOVATION": "construction rénovation entrepreneur plombier plomberie électricien toiture peinture",
+    "ANIMAUX": "animal animaux chien chat",
+    "AUTOMOBILE": "automobile auto voiture",
+    "BEAUTÉ": "beauté esthétique",
+    "CONSTRUCTION & RÉNOVATION": "construction rénovation entrepreneur travaux",
     "DIVERS": "services divers",
-    "ENTRETIEN": "nettoyage entretien ménage piscine pelouse",
-    "HÉBERGEMENT": "hébergement hôtel motel location chambre",
-    "IMMOBILIER": "immobilier courtier agent condo propriété location vente achat",
-    "LOISIRS": "loisirs activités bateau excursion pêche golf",
+    "ENTRETIEN": "entretien",
+    "HÉBERGEMENT": "hébergement location chambre séjour",
+    "IMMOBILIER": "immobilier courtier agent condo propriété vente achat maison",
+    "LOISIRS": "loisirs activités",
     "MAISON": "maison décoration meubles",
     "MÉDIAS": "média journal radio télévision",
-    "RESTAURATION": "restaurant restaurants resto restauration manger repas cuisine café boulangerie pâtisserie",
-    "SANTÉ": "santé dentiste médecin clinique pharmacie optométriste physiothérapie",
-    "SERVICES FINANCIERS & JURIDIQUES": "assurance avocat comptable notaire hypothèque banque finance financier juridique impôts taxes",
+    "RESTAURATION": "restaurant restaurants resto restauration manger repas cuisine",
+    "SANTÉ": "santé soins",
+    "SERVICES FINANCIERS & JURIDIQUES": "finance financier juridique services financiers",
     "TRANSPORT": "transport location voiture",
     "TRANSPORTS & VR": "transport véhicule vr remorque roulotte",
     "VOYAGES": "voyage voyages agence billets croisière",
 }
 
-def mots_cles(categorie):
+# (motif cherché dans nom + note + site, sans accents, mots ajoutés)
+REGLES_METIER = [
+    # Services financiers et juridiques
+    (r"insurance|assurance|insure|vitalsurance|sonomad|medicflorid|bell & lyons|intergroupe|yes oui care|place for ins|gallagher|rivard",
+     "assurance assureur courtier assurance habitation"),
+    (r"\blaw\b|avocat|attorney|legal|lawyer|concepcionlaw|avocat-international|francis boyer|galaxy title",
+     "avocat avocats juridique droit"),
+    (r"accounting|\bcpa\b|comptable|fiducial|tax firm|snowbird taxes|taxes de jeu|lbea|preparation d.impots|planification fiscale|galaxy title",
+     "comptable comptabilité impôts taxes fiscalité"),
+    (r"mortgage|hypotheque|hypothecaire|gualandi|stephanie hou",
+     "hypothèque hypothécaire prêt courtier hypothécaire refinancement"),
+    (r"\bbank\b|banque|desjardins|natbank|\brbc\b",
+     "banque bancaire"),
+    (r"notaire|notary", "notaire"),
+    (r"title|titre", "agent de titre immobilier closing"),
+    # Santé
+    (r"dental|dentaire|dentiste|smiles|family dental",
+     "dentiste dentaire dents clinique dentaire"),
+    (r"medical|clinique|clinic|medecin|docteur|\bdr\b|health|wellness|sante",
+     "médecin clinique santé médical"),
+    (r"eye|optometr|vision|lunettes", "optométriste yeux vision lunettes"),
+    (r"physio|physiotherapie", "physiothérapie physio"),
+    (r"chiro", "chiropraticien chiropracteur chiro"),
+    (r"massage", "massage massothérapie"),
+    (r"pharmacie|pharmacy", "pharmacie pharmacien"),
+    (r"acupuncture", "acupuncture"),
+    (r"hypnosis|hypnose|energetique|energy", "hypnose soins énergétiques"),
+    (r"ortho", "orthopédie orthopédique"),
+    # Beauté
+    (r"hair|salon de coiffure|salon paris|salon rouge|coiffure|coiffeur|coiffeuse|divine hair|gauthier salon",
+     "coiffeur coiffeuse coiffure salon cheveux"),
+    (r"manucure|pedicure|ongles|nails|doigts de fee",
+     "ongles manucure pédicure"),
+    (r"spa|wellness|guinot|esthetique|skin",
+     "spa esthétique soins visage"),
+    # Construction et rénovation
+    (r"plumbing|plombier|plomberie", "plombier plomberie"),
+    (r"electric|electrique|b-gelec|electricien", "électricien électricité"),
+    (r"roofing|toiture|roof", "toiture couvreur toit"),
+    (r"painter|painting|peinture|peintre", "peinture peintre"),
+    (r"climatisation|cooling|\bac\b|air condition", "climatisation air climatisé chauffage"),
+    (r"handyman|reparations|renofix|fix llc", "handyman réparations entretien maison"),
+    (r"architect", "architecte architecture"),
+    (r"countertop|comptoirs|armoires", "armoires cuisine"),
+    (r"window|fenetre|bath|bain|design|drywall|gypse",
+     "rénovation intérieur design"),
+    # Automobile
+    (r"auto|garage|repair|mecanique|workshop|automotive",
+     "garage mécanique réparation auto"),
+    (r"tires|pneu", "pneus pneu"),
+    (r"concessionnaire|dealer|voitures de luxe|exotiques",
+     "concessionnaire vente auto occasion"),
+    (r"immatriculation|plaques|titre|tag man",
+     "immatriculation plaques titre enregistrement"),
+    # Entretien
+    (r"cleaning|nettoyage|menage|clean", "nettoyage ménage entretien ménager"),
+    (r"pest|termites|extermin", "exterminateur termites insectes"),
+    (r"grass|turf|gazon|pelouse", "pelouse gazon synthétique"),
+    (r"piscine|pool", "piscine entretien piscine"),
+    # Animaux
+    (r"animal hosp|pet medical|veterinaire|vet\b",
+     "vétérinaire clinique vétérinaire animaux"),
+    (r"dog training|dressage", "dressage chien éducation canine"),
+    (r"pet care|gardiennage|fetch", "gardiennage animaux pension chien chat"),
+    (r"toilettage|grooming", "toilettage"),
+    # Hébergement
+    (r"hotel|hotels", "hôtel hébergement"),
+    (r"motel", "motel hébergement"),
+    (r"condo|rental|location|vacation|village|resort|mobile home|parc de vr",
+     "location condo hébergement séjour maison mobile"),
+    # Loisirs
+    (r"boat|bateau|ponton|croisiere|charter|fishing|peche|everglades|excursion|tours|visite|miami off road|la belle miami|open miami",
+     "bateau excursion pêche croisière location bateau visite"),
+    (r"golf", "golf"),
+    (r"museum|musee|gardens|jardin|cirque|theatre|spectacle|club|alliance|academy|ecole|francais",
+     "activités culture visite école français"),
+    # Restauration
+    (r"bakery|boulangerie|patisserie|brioche|croissan|valentine|atelier monnier|delices|j'adore|lily paris|maison valentine",
+     "boulangerie pâtisserie pain croissant"),
+    (r"cafe|coffee", "café"),
+    (r"pizza", "pizza"),
+    (r"crepes|crepe", "crêpes"),
+    (r"ice cream|glace", "crème glacée glace"),
+    (r"smoked meat|poutine|cantine|traiteur|quebecois",
+     "québécois poutine traiteur"),
+    (r"brewing|microbrasserie|biere", "microbrasserie bière"),
+    # Immobilier : location/gestion seulement si la fiche le dit
+    (r"location|gestion|rental|property management|properties",
+     "location gestion locative"),
+]
+
+def _sans_accents(texte):
+    t = unicodedata.normalize("NFKD", texte or "")
+    return "".join(c for c in t if not unicodedata.combining(c)).lower()
+
+def mots_cles(categorie, nom="", note="", site=""):
     cle = (categorie or "").strip().upper()
-    titre, libelle = cat_client(categorie)
-    return (MOTS_CLES.get(cle, "") + " " + titre + " " + libelle).strip()
+    mots = [MOTS_CLES.get(cle, "")]
+    foin = _sans_accents(f"{nom} {note} {site}")
+    for motif, ajout in REGLES_METIER:
+        if re.search(motif, foin):
+            mots.append(ajout)
+    return " ".join(m for m in mots if m).strip()
 
 def est_francophone(langue):
     """Vrai seulement si la langue française est confirmée dans les données."""
@@ -3513,7 +3620,7 @@ def main():
     opts_vil = "".join(f'<option value="{ech(v)}">{ech(v)}</option>' for v in villes)
     donnees = [{
         "n": e["nom"], "c": e["categorie"], "v": e["ville"], "s": e["slug"],
-        "m": mots_cles(e["categorie"]),
+        "m": mots_cles(e["categorie"], e["nom"], e["note"], e["site"]),
         "note": e["note"], "img": e["image"], "vf": e["verifie"], "pn": e["pionnier"], "ph": a_photo(e),
     } for e in entreprises]
     donnees_json = json.dumps(donnees, ensure_ascii=False)
