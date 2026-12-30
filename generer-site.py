@@ -107,7 +107,7 @@ def cat_ville(categorie):
 MOTS_CLES = {
     "ANIMAUX": "animal animaux chien chat",
     "AUTOMOBILE": "automobile auto voiture",
-    "BEAUTÉ": "beauté esthétique",
+    "BEAUTÉ": "beauté",
     "CONSTRUCTION & RÉNOVATION": "construction rénovation entrepreneur travaux",
     "DIVERS": "services divers",
     "ENTRETIEN": "entretien",
@@ -158,9 +158,9 @@ REGLES_METIER = [
     (r"manucure|pedicure|ongles|nails|doigts de fee",
      "ongles manucure pédicure"),
     (r"spa|wellness|guinot|esthetique|skin",
-     "spa esthétique soins visage"),
+     "spa esthétique esthéticienne soins visage"),
     # Construction et rénovation
-    (r"plumbing|plombier|plomberie", "plombier plomberie"),
+    (r"plumbing|plombier|plomberie", "plombier plomberie chauffe-eau"),
     (r"electric|electrique|b-gelec|electricien", "électricien électricité"),
     (r"roofing|toiture|roof", "toiture couvreur toit"),
     (r"painter|painting|peinture|peintre", "peinture peintre"),
