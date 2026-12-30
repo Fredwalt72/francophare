@@ -464,6 +464,8 @@ text-decoration:none;color:inherit;display:block}
 .carte .cat{color:var(--soleil);font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.4px}
 .carte .ville{color:var(--muted);font-size:.95rem}
 .carte .note{font-size:.95rem;margin-top:6px}
+/* Cartes d'entreprises : description coupée à 2 lignes (demande de Frédéric, 2026-12-30) ; texte complet sur la fiche. */
+a.carte .note{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .carte img{width:100%;height:150px;object-fit:contain;background:#fff;border-radius:8px;margin-bottom:10px}
 .hero-photo{position:relative;border-radius:12px;overflow:hidden;margin:6px 0 4px;min-height:340px;display:flex}
 .liens-discrets{text-align:center;color:var(--muted);font-size:.9rem;margin:14px 0 0}
@@ -475,9 +477,11 @@ text-decoration:none;color:inherit;display:block}
 .hero-texte{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px 16px;background:linear-gradient(rgba(6,54,66,.05),rgba(6,54,66,.45));color:#fff}
 .hero-texte h1{color:#fff;font-size:2rem;margin:0 0 8px;text-shadow:0 2px 10px rgba(0,0,0,.5)}
 .hero-texte .sous{background:rgba(6,54,66,.72);border-radius:10px;padding:8px 14px;max-width:560px}
-.hero-recherche{background:#fff;border-radius:14px;padding:10px;display:flex;gap:8px;flex-wrap:wrap;width:min(680px,100%);margin-top:16px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
-.hero-recherche input[type=search]{flex:2;min-width:150px;font:inherit;padding:11px 12px;border:1px solid var(--bord);border-radius:8px}
-.hero-recherche select{flex:1;min-width:130px;font:inherit;padding:11px 12px;border:1px solid var(--bord);border-radius:8px;background:#fff}
+/* Accueil : même barre que le répertoire (.recherche-repertoire),
+   seulement la largeur et la marge dans le hero (2026-12-30). */
+.hero-recherche{width:min(680px,100%);margin:16px 0 0}
+.hero-recherche .btn{font-size:1.15rem;font-weight:700;padding:16px 22px;border:2.5px solid var(--petrole);border-radius:12px;min-height:60px;cursor:pointer}
+@media (max-width:640px){.hero-recherche .btn{width:100%}}
 .hero-texte .carte-banniere{margin-top:16px;text-align:left;background:rgba(10,92,110,.72);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(3px)}
 .hero-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
 .hero-chips a{background:#fff;color:var(--petrole-fonce);text-decoration:none;font-weight:600;padding:8px 13px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
@@ -3838,7 +3842,7 @@ filtrer();
     contenu = f"""<h1>Carte des commerces francophones</h1>
 <p class="sous-titre">{len(points)} entreprises géolocalisées. Touchez une épingle pour voir la fiche.</p>
 <div class="filtres">
-<select id="ville-centre" aria-label="Ville de départ"><option value="">Partout</option>{opts_vil_carte}</select>
+<select id="ville-centre" aria-label="Ville de départ"><option value="">Toutes les villes</option>{opts_vil_carte}</select>
 <select id="rayon" aria-label="Rayon"><option value="0">Sans limite de rayon</option><option value="10">10 km</option><option value="25">25 km</option><option value="50">50 km</option><option value="100">100 km</option></select>
 <button class="btn" id="geo" type="button">Autour de moi</button>
 </div>
@@ -4161,10 +4165,10 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
 <div class="hero-texte">
 <h1>Commerces et services francophones en Floride</h1>
 <p class="sous">{len(entreprises)} commerces et services où l'on vous accueille en français, autour de vous.</p>
-<form class="hero-recherche" action="/repertoire.html" method="get">
+<form class="filtres recherche-repertoire hero-recherche" action="/repertoire.html" method="get">
 <input type="hidden" name="src" value="accueil">
-<input type="search" name="q" placeholder="Quoi ?" aria-label="Quoi">
-<select name="v" aria-label="Où"><option value="">Partout</option>{opts_vil_hero}</select>
+<input type="search" name="q" placeholder="Rechercher un commerce, un service…" aria-label="Rechercher">
+<select name="v" aria-label="Ville"><option value="">Toutes les villes</option>{opts_vil_hero}</select>
 <button class="btn" type="submit">Rechercher</button>
 </form>
 <p class="meteo-ligne" id="meteo-accueil"></p>
