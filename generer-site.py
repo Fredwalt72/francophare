@@ -32,7 +32,7 @@ from pathlib import Path
 
 SHEET_ID = "1anKxmh6ZXybe7yN3Zo3MiL6XtU6YTjcGFr7nrcXB6GA"
 BASE_URL = "https://francophare.com"
-FB_URL = "https://www.facebook.com/1511412032058088"
+FB_URL = "https://www.facebook.com/profile.php?id=61597213340240"
 PLAY_URL = "https://play.google.com/store/apps/details?id=com.waltzingtech.francophare"
 APPSTORE_URL = "https://apps.apple.com/ca/app/francophare/id6844812009"
 
@@ -468,6 +468,9 @@ text-decoration:none;color:inherit;display:block}
 .hero-photo{position:relative;border-radius:12px;overflow:hidden;margin:6px 0 4px;min-height:340px;display:flex}
 .liens-discrets{text-align:center;color:var(--muted);font-size:.9rem;margin:14px 0 0}
 .liens-discrets a{color:var(--petrole);font-weight:600}
+.btn-facebook{display:inline-flex;align-items:center;gap:8px;background:#1877f2;color:#fff!important;text-decoration:none;font-weight:700;padding:9px 16px;border-radius:999px;margin:4px 0 10px}
+.btn-facebook:hover{background:#166fe5}
+.btn-facebook svg{width:18px;height:18px;fill:#fff;flex:none}
 .hero-photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero-texte{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px 16px;background:linear-gradient(rgba(6,54,66,.05),rgba(6,54,66,.45));color:#fff}
 .hero-texte h1{color:#fff;font-size:2rem;margin:0 0 8px;text-shadow:0 2px 10px rgba(0,0,0,.5)}
@@ -707,7 +710,7 @@ def page(titre, description, contenu, actif="", og_image="", json_ld=None):
                     f"Créez votre compte sur le site ou dans l'application "
                     f"FrancoPhare : c'est le même compte.</p>"
                     f'<div class="btns">{boutiques}<a class="btn" href="{FB_URL}">'
-                    f"Suivre FrancoPhare sur Facebook</a></div></div></div>")
+                    f"Suivez-nous sur Facebook</a></div></div></div>")
     return f"""<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -742,6 +745,7 @@ def page(titre, description, contenu, actif="", og_image="", json_ld=None):
 {contenu}
 </main>
 <footer>
+<p><a class="btn-facebook" href="{FB_URL}" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5z"/></svg>Suivez-nous sur Facebook</a></p>
 <p><a href="/questions-frequentes.html">Questions fréquentes</a> · <a href="/suppression-compte.html">Supprimer votre compte FrancoPhare</a> · <a href="https://fredwalt72.github.io/politiques-confidentialite/incontournable-floride.html">Politique de confidentialité</a></p>
 <p>Une question, un commerce à proposer ? <a href="mailto:{CONTACT}">{CONTACT}</a></p>
 <p>FrancoPhare est une application de <a href="https://fredwalt72.github.io/">Waltzing Technologie</a>, Roberval, Québec, Canada.</p>
