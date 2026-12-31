@@ -224,3 +224,49 @@ footer p{margin-top:6px}
 .certification-plein .btn.annuler{background:#fff;color:var(--petrole);border:2px solid var(--petrole)}
 .reclamer-bouton{display:block;margin-top:16px;background:var(--soleil);color:#20303a;font-weight:800;font-size:1.05rem;text-align:center;text-decoration:none;padding:16px 18px;border-radius:12px}
 .reclamer-bouton:hover,.reclamer-bouton:focus-visible{filter:brightness(1.05)}
+/* Micro-interactions (demande de Frédéric, 2026-12-31) : CSS seul,
+   aucune librairie, transform/opacity seulement, téléphone d'abord.
+   Soulèvement au survol (souris seulement), enfoncement au toucher. */
+.tuile-principale,.tuile-app,.carte-section,a.carte,.btn,.btn-facebook,
+.reclamer-bouton,.cats-boutons button,.hero-chips a,.pilules a{
+-webkit-tap-highlight-color:transparent;
+transition:transform .2s ease,opacity .2s ease,background-color .2s ease,
+color .2s ease,border-color .2s ease}
+.tuile-principale .ic,.tuile-app .ic{transition:transform .25s ease}
+@media (hover:hover) and (pointer:fine){
+.tuile-principale:hover{transform:translateY(-4px) scale(1.01);
+box-shadow:0 10px 24px rgba(7,65,79,.28)}
+.tuile-principale:hover .ic{transform:scale(1.08) rotate(-3deg)}
+.tuile-app:hover,.carte-section:hover{transform:translateY(-3px);
+box-shadow:0 8px 18px rgba(7,65,79,.16);border-color:var(--petrole)}
+.tuile-app:hover .ic{transform:scale(1.12)}
+a.carte:hover{transform:translateY(-3px);
+box-shadow:0 10px 22px rgba(7,65,79,.16)}
+.btn:hover,.btn-facebook:hover,.reclamer-bouton:hover{transform:translateY(-1px);
+box-shadow:0 6px 14px rgba(7,65,79,.25)}
+.cats-boutons button:hover{transform:translateY(-1px)}
+.hero-chips a:hover,.pilules a:hover{transform:translateY(-2px)}}
+.tuile-principale:active,.tuile-app:active,.carte-section:active{
+transform:scale(.97)}
+a.carte:active{transform:scale(.99)}
+.btn:active,.btn-facebook:active,.reclamer-bouton:active{
+transform:translateY(1px) scale(.98);box-shadow:none}
+.cats-boutons button:active{transform:scale(.94)}
+.cats-boutons button.actif{transform:scale(1.04)}
+.hero-chips a:active,.pilules a:active{transform:scale(.95)}
+.tuile-principale:focus-visible,.tuile-app:focus-visible,
+.carte-section:focus-visible,a.carte:focus-visible,.btn:focus-visible,
+.btn-facebook:focus-visible,.cats-boutons button:focus-visible{
+outline:3px solid var(--soleil);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+.tuile-principale,.tuile-app,.carte-section,a.carte,.btn,.btn-facebook,
+.reclamer-bouton,.cats-boutons button,.hero-chips a,.pilules a,
+.tuile-principale .ic,.tuile-app .ic{transition:none}
+.tuile-principale:hover,.tuile-app:hover,.carte-section:hover,
+a.carte:hover,.btn:hover,.btn-facebook:hover,.reclamer-bouton:hover,
+.cats-boutons button:hover,.cats-boutons button.actif,
+.hero-chips a:hover,.pilules a:hover,
+.tuile-principale:active,.tuile-app:active,.carte-section:active,
+a.carte:active,.btn:active,.btn-facebook:active,.reclamer-bouton:active,
+.cats-boutons button:active,.hero-chips a:active,.pilules a:active,
+.tuile-principale:hover .ic,.tuile-app:hover .ic{transform:none}}
