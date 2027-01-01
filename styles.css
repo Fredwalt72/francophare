@@ -59,6 +59,9 @@ h2{color:var(--petrole);font-size:1.2rem;margin:28px 0 10px}
 .bascule-immobilier{display:flex;gap:12px;margin:16px 0 2px}
 .bascule-immobilier button{flex:1;padding:16px 10px;font-size:1.15rem;font-weight:800;border-radius:12px;border:2px solid var(--petrole);background:#fff;color:var(--petrole-fonce);cursor:pointer}
 .bascule-immobilier button.actif{background:var(--petrole);color:#fff}
+.badges-annonce{position:absolute;top:8px;left:8px;display:flex;gap:6px;align-items:center;z-index:2}
+.badges-annonce .phare{width:40px;height:40px;border-radius:50%;background:#fff;padding:3px;box-shadow:0 1px 5px rgba(0,0,0,.35)}
+.badges-annonce .verifie-pastille{background:#1a7f4b;color:#fff;font-weight:800;font-size:.82rem;padding:5px 10px;border-radius:999px;box-shadow:0 1px 5px rgba(0,0,0,.35)}
 .sous-titre{color:var(--muted);margin-bottom:18px}
 .filtres{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
 .filtres input,.filtres select{font:inherit;padding:10px 12px;border:1px solid var(--bord);

@@ -3607,7 +3607,10 @@ def main():
     # Vendues/louées affichées avec bandeau, après les disponibles
     # (demande de Frédéric, 2027-01-01).
     def _tri_annonce(a):
+        # Pionnier puis vérifié sortent en avant (Frédéric, 2027-01-01).
         return (1 if a["statut"] in ("vendu", "loué", "loue") else 0,
+                0 if a["pionnier"] else 1,
+                0 if a["verifie"] else 1,
                 0 if a["photos"] else 1)
     vendre = sorted((a for a in annonces if a["kind"] == "vendre"),
                     key=_tri_annonce)
@@ -3621,10 +3624,20 @@ def main():
             return '<span class="bandeau-vendu">LOUÉ</span>'
         return ""
 
+    def badges_annonce(a):
+        # Logo pionnier (le petit phare) et crochet vert vérifié sur
+        # la photo, pour que ça ressorte (Frédéric, 2027-01-01).
+        morceaux = ""
+        if a["pionnier"]:
+            morceaux += '<img class="phare" src="/badge-pionnier.png" alt="Pionnier" title="Entreprise pionnière">'
+        if a["verifie"]:
+            morceaux += '<span class="verifie-pastille">✓ Vérifié</span>'
+        return f'<span class="badges-annonce">{morceaux}</span>' if morceaux else ""
+
     def carte_annonce(a):
         img = visuel(a["photos"][0], a["nom"]) if a["photos"] else visuel("", a["nom"])
-        if bandeau(a):
-            img = f'<span class="photo-bandeau">{img}{bandeau(a)}</span>'
+        if bandeau(a) or badges_annonce(a):
+            img = f'<span class="photo-bandeau">{img}{badges_annonce(a)}{bandeau(a)}</span>'
         p = prix_fmt(a["prix"], a["unite"])
         meta = " · ".join(x for x in [
             a["ville"], f"{a['chambres']} ch." if a["chambres"] else "",
@@ -4276,8 +4289,8 @@ afficher();
             galerie = '<div class="galerie">' + "".join(
                 f'<img src="{ech(u)}" alt="" loading="lazy">' for u in a["photos"][1:]) + "</div>"
         hero = f'<img class="hero" src="{ech(a["photos"][0])}" alt="{ech(a["nom"])}" loading="lazy">' if a["photos"] else ""
-        if hero and bandeau(a):
-            hero = f'<span class="photo-bandeau">{hero}{bandeau(a)}</span>'
+        if hero and (bandeau(a) or badges_annonce(a)):
+            hero = f'<span class="photo-bandeau">{hero}{badges_annonce(a)}{bandeau(a)}</span>'
         actions = []
         if a["tel"]:
             actions.append(f'<a class="btn tel-masque" href="#" data-t="{tel_masque(a["tel"])}">Appeler</a>')
