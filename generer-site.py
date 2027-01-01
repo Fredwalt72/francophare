@@ -4327,7 +4327,7 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
     piste_pionnieres = "".join(mini_pionniere(e) for e in pionnieres)
     piste_pionnieres += "".join(mini_pionniere(e, copie=True) for e in pionnieres)
     bandeau_pionnieres = (
-        f'<h2>Nos entreprises pionnières</h2>'
+        f'<h2>Merci à nos entreprises pionnières</h2>'
         f'<div class="bandeau-pionnieres"><div class="piste">{piste_pionnieres}</div></div>'
         if pionnieres else "")
     opts_vil_hero = "".join(f'<option value="{ech(v)}">{ech(v)}</option>' for v in villes)
