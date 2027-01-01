@@ -15,7 +15,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/styles.css?v=7d557670">
+<link rel="stylesheet" href="/styles.css?v=7e1a2c88">
 </head>
 <body>
 <header class="site"><div class="barre">
@@ -217,9 +217,7 @@ var params=new URLSearchParams(location.search);
 var q0=params.get('q'); if(q0) q.value=q0;
 var v0=params.get('v'); if(v0) vil.value=v0;
 var c0=params.get('cat');
-if(c0){ catSel=c0; document.querySelectorAll('#cats button').forEach(function(x){ x.classList.toggle('actif', x.getAttribute('data-cat')===c0); });
-  var cats=document.getElementById('cats'), bActif=cats.querySelector('button.actif');
-  if(bActif)cats.scrollLeft=Math.max(0,bActif.offsetLeft-(cats.clientWidth-bActif.offsetWidth)/2); }
+if(c0){ catSel=c0; document.querySelectorAll('#cats button').forEach(function(x){ x.classList.toggle('actif', x.getAttribute('data-cat')===c0); }); }
 if(params.get('src')==='accueil')zoneRecherche='accueil';
 filtrer();
 // Arrivée depuis l'accueil avec un terme : compté une fois, au départ

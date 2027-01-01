@@ -425,13 +425,8 @@ text-decoration:none;font-weight:700;font-size:.95rem}
 .meteo-jours div{text-align:center}
 .meteo-jours .j{color:var(--muted);font-size:.85rem}
 .sans-photo{width:100%;height:150px;border-radius:8px;margin-bottom:10px;background:var(--petrole);color:var(--soleil);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;letter-spacing:1px}
-/* Catégories du répertoire : 2 lignes qui défilent de gauche à droite
-   (demande de Frédéric, 2026-12-30), comme les événements. */
-.cats-boutons{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:max-content;gap:8px;margin:4px 0 12px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--petrole) #E1EEF0}
-.cats-boutons::-webkit-scrollbar{height:6px}
-.cats-boutons::-webkit-scrollbar-thumb{background:var(--petrole);border-radius:999px}
-.cats-boutons::-webkit-scrollbar-track{background:#E1EEF0;border-radius:999px}
-.cats-boutons button{font:inherit;font-weight:600;padding:9px 14px;border-radius:999px;border:2px solid var(--petrole);background:#fff;color:var(--petrole);cursor:pointer;white-space:nowrap;justify-self:start}
+.cats-boutons{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.cats-boutons button{font:inherit;font-weight:600;padding:9px 14px;border-radius:999px;border:2px solid var(--petrole);background:#fff;color:var(--petrole);cursor:pointer}
 .cats-boutons button.actif{background:var(--petrole);color:#fff}
 .cats-boutons button .n{opacity:.7;font-size:.85em}
 main{max-width:1060px;margin:0 auto;padding:24px 16px 56px}
@@ -3867,9 +3862,7 @@ var params=new URLSearchParams(location.search);
 var q0=params.get('q'); if(q0) q.value=q0;
 var v0=params.get('v'); if(v0) vil.value=v0;
 var c0=params.get('cat');
-if(c0){{ catSel=c0; document.querySelectorAll('#cats button').forEach(function(x){{ x.classList.toggle('actif', x.getAttribute('data-cat')===c0); }});
-  var cats=document.getElementById('cats'), bActif=cats.querySelector('button.actif');
-  if(bActif)cats.scrollLeft=Math.max(0,bActif.offsetLeft-(cats.clientWidth-bActif.offsetWidth)/2); }}
+if(c0){{ catSel=c0; document.querySelectorAll('#cats button').forEach(function(x){{ x.classList.toggle('actif', x.getAttribute('data-cat')===c0); }}); }}
 if(params.get('src')==='accueil')zoneRecherche='accueil';
 filtrer();
 // Arrivée depuis l'accueil avec un terme : compté une fois, au départ
