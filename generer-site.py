@@ -435,6 +435,8 @@ h2{color:var(--petrole);font-size:1.2rem;margin:28px 0 10px}
 .titre-section{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:28px 0 12px}
 .titre-section h2{margin:0}
 .titre-section .btn{padding:8px 14px;font-size:.95rem}
+.photo-bandeau{position:relative;display:block}
+.bandeau-vendu{position:absolute;left:-4px;right:-4px;top:38%;background:#c0392b;color:#fff;font-weight:800;letter-spacing:3px;text-align:center;padding:6px 0;transform:rotate(-6deg);font-size:1.1rem;border-radius:4px}
 .sous-titre{color:var(--muted);margin-bottom:18px}
 .filtres{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
 .filtres input,.filtres select{font:inherit;padding:10px 12px;border:1px solid var(--bord);
@@ -4135,8 +4137,6 @@ afficher();
         nom = (r.get("Nom de la propriété") or "").strip()
         if not nom:
             continue
-        if kind == "vendre" and (r.get("Statut") or "").strip().lower() == "vendu":
-            continue
         photos = [p.strip() for p in (r.get("Photos") or "").split("|") if p.strip()]
         if not photos and (r.get("Image") or "").strip():
             photos = [(r.get("Image") or "").strip()]
@@ -4152,6 +4152,7 @@ afficher();
             "unite": (r.get("Unité de temps") or "").strip(),
             "plus55": (r.get("55 Ans et +") or "").strip().upper() == "TRUE",
             "agent": (r.get("Agent") or "").strip(),
+            "statut": (r.get("Statut") or "").strip().lower(),
             "lien_fb": (r.get("Lien Facebook") or "").strip(),
             "photos": photos,
         })
@@ -4161,13 +4162,27 @@ afficher();
     for a in annonces:
         a["slug"] = sl_imm.unique(a["nom"])
     # Annonces avec photo en premier (demande de Frédéric, 2027-01-01)
+    # Vendues/louées affichées avec bandeau, après les disponibles
+    # (demande de Frédéric, 2027-01-01).
+    def _tri_annonce(a):
+        return (1 if a["statut"] in ("vendu", "loué", "loue") else 0,
+                0 if a["photos"] else 1)
     vendre = sorted((a for a in annonces if a["kind"] == "vendre"),
-                    key=lambda a: 0 if a["photos"] else 1)
+                    key=_tri_annonce)
     louer = sorted((a for a in annonces if a["kind"] == "louer"),
-                   key=lambda a: 0 if a["photos"] else 1)
+                   key=_tri_annonce)
+
+    def bandeau(a):
+        if a["statut"] == "vendu":
+            return '<span class="bandeau-vendu">VENDU</span>'
+        if a["statut"] in ("loué", "loue"):
+            return '<span class="bandeau-vendu">LOUÉ</span>'
+        return ""
 
     def carte_annonce(a):
         img = visuel(a["photos"][0], a["nom"]) if a["photos"] else visuel("", a["nom"])
+        if bandeau(a):
+            img = f'<span class="photo-bandeau">{img}{bandeau(a)}</span>'
         p = prix_fmt(a["prix"], a["unite"])
         meta = " · ".join(x for x in [
             a["ville"], f"{a['chambres']} ch." if a["chambres"] else "",
@@ -4209,6 +4224,8 @@ afficher();
             galerie = '<div class="galerie">' + "".join(
                 f'<img src="{ech(u)}" alt="" loading="lazy">' for u in a["photos"][1:]) + "</div>"
         hero = f'<img class="hero" src="{ech(a["photos"][0])}" alt="{ech(a["nom"])}" loading="lazy">' if a["photos"] else ""
+        if hero and bandeau(a):
+            hero = f'<span class="photo-bandeau">{hero}{bandeau(a)}</span>'
         actions = []
         if a["tel"]:
             actions.append(f'<a class="btn tel-masque" href="#" data-t="{tel_masque(a["tel"])}">Appeler</a>')
