@@ -4138,8 +4138,11 @@ afficher();
         })
     for a in annonces:
         a["slug"] = sl_imm.unique(a["nom"])
-    vendre = [a for a in annonces if a["kind"] == "vendre"]
-    louer = [a for a in annonces if a["kind"] == "louer"]
+    # Annonces avec photo en premier (demande de Frédéric, 2027-01-01)
+    vendre = sorted((a for a in annonces if a["kind"] == "vendre"),
+                    key=lambda a: 0 if a["photos"] else 1)
+    louer = sorted((a for a in annonces if a["kind"] == "louer"),
+                   key=lambda a: 0 if a["photos"] else 1)
 
     def carte_annonce(a):
         img = visuel(a["photos"][0], a["nom"]) if a["photos"] else visuel("", a["nom"])
