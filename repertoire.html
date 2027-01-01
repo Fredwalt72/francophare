@@ -142,9 +142,9 @@ function chercher(villeChoisie){
   liste.sort(function(a,b){
     if(b.total!==a.total) return b.total-a.total;
     if(b.trouves!==a.trouves) return b.trouves-a.trouves;
-    var d=(b.e.pn?1:0)-(a.e.pn?1:0); if(d!==0) return d;
-    d=(b.e.vf?1:0)-(a.e.vf?1:0); if(d!==0) return d;
-    return (b.e.ph?1:0)-(a.e.ph?1:0);
+    var d=(b.e.ph?1:0)-(a.e.ph?1:0); if(d!==0) return d;
+    d=(b.e.pn?1:0)-(a.e.pn?1:0); if(d!==0) return d;
+    return (b.e.vf?1:0)-(a.e.vf?1:0);
   });
   return liste.map(function(x){return x.e;});
 }

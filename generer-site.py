@@ -3522,7 +3522,7 @@ def main():
     for e in entreprises:
         if e["ville"]:
             combos.setdefault((e["categorie"], e["ville"]), []).append(e)
-    combos = {k: sorted(v, key=lambda e: (not e["pionnier"], not e["verifie"], not a_photo(e), e["nom"]))
+    combos = {k: sorted(v, key=lambda e: (not a_photo(e), not e["pionnier"], not e["verifie"], e["nom"]))
               for k, v in combos.items() if len(v) >= 3}
     combo_slug = {}
     for (c, v) in combos:
@@ -3632,7 +3632,7 @@ def main():
     # ---------------------------------------------------------- pages catégorie
     for c in categories:
         items = [e for e in entreprises if e["categorie"] == c]
-        items.sort(key=lambda e: (not e["pionnier"], not e["verifie"], not a_photo(e), e["ville"], e["nom"]))
+        items.sort(key=lambda e: (not a_photo(e), not e["pionnier"], not e["verifie"], e["ville"], e["nom"]))
         cartes = "".join(carte_entreprise(e) for e in items)
         titre_cat, _ = cat_client(c)
         par_ville = ""
@@ -3662,7 +3662,7 @@ def main():
     # ---------------------------------------------------------- pages ville
     for v in villes:
         items = [e for e in entreprises if e["ville"] == v]
-        items.sort(key=lambda e: (not e["pionnier"], not e["verifie"], not a_photo(e), e["categorie"], e["nom"]))
+        items.sort(key=lambda e: (not a_photo(e), not e["pionnier"], not e["verifie"], e["categorie"], e["nom"]))
         cartes = "".join(carte_entreprise(e) for e in items)
         par_service = ""
         if combos_par_ville.get(v):
@@ -3861,9 +3861,9 @@ function chercher(villeChoisie){{
   liste.sort(function(a,b){{
     if(b.total!==a.total) return b.total-a.total;
     if(b.trouves!==a.trouves) return b.trouves-a.trouves;
-    var d=(b.e.pn?1:0)-(a.e.pn?1:0); if(d!==0) return d;
-    d=(b.e.vf?1:0)-(a.e.vf?1:0); if(d!==0) return d;
-    return (b.e.ph?1:0)-(a.e.ph?1:0);
+    var d=(b.e.ph?1:0)-(a.e.ph?1:0); if(d!==0) return d;
+    d=(b.e.pn?1:0)-(a.e.pn?1:0); if(d!==0) return d;
+    return (b.e.vf?1:0)-(a.e.vf?1:0);
   }});
   return liste.map(function(x){{return x.e;}});
 }}
