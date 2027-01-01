@@ -14,7 +14,7 @@
 <meta property="og:image" content="https://raw.githubusercontent.com/Fredwalt72/francophare/main/silhouettes/silhouette-femme.png">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "Cécile Pavia", "url": "https://francophare.com/entreprises/cecile-pavia-miami.html", "description": "South Florida Luxurious Homes (fondatrice) / United Realty Group — Miami et sud de la Floride. Source : Courrier des Amériques", "image": "https://raw.githubusercontent.com/Fredwalt72/francophare/main/silhouettes/silhouette-femme.png", "address": {"@type": "PostalAddress", "addressLocality": "Miami"}, "geo": {"@type": "GeoCoordinates", "latitude": 25.7639863, "longitude": -80.1917803}, "sameAs": ["https://southfloridaluxurioushomes.com"]}</script>
-<link rel="stylesheet" href="/styles.css?v=bc42ffcc">
+<link rel="stylesheet" href="/styles.css?v=ed0dcb15">
 </head>
 <body>
 <header class="site"><div class="barre">
@@ -112,6 +112,36 @@ document.querySelectorAll('.courriel-masque').forEach(function(a){
     else if(href.indexOf('google.com/maps')!==-1||href.indexOf('maps.google')!==-1)clic='itineraire';
     if(clic)envoyer({type:'clic',clic:clic});
   },true);
+})();
+</script>
+<script>
+(function(){
+  try{
+    if(localStorage.getItem('fp_fb_suivi'))return;
+    var visites=parseInt(localStorage.getItem('fp_visites')||'0',10)||0;
+    if(!sessionStorage.getItem('fp_session')){
+      sessionStorage.setItem('fp_session','1');
+      visites+=1;
+      localStorage.setItem('fp_visites',String(visites));
+    }
+    if((visites-1)%3!==0)return;
+    setTimeout(function(){
+      var fond=document.createElement('div');
+      fond.className='fp-accueil-fb';
+      fond.innerHTML='<div class="carte-fb" role="dialog" aria-label="Suivez FrancoPhare sur Facebook">'
+        +'<h2>La Floride en français, chaque jour</h2>'
+        +'<p>Suivez FrancoPhare sur Facebook : événements, nouveautés et entreprises francophones près de vous.</p>'
+        +'<a class="suivre" href="https://www.facebook.com/profile.php?id=61597213340240" target="_blank" rel="noopener">Suivez-nous sur Facebook</a>'
+        +'<button class="pas-suivre" type="button">Ne pas suivre</button></div>';
+      document.body.appendChild(fond);
+      fond.querySelector('.suivre').addEventListener('click',function(){
+        try{localStorage.setItem('fp_fb_suivi','1');}catch(e){}
+        fond.remove();
+      });
+      fond.querySelector('.pas-suivre').addEventListener('click',function(){fond.remove();});
+      fond.addEventListener('click',function(ev){if(ev.target===fond)fond.remove();});
+    },1200);
+  }catch(e){}
 })();
 </script>
 </body>

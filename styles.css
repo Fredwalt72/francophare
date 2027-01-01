@@ -268,3 +268,17 @@ a.carte:hover,.btn:hover,.btn-facebook:hover,.reclamer-bouton:hover,
 a.carte:active,.btn:active,.btn-facebook:active,.reclamer-bouton:active,
 .cats-boutons button:active,.hero-chips a:active,.pilules a:active,
 .tuile-principale:hover .ic,.tuile-app:hover .ic{transform:none}}
+
+/* Message d'accueil Facebook (2027-01-01) : carte au centre, site
+   visible derrière, une visite sur trois. */
+.fp-accueil-fb{position:fixed;inset:0;z-index:90;display:flex;align-items:center;
+justify-content:center;padding:20px;background:rgba(6,54,66,.45)}
+.fp-accueil-fb .carte-fb{background:#fff;border-radius:18px;max-width:420px;width:100%;
+padding:26px 22px 18px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.fp-accueil-fb h2{margin:0 0 8px;color:var(--petrole-fonce);font-size:1.45rem;line-height:1.25}
+.fp-accueil-fb p{margin:0 0 18px;color:var(--texte)}
+.fp-accueil-fb .suivre{display:block;background:#1877f2;color:#fff;font-weight:800;
+font-size:1.1rem;text-decoration:none;padding:16px 18px;border-radius:12px}
+.fp-accueil-fb .suivre:hover{background:#166fe5}
+.fp-accueil-fb .pas-suivre{display:block;width:100%;margin-top:8px;background:none;border:0;
+font:inherit;color:var(--muted);padding:10px;cursor:pointer}

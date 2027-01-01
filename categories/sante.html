@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Dentistes et santé francophones en Floride", "numberOfItems": 28, "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Drubi Dental", "url": "https://francophare.com/entreprises/drubi-dental-sante.html"}, {"@type": "ListItem", "position": 2, "name": "Dr. Mark S. Sibley", "url": "https://francophare.com/entreprises/dr-mark-s-sibley-boynton-beach.html"}, {"@type": "ListItem", "position": 3, "name": "Appleton Chiro.", "url": "https://francophare.com/entreprises/appleton-chiro-coconut-creek.html"}, {"@type": "ListItem", "position": 4, "name": "Cliniques CLSC", "url": "https://francophare.com/entreprises/cliniques-clsc-hallandale.html"}, {"@type": "ListItem", "position": 5, "name": "Dr Raphael Arwas", "url": "https://francophare.com/entreprises/dr-raphael-arwas-hallandale-b.html"}, {"@type": "ListItem", "position": 6, "name": "Cliniques CLSC", "url": "https://francophare.com/entreprises/cliniques-clsc-hollywood.html"}, {"@type": "ListItem", "position": 7, "name": "Dr. Eric Naierman", "url": "https://francophare.com/entreprises/dr-eric-naierman-hollywood.html"}, {"@type": "ListItem", "position": 8, "name": "Pierre Performance Physio", "url": "https://francophare.com/entreprises/pierre-performance-physio-miami.html"}, {"@type": "ListItem", "position": 9, "name": "Clinique Oignon", "url": "https://francophare.com/entreprises/clinique-oignon-miramar.html"}, {"@type": "ListItem", "position": 10, "name": "Caring Dental", "url": "https://francophare.com/entreprises/caring-dental-pompano-beach.html"}, {"@type": "ListItem", "position": 11, "name": "Hypnosis & Energy", "url": "https://francophare.com/entreprises/hypnosis-energy-sante.html"}, {"@type": "ListItem", "position": 12, "name": "Josée Brassard", "url": "https://francophare.com/entreprises/josee-brassard-sante.html"}, {"@type": "ListItem", "position": 13, "name": "Patricia (Massages)", "url": "https://francophare.com/entreprises/patricia-massages-sante.html"}, {"@type": "ListItem", "position": 14, "name": "Alain Pouleriquen", "url": "https://francophare.com/entreprises/alain-pouleriquen-fort-lauderdale.html"}, {"@type": "ListItem", "position": 15, "name": "Dr. Jean-Claude Labbé", "url": "https://francophare.com/entreprises/dr-jean-claude-labbe-fort-lauderdale.html"}, {"@type": "ListItem", "position": 16, "name": "Health & Wellness", "url": "https://francophare.com/entreprises/health-wellness-hallandale.html"}, {"@type": "ListItem", "position": 17, "name": "Stat Medical Clinic", "url": "https://francophare.com/entreprises/stat-medical-clinic-hallandale.html"}, {"@type": "ListItem", "position": 18, "name": "Raynald Michel", "url": "https://francophare.com/entreprises/raynald-michel-hallandale-b.html"}, {"@type": "ListItem", "position": 19, "name": "AMCA Medical", "url": "https://francophare.com/entreprises/amca-medical-hollywood.html"}, {"@type": "ListItem", "position": 20, "name": "Dr. Réal Martin", "url": "https://francophare.com/entreprises/dr-real-martin-hollywood.html"}, {"@type": "ListItem", "position": 21, "name": "Hollywood Medical", "url": "https://francophare.com/entreprises/hollywood-medical-hollywood.html"}, {"@type": "ListItem", "position": 22, "name": "Legault Chiropractic Health Center", "url": "https://francophare.com/entreprises/legault-chiropractic-health-center-hollywood.html"}, {"@type": "ListItem", "position": 23, "name": "Total Orthopaedic", "url": "https://francophare.com/entreprises/total-orthopaedic-lauderdale-l.html"}, {"@type": "ListItem", "position": 24, "name": "Bliss Dental", "url": "https://francophare.com/entreprises/bliss-dental-miami.html"}, {"@type": "ListItem", "position": 25, "name": "Miami Beach Smiles", "url": "https://francophare.com/entreprises/miami-beach-smiles-miami-beach.html"}, {"@type": "ListItem", "position": 26, "name": "Centre Dentaire BDC", "url": "https://francophare.com/entreprises/centre-dentaire-bdc-north-miami-beach.html"}, {"@type": "ListItem", "position": 27, "name": "Atlantic Eye Care", "url": "https://francophare.com/entreprises/atlantic-eye-care-pompano-beach.html"}, {"@type": "ListItem", "position": 28, "name": "Donald Coles", "url": "https://francophare.com/entreprises/donald-coles-tamarac.html"}]}</script>
-<link rel="stylesheet" href="/styles.css?v=bc42ffcc">
+<link rel="stylesheet" href="/styles.css?v=ed0dcb15">
 </head>
 <body>
 <header class="site"><div class="barre">
@@ -107,6 +107,36 @@ document.querySelectorAll('.courriel-masque').forEach(function(a){
     else if(href.indexOf('google.com/maps')!==-1||href.indexOf('maps.google')!==-1)clic='itineraire';
     if(clic)envoyer({type:'clic',clic:clic});
   },true);
+})();
+</script>
+<script>
+(function(){
+  try{
+    if(localStorage.getItem('fp_fb_suivi'))return;
+    var visites=parseInt(localStorage.getItem('fp_visites')||'0',10)||0;
+    if(!sessionStorage.getItem('fp_session')){
+      sessionStorage.setItem('fp_session','1');
+      visites+=1;
+      localStorage.setItem('fp_visites',String(visites));
+    }
+    if((visites-1)%3!==0)return;
+    setTimeout(function(){
+      var fond=document.createElement('div');
+      fond.className='fp-accueil-fb';
+      fond.innerHTML='<div class="carte-fb" role="dialog" aria-label="Suivez FrancoPhare sur Facebook">'
+        +'<h2>La Floride en français, chaque jour</h2>'
+        +'<p>Suivez FrancoPhare sur Facebook : événements, nouveautés et entreprises francophones près de vous.</p>'
+        +'<a class="suivre" href="https://www.facebook.com/profile.php?id=61597213340240" target="_blank" rel="noopener">Suivez-nous sur Facebook</a>'
+        +'<button class="pas-suivre" type="button">Ne pas suivre</button></div>';
+      document.body.appendChild(fond);
+      fond.querySelector('.suivre').addEventListener('click',function(){
+        try{localStorage.setItem('fp_fb_suivi','1');}catch(e){}
+        fond.remove();
+      });
+      fond.querySelector('.pas-suivre').addEventListener('click',function(){fond.remove();});
+      fond.addEventListener('click',function(ev){if(ev.target===fond)fond.remove();});
+    },1200);
+  }catch(e){}
 })();
 </script>
 </body>

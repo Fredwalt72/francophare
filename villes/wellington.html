@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Commerces francophones à Wellington", "numberOfItems": 6, "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Coldsnap USA", "url": "https://francophare.com/entreprises/coldsnap-usa-wellington.html"}, {"@type": "ListItem", "position": 2, "name": "Laurie Insurance", "url": "https://francophare.com/entreprises/laurie-insurance-wellington.html"}, {"@type": "ListItem", "position": 3, "name": "Bob Poirier", "url": "https://francophare.com/entreprises/bob-poirier-wellington.html"}, {"@type": "ListItem", "position": 4, "name": "Annie Simard", "url": "https://francophare.com/entreprises/annie-simard-wellington.html"}, {"@type": "ListItem", "position": 5, "name": "Julie Lavoie", "url": "https://francophare.com/entreprises/julie-lavoie-wellington.html"}, {"@type": "ListItem", "position": 6, "name": "Sophie Ghedin", "url": "https://francophare.com/entreprises/sophie-ghedin-wellington.html"}]}</script>
-<link rel="stylesheet" href="/styles.css?v=bc42ffcc">
+<link rel="stylesheet" href="/styles.css?v=ed0dcb15">
 </head>
 <body>
 <header class="site"><div class="barre">
@@ -107,6 +107,36 @@ document.querySelectorAll('.courriel-masque').forEach(function(a){
     else if(href.indexOf('google.com/maps')!==-1||href.indexOf('maps.google')!==-1)clic='itineraire';
     if(clic)envoyer({type:'clic',clic:clic});
   },true);
+})();
+</script>
+<script>
+(function(){
+  try{
+    if(localStorage.getItem('fp_fb_suivi'))return;
+    var visites=parseInt(localStorage.getItem('fp_visites')||'0',10)||0;
+    if(!sessionStorage.getItem('fp_session')){
+      sessionStorage.setItem('fp_session','1');
+      visites+=1;
+      localStorage.setItem('fp_visites',String(visites));
+    }
+    if((visites-1)%3!==0)return;
+    setTimeout(function(){
+      var fond=document.createElement('div');
+      fond.className='fp-accueil-fb';
+      fond.innerHTML='<div class="carte-fb" role="dialog" aria-label="Suivez FrancoPhare sur Facebook">'
+        +'<h2>La Floride en français, chaque jour</h2>'
+        +'<p>Suivez FrancoPhare sur Facebook : événements, nouveautés et entreprises francophones près de vous.</p>'
+        +'<a class="suivre" href="https://www.facebook.com/profile.php?id=61597213340240" target="_blank" rel="noopener">Suivez-nous sur Facebook</a>'
+        +'<button class="pas-suivre" type="button">Ne pas suivre</button></div>';
+      document.body.appendChild(fond);
+      fond.querySelector('.suivre').addEventListener('click',function(){
+        try{localStorage.setItem('fp_fb_suivi','1');}catch(e){}
+        fond.remove();
+      });
+      fond.querySelector('.pas-suivre').addEventListener('click',function(){fond.remove();});
+      fond.addEventListener('click',function(ev){if(ev.target===fond)fond.remove();});
+    },1200);
+  }catch(e){}
 })();
 </script>
 </body>

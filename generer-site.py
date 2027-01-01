@@ -649,6 +649,20 @@ a.carte:hover,.btn:hover,.btn-facebook:hover,.reclamer-bouton:hover,
 a.carte:active,.btn:active,.btn-facebook:active,.reclamer-bouton:active,
 .cats-boutons button:active,.hero-chips a:active,.pilules a:active,
 .tuile-principale:hover .ic,.tuile-app:hover .ic{transform:none}}
+
+/* Message d'accueil Facebook (2027-01-01) : carte au centre, site
+   visible derrière, une visite sur trois. */
+.fp-accueil-fb{position:fixed;inset:0;z-index:90;display:flex;align-items:center;
+justify-content:center;padding:20px;background:rgba(6,54,66,.45)}
+.fp-accueil-fb .carte-fb{background:#fff;border-radius:18px;max-width:420px;width:100%;
+padding:26px 22px 18px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.fp-accueil-fb h2{margin:0 0 8px;color:var(--petrole-fonce);font-size:1.45rem;line-height:1.25}
+.fp-accueil-fb p{margin:0 0 18px;color:var(--texte)}
+.fp-accueil-fb .suivre{display:block;background:#1877f2;color:#fff;font-weight:800;
+font-size:1.1rem;text-decoration:none;padding:16px 18px;border-radius:12px}
+.fp-accueil-fb .suivre:hover{background:#166fe5}
+.fp-accueil-fb .pas-suivre{display:block;width:100%;margin-top:8px;background:none;border:0;
+font:inherit;color:var(--muted);padding:10px;cursor:pointer}
 """
 
 CSS_V = hashlib.md5(CSS.encode("utf-8")).hexdigest()[:8]
@@ -708,6 +722,44 @@ COMPTEUR_HTML = """<script>
 })();
 </script>
 """
+
+# Message d'accueil « Suivez-nous sur Facebook » (décidé avec Frédéric
+# le 2027-01-01) : carte au centre, pas plein écran, aux visites
+# 1, 4, 7... (une sur trois). Compteur de visites gardé sur
+# l'appareil seulement (localStorage), une visite = une session.
+# « Suivez-nous » ouvre Facebook dans un nouvel onglet et le message
+# ne revient plus jamais ; « Ne pas suivre » ferme et laisse entrer.
+ACCUEIL_FB_HTML = """<script>
+(function(){
+  try{
+    if(localStorage.getItem('fp_fb_suivi'))return;
+    var visites=parseInt(localStorage.getItem('fp_visites')||'0',10)||0;
+    if(!sessionStorage.getItem('fp_session')){
+      sessionStorage.setItem('fp_session','1');
+      visites+=1;
+      localStorage.setItem('fp_visites',String(visites));
+    }
+    if((visites-1)%3!==0)return;
+    setTimeout(function(){
+      var fond=document.createElement('div');
+      fond.className='fp-accueil-fb';
+      fond.innerHTML='<div class="carte-fb" role="dialog" aria-label="Suivez FrancoPhare sur Facebook">'
+        +'<h2>La Floride en français, chaque jour</h2>'
+        +'<p>Suivez FrancoPhare sur Facebook : événements, nouveautés et entreprises francophones près de vous.</p>'
+        +'<a class="suivre" href="__FB_URL__" target="_blank" rel="noopener">Suivez-nous sur Facebook</a>'
+        +'<button class="pas-suivre" type="button">Ne pas suivre</button></div>';
+      document.body.appendChild(fond);
+      fond.querySelector('.suivre').addEventListener('click',function(){
+        try{localStorage.setItem('fp_fb_suivi','1');}catch(e){}
+        fond.remove();
+      });
+      fond.querySelector('.pas-suivre').addEventListener('click',function(){fond.remove();});
+      fond.addEventListener('click',function(ev){if(ev.target===fond)fond.remove();});
+    },1200);
+  }catch(e){}
+})();
+</script>
+""".replace("__FB_URL__", FB_URL)
 
 
 def construire_bandeau(config):
@@ -830,7 +882,7 @@ document.querySelectorAll('.courriel-masque').forEach(function(a){{
   }},{{once:true}});
 }});
 </script>
-{COMPTEUR_HTML}</body>
+{COMPTEUR_HTML}{ACCUEIL_FB_HTML}</body>
 </html>
 """
 

@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Avocats, comptables et services financiers francophones à Miami", "numberOfItems": 11, "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Concepción Global", "url": "https://francophare.com/entreprises/concepcion-global-miami.html"}, {"@type": "ListItem", "position": 2, "name": "Florian Dauny", "url": "https://francophare.com/entreprises/florian-dauny-miami.html"}, {"@type": "ListItem", "position": 3, "name": "Francis Boyer", "url": "https://francophare.com/entreprises/francis-boyer-miami.html"}, {"@type": "ListItem", "position": 4, "name": "Marcelle Poirier", "url": "https://francophare.com/entreprises/marcelle-poirier-miami.html"}, {"@type": "ListItem", "position": 5, "name": "Serfaty Law", "url": "https://francophare.com/entreprises/serfaty-law-miami.html"}, {"@type": "ListItem", "position": 6, "name": "Yes Oui Care", "url": "https://francophare.com/entreprises/yes-oui-care-miami.html"}, {"@type": "ListItem", "position": 7, "name": "Atlantic Bridge Law", "url": "https://francophare.com/entreprises/atlantic-bridge-law-miami.html"}, {"@type": "ListItem", "position": 8, "name": "Christian Schoepp", "url": "https://francophare.com/entreprises/christian-schoepp-miami.html"}, {"@type": "ListItem", "position": 9, "name": "David S. Willig", "url": "https://francophare.com/entreprises/david-s-willig-miami.html"}, {"@type": "ListItem", "position": 10, "name": "Intergroupe USA", "url": "https://francophare.com/entreprises/intergroupe-usa-miami.html"}, {"@type": "ListItem", "position": 11, "name": "Jade Fiducial", "url": "https://francophare.com/entreprises/jade-fiducial-miami.html"}]}</script>
-<link rel="stylesheet" href="/styles.css?v=bc42ffcc">
+<link rel="stylesheet" href="/styles.css?v=ed0dcb15">
 </head>
 <body>
 <header class="site"><div class="barre">
@@ -109,6 +109,36 @@ document.querySelectorAll('.courriel-masque').forEach(function(a){
     else if(href.indexOf('google.com/maps')!==-1||href.indexOf('maps.google')!==-1)clic='itineraire';
     if(clic)envoyer({type:'clic',clic:clic});
   },true);
+})();
+</script>
+<script>
+(function(){
+  try{
+    if(localStorage.getItem('fp_fb_suivi'))return;
+    var visites=parseInt(localStorage.getItem('fp_visites')||'0',10)||0;
+    if(!sessionStorage.getItem('fp_session')){
+      sessionStorage.setItem('fp_session','1');
+      visites+=1;
+      localStorage.setItem('fp_visites',String(visites));
+    }
+    if((visites-1)%3!==0)return;
+    setTimeout(function(){
+      var fond=document.createElement('div');
+      fond.className='fp-accueil-fb';
+      fond.innerHTML='<div class="carte-fb" role="dialog" aria-label="Suivez FrancoPhare sur Facebook">'
+        +'<h2>La Floride en français, chaque jour</h2>'
+        +'<p>Suivez FrancoPhare sur Facebook : événements, nouveautés et entreprises francophones près de vous.</p>'
+        +'<a class="suivre" href="https://www.facebook.com/profile.php?id=61597213340240" target="_blank" rel="noopener">Suivez-nous sur Facebook</a>'
+        +'<button class="pas-suivre" type="button">Ne pas suivre</button></div>';
+      document.body.appendChild(fond);
+      fond.querySelector('.suivre').addEventListener('click',function(){
+        try{localStorage.setItem('fp_fb_suivi','1');}catch(e){}
+        fond.remove();
+      });
+      fond.querySelector('.pas-suivre').addEventListener('click',function(){fond.remove();});
+      fond.addEventListener('click',function(ev){if(ev.target===fond)fond.remove();});
+    },1200);
+  }catch(e){}
 })();
 </script>
 </body>
