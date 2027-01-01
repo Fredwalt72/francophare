@@ -4311,7 +4311,8 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
                      "&current=temperature_2m,weather_code"
                      "&daily=temperature_2m_max,temperature_2m_min"
                      "&timezone=America%2FNew_York&forecast_days=1")
-    # Bandeau pionnières : toutes les fiches Pionnier du classeur,
+    # Bandeau pionnières : toutes les fiches Pionnier du classeur, sans ville
+    # (retirée le 2027-01-01 sur le mot de Frédéric : Saint-Sauveur ne marche pas),
     # vraies photos d'abord, piste doublée pour la boucle sans coupure.
     pionnieres = sorted((e for e in entreprises if e.get("pionnier")),
                         key=lambda e: (not a_photo(e), e["nom"]))
@@ -4322,8 +4323,7 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
         aria = ' aria-hidden="true" tabindex="-1"' if copie else ""
         return (f'<a class="mini-pionniere" href="/entreprises/{e["slug"]}.html"{aria}>{vis}'
                 f'<img class="logo-pionnier" src="/badge-pionnier.png" alt="Pionnier">'
-                f'<span class="nom">{ech(e["nom"])}</span>'
-                f'<span class="ville">{ech(e["ville"])}</span></a>')
+                f'<span class="nom">{ech(e["nom"])}</span></a>')
     piste_pionnieres = "".join(mini_pionniere(e) for e in pionnieres)
     piste_pionnieres += "".join(mini_pionniere(e, copie=True) for e in pionnieres)
     bandeau_pionnieres = (
