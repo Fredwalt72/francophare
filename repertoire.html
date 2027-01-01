@@ -212,7 +212,27 @@ window.addEventListener('pagehide',mesurerRecherche);
 document.querySelectorAll('#cats button').forEach(function(b){b.addEventListener('click',function(){
   document.querySelectorAll('#cats button').forEach(function(x){x.classList.remove('actif');});
   b.classList.add('actif'); catSel=b.getAttribute('data-cat'); filtrer();
+  if(catSel&&window.fpMesurerCategorie)window.fpMesurerCategorie(catSel);
 });});
+// Catégories triées par les visites d'hier (demande Frédéric,
+// 2027-01-01) : « Toutes » en premier, puis les plus visitées hier,
+// égalités et sans visite en ordre alphabétique. Si le compteur ne
+// répond pas, l'ordre alphabétique de la page reste tel quel.
+fetch('https://compteur-francophare.fredwalt.workers.dev/categories-hier')
+.then(function(r){return r.ok?r.json():null;})
+.then(function(d){
+  if(!d||!d.scores)return;
+  var boite=document.getElementById('cats'); if(!boite)return;
+  var boutons=[].slice.call(boite.querySelectorAll('button'));
+  boutons.sort(function(a,b){
+    var ca=a.getAttribute('data-cat'),cb=b.getAttribute('data-cat');
+    if(!ca)return -1; if(!cb)return 1;
+    var sa=d.scores[ca]||0,sb=d.scores[cb]||0;
+    if(sb!==sa)return sb-sa;
+    return ca.localeCompare(cb,'fr');
+  });
+  boutons.forEach(function(b){boite.appendChild(b);});
+}).catch(function(){});
 var params=new URLSearchParams(location.search);
 var q0=params.get('q'); if(q0) q.value=q0;
 var v0=params.get('v'); if(v0) vil.value=v0;
@@ -272,6 +292,11 @@ document.querySelectorAll('.courriel-masque').forEach(function(a){
     if(typeof nombre==='number'&&isFinite(nombre))evt.nombre=Math.max(0,Math.round(nombre));
     if(zone)evt.zone=String(zone).slice(0,50);
     envoyer(evt);
+  };
+  // Clic sur une pastille de catégorie du répertoire, compté en
+  // totaux : sert à trier les catégories par les visites d'hier.
+  window.fpMesurerCategorie=function(categorie){
+    if(categorie)envoyer({type:'categorie',categorie:String(categorie).slice(0,60)});
   };
   envoyer({type:'vue',page:location.pathname});
   // Presence « en ligne » anonyme (2026-12-28, allégé 2026-12-29) : ping aux 5 minutes pendant
