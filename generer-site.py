@@ -3999,12 +3999,26 @@ afficher();
             "lat": (r.get("Lat") or "").strip(),
             "lng": (r.get("Lng") or "").strip(),
         })
-    evenements.sort(key=lambda e: (e["debut"], e["nom"]))
+    # Événements multi-jours en cours (règle Frédéric, 2026-12-16,
+    # rappelée le 2027-01-01) : la date affichée commence toujours
+    # aujourd'hui et avance chaque jour, les jours passés disparaissent
+    # (Baymingo 1er déc.-4 janv. : le 1er janvier, « 1er janvier au
+    # 4 janvier »). Tri : à venir d'abord, en cours après.
+    for e in evenements:
+        e["debut_affiche"] = max(e["debut"], TODAY)
+        e["en_cours"] = e["debut"] <= TODAY
+    evenements.sort(key=lambda e: (
+        e["en_cours"],
+        e["fin"] if e["en_cours"] else e["debut"],
+        e["nom"]))
+    def label_evenement(e):
+        d = date_fr(e["debut_affiche"].strftime("%d/%m/%Y"))
+        if e["fin"] != e["debut_affiche"]:
+            d += " au " + date_fr(e["fin"].strftime("%d/%m/%Y"))
+        return d
     blocs = []
     for e in evenements:
-        d = date_fr(e["debut"].strftime("%d/%m/%Y"))
-        if e["fin"] != e["debut"]:
-            d += " au " + date_fr(e["fin"].strftime("%d/%m/%Y"))
+        d = label_evenement(e)
         img = visuel(e["image"], e["nom"])
         lien = ""
         if e["lien"]:
@@ -4223,8 +4237,7 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
         "nom": e["nom"], "lieu": e["lieu"], "heure": e["heure"],
         "img": e["image"], "ini": initiales(e["nom"]),
         "debut": e["debut"].isoformat(), "fin": e["fin"].isoformat(),
-        "label": date_fr(e["debut"].strftime("%d/%m/%Y")) + (
-            " au " + date_fr(e["fin"].strftime("%d/%m/%Y")) if e["fin"] != e["debut"] else ""),
+        "label": label_evenement(e),
     } for e in evenements], ensure_ascii=False)
     # Tuile Météo retirée de Parcourir le 2026-12-25 ; ligne météo du hero gardée.
     url_meteo_fll = ("https://api.open-meteo.com/v1/forecast?latitude=26.1224&longitude=-80.1373"
