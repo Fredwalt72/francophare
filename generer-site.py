@@ -1724,6 +1724,7 @@ onAuthStateChanged(auth, async (user) => {
   chargerMesPropositions();
   chargerMesAnnoncesTransport();
   traiterFicheDemandee();
+  traiterProposerDemande();
 });
 // Fiche cible (2026-12-28) : gardée côté serveur par le Worker
 // dès le premier clic « Réclamer », même avant le passage en
@@ -2968,7 +2969,7 @@ function afficherPhotosProp() {
   ajouter.textContent = formType === "bien" ? "Ajouter des photos" : "Ajouter une photo";
   $("form-prop-photo-fichier").multiple = formType === "bien";
 }
-function ouvrirFormulaire(type, proposition) {
+function ouvrirFormulaire(type, proposition, typeBienPreset) {
   if (!utilisateur) return;
   if (type === "entreprise" && !entrepriseValidee()) {
     montrer("mes-propositions-erreur",
@@ -3041,7 +3042,9 @@ function ouvrirFormulaire(type, proposition) {
     const defs = CHAMPS_PROPOSITION[type];
     $("form-prop-titre").textContent = propositionEnModification
       ? (type === "bien" ? "Modifier mon bien immobilier" : "Modifier mon événement")
-      : TITRES_PROPOSITION[type];
+      : (type === "bien" && typeBienPreset
+          ? "Mettre votre propriété " + (typeBienPreset === "À louer" ? "à louer" : "à vendre")
+          : TITRES_PROPOSITION[type]);
     $("form-prop-intro").textContent = propositionEnModification
       ? "Corrige ce qui a changé, puis enregistre : ta proposition repart en validation, et la version actuelle de ton annonce reste visible dans le guide jusqu’à la ré-approbation de notre équipe."
       : "Ton compte est rattaché à la proposition. Elle part en validation : rien n’est publié sans la relecture de notre équipe.";
@@ -3049,7 +3052,7 @@ function ouvrirFormulaire(type, proposition) {
     defs.forEach((def) => {
       let v = propositionEnModification
         ? String((proposition.champs || {})[def.cle] ?? "")
-        : (def.defaut || "");
+        : (def.cle === "typeBien" && typeBienPreset ? typeBienPreset : (def.defaut || ""));
       if (!propositionEnModification && !v) {
         if (def.cle === "votreNom" || def.cle === "contact") v = prenom;
         if (def.cle === "telephone") v = (type === "entreprise")
@@ -3081,6 +3084,19 @@ function fermerFormulaire() {
 document.querySelectorAll("button[data-proposer]").forEach((b) => {
   b.addEventListener("click", () => ouvrirFormulaire(b.dataset.proposer, null));
 });
+// Boutons « Mettre votre propriété à vendre / à louer » de la page
+// Immobilier (2027-01-01) : connecté = formulaire direct, type
+// préréglé ; pas connecté = la page Compte montre connexion /
+// création, et le formulaire s'ouvre après la connexion.
+let proposerDemandeTraite = false;
+function traiterProposerDemande() {
+  if (proposerDemandeTraite || !utilisateur || courrielAConfirmer()) return;
+  const params = new URLSearchParams(location.search);
+  if (params.get("proposer") !== "bien") return;
+  proposerDemandeTraite = true;
+  ouvrirFormulaire("bien", null,
+    params.get("type") === "louer" ? "À louer" : "À vendre");
+}
 $("inscrire-entreprise-bouton").addEventListener("click", () =>
   ouvrirFormulaire("entreprise", null));
 $("form-prop-annuler").addEventListener("click", fermerFormulaire);
@@ -4157,8 +4173,10 @@ afficher();
     contenu = f"""<h1>Immobilier</h1>
 <p class="sous-titre">Annonces de la communauté francophone : à vendre et à louer.</p>
 <h2>À vendre ({len(vendre)})</h2>
+<p><a class="btn" href="/compte.html?proposer=bien&amp;type=vendre">🏠 Mettre votre propriété à vendre</a></p>
 <div class="grille">{''.join(carte_annonce(a) for a in vendre)}</div>
 <h2>À louer ({len(louer)})</h2>
+<p><a class="btn" href="/compte.html?proposer=bien&amp;type=louer">🏠 Mettre votre propriété à louer</a></p>
 <div class="grille">{''.join(carte_annonce(a) for a in louer)}</div>"""
     ecrire("immobilier.html", page(
         "Immobilier francophone — à vendre et à louer | FrancoPhare",
