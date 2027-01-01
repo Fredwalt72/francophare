@@ -477,11 +477,13 @@ a.carte .note{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp
 .hero-texte{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px 16px;background:linear-gradient(rgba(6,54,66,.05),rgba(6,54,66,.45));color:#fff}
 .hero-texte h1{color:#fff;font-size:2rem;margin:0 0 8px;text-shadow:0 2px 10px rgba(0,0,0,.5)}
 .hero-texte .sous{background:rgba(6,54,66,.72);border-radius:10px;padding:8px 14px;max-width:560px}
-/* Accueil : même barre que le répertoire (.recherche-repertoire),
-   seulement la largeur et la marge dans le hero (2026-12-30). */
-.hero-recherche{width:min(680px,100%);margin:16px 0 0}
-.hero-recherche .btn{font-size:1.15rem;font-weight:700;padding:16px 22px;border:2.5px solid var(--petrole);border-radius:12px;min-height:60px;cursor:pointer}
-@media (max-width:640px){.hero-recherche .btn{width:100%}}
+/* Accueil : même barre que le répertoire (.recherche-repertoire).
+   Deux champs côte à côte comme au répertoire, bouton Rechercher
+   en dessous pleine largeur dans le même bloc (2027-01-01). */
+.hero-recherche{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);
+width:min(680px,100%);margin:16px 0 0}
+.hero-recherche input[type=search],.hero-recherche select{width:100%;min-width:0;flex:none}
+.hero-recherche .btn{grid-column:1/-1;width:100%;font-size:1.15rem;font-weight:700;padding:16px 22px;border:2.5px solid var(--petrole);border-radius:12px;min-height:60px;cursor:pointer}
 .hero-texte .carte-banniere{margin-top:16px;text-align:left;background:rgba(10,92,110,.72);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(3px)}
 .hero-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
 .hero-chips a{background:#fff;color:var(--petrole-fonce);text-decoration:none;font-weight:600;padding:8px 13px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
