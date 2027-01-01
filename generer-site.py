@@ -437,6 +437,9 @@ h2{color:var(--petrole);font-size:1.2rem;margin:28px 0 10px}
 .titre-section .btn{padding:8px 14px;font-size:.95rem}
 .photo-bandeau{position:relative;display:block}
 .bandeau-vendu{position:absolute;left:-4px;right:-4px;top:38%;background:#c0392b;color:#fff;font-weight:800;letter-spacing:3px;text-align:center;padding:6px 0;transform:rotate(-6deg);font-size:1.1rem;border-radius:4px}
+.bascule-immobilier{display:flex;gap:12px;margin:16px 0 2px}
+.bascule-immobilier button{flex:1;padding:16px 10px;font-size:1.15rem;font-weight:800;border-radius:12px;border:2px solid var(--petrole);background:#fff;color:var(--petrole-fonce);cursor:pointer}
+.bascule-immobilier button.actif{background:var(--petrole);color:#fff}
 .sous-titre{color:var(--muted);margin-bottom:18px}
 .filtres{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
 .filtres input,.filtres select{font:inherit;padding:10px 12px;border:1px solid var(--bord);
@@ -3561,6 +3564,71 @@ def main():
     ecrire("styles.css", CSS)
     ecrire("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {BASE_URL}/sitemap.xml\n")
 
+    # Annonces immobilières parsées tôt : les fiches agents
+    # vérifiés pionniers montrent leurs propriétés en bas de page
+    # (demande de Frédéric, 2027-01-01).
+    annonces = []
+    sl_imm = Slugs()
+    for r, kind in [(r, "vendre") for r in ven] + [(r, "louer") for r in lou]:
+        nom = (r.get("Nom de la propriété") or "").strip()
+        if not nom:
+            continue
+        photos = [p.strip() for p in (r.get("Photos") or "").split("|") if p.strip()]
+        if not photos and (r.get("Image") or "").strip():
+            photos = [(r.get("Image") or "").strip()]
+        annonces.append({
+            "nom": nom, "kind": kind,
+            "desc": (r.get("Description") or "").strip(),
+            "adresse": (r.get("Adresse") or "").strip(),
+            "ville": (r.get("ville") or "").strip(),
+            "chambres": (r.get("Nombre de chambres") or "").strip(),
+            "tel": (r.get("Téléphone Proprio") or "").strip(),
+            "courriel": (r.get("Email du propriétaire") or "").strip(),
+            "prix": (r.get("Prix") or "").strip(),
+            "unite": (r.get("Unité de temps") or "").strip(),
+            "plus55": (r.get("55 Ans et +") or "").strip().upper() == "TRUE",
+            "agent": (r.get("Agent") or "").strip(),
+            "statut": (r.get("Statut") or "").strip().lower(),
+            "fiche_agent": (r.get("Fiche agent") or "").strip(),
+            "lien_fb": (r.get("Lien Facebook") or "").strip(),
+            "photos": photos,
+        })
+    # Annonces sans photo retirées de l'affichage (demande de
+    # Frédéric, 2027-01-01) ; les lignes restent au classeur.
+    annonces = [a for a in annonces if a["photos"]]
+    for a in annonces:
+        a["slug"] = sl_imm.unique(a["nom"])
+    # Annonces avec photo en premier (demande de Frédéric, 2027-01-01)
+    # Vendues/louées affichées avec bandeau, après les disponibles
+    # (demande de Frédéric, 2027-01-01).
+    def _tri_annonce(a):
+        return (1 if a["statut"] in ("vendu", "loué", "loue") else 0,
+                0 if a["photos"] else 1)
+    vendre = sorted((a for a in annonces if a["kind"] == "vendre"),
+                    key=_tri_annonce)
+    louer = sorted((a for a in annonces if a["kind"] == "louer"),
+                   key=_tri_annonce)
+
+    def bandeau(a):
+        if a["statut"] == "vendu":
+            return '<span class="bandeau-vendu">VENDU</span>'
+        if a["statut"] in ("loué", "loue"):
+            return '<span class="bandeau-vendu">LOUÉ</span>'
+        return ""
+
+    def carte_annonce(a):
+        img = visuel(a["photos"][0], a["nom"]) if a["photos"] else visuel("", a["nom"])
+        if bandeau(a):
+            img = f'<span class="photo-bandeau">{img}{bandeau(a)}</span>'
+        p = prix_fmt(a["prix"], a["unite"])
+        meta = " · ".join(x for x in [
+            a["ville"], f"{a['chambres']} ch." if a["chambres"] else "",
+            "55 ans et +" if a["plus55"] else ""] if x)
+        return (f'<a class="carte" href="/immobilier/{a["slug"]}.html">{img}'
+                f'<span class="cat">{ech(p) if p else "Prix sur demande"}</span>'
+                f'<h3>{ech(a["nom"])}</h3><p class="ville">{ech(meta)}</p></a>')
+
+
     # ---------------------------------------------------------- page entreprise
     for e in entreprises:
         lignes = []
@@ -3634,6 +3702,16 @@ def main():
         bouton_reclamer = "" if e["verifie"] else (
             f'<a class="reclamer-bouton" href="/compte.html?fiche={ech(e["fiche_id"])}">'
             "C'est la fiche de votre entreprise ? Réclamez-la</a>\n")
+        # Agent immobilier vérifié pionnier : miniatures de ses
+        # propriétés à vendre en bas de sa fiche (Frédéric, 2027-01-01).
+        bloc_proprietes = ""
+        if e["verifie"] and e.get("pionnier") and e["categorie"] == "IMMOBILIER":
+            ses = [a for a in vendre
+                   if a["fiche_agent"] == e["fiche_id"] or a["agent"] == e["nom"]]
+            if ses:
+                bloc_proprietes = (
+                    f'<h2>Ses propriétés à vendre ({len(ses)})</h2>'
+                    f'<div class="grille">{"".join(carte_annonce(a) for a in ses)}</div>')
         autres_photos = (e.get("photos") or [])[1:]
         galerie = ("<div class=\"galerie\">" + "".join(
             f'<img src="{ech(u)}" alt="{ech(e["nom"])}" loading="lazy">'
@@ -3645,7 +3723,7 @@ def main():
 {img}{desc}
 <dl>{''.join(lignes)}</dl>
 <div class="actions">{liens_entreprise(e)}</div>
-{bouton_reclamer}{galerie}
+{bouton_reclamer}{galerie}{bloc_proprietes}
 </div>"""
         ecrire(f"entreprises/{e['slug']}.html",
               page(titre, meta, contenu, og_image=e["image"], json_ld=ld_fiche))
@@ -4131,72 +4209,41 @@ afficher();
         contenu, actif="evenements"))
 
     # ---------------------------------------------------------- immobilier
-    annonces = []
-    sl_imm = Slugs()
-    for r, kind in [(r, "vendre") for r in ven] + [(r, "louer") for r in lou]:
-        nom = (r.get("Nom de la propriété") or "").strip()
-        if not nom:
-            continue
-        photos = [p.strip() for p in (r.get("Photos") or "").split("|") if p.strip()]
-        if not photos and (r.get("Image") or "").strip():
-            photos = [(r.get("Image") or "").strip()]
-        annonces.append({
-            "nom": nom, "kind": kind,
-            "desc": (r.get("Description") or "").strip(),
-            "adresse": (r.get("Adresse") or "").strip(),
-            "ville": (r.get("ville") or "").strip(),
-            "chambres": (r.get("Nombre de chambres") or "").strip(),
-            "tel": (r.get("Téléphone Proprio") or "").strip(),
-            "courriel": (r.get("Email du propriétaire") or "").strip(),
-            "prix": (r.get("Prix") or "").strip(),
-            "unite": (r.get("Unité de temps") or "").strip(),
-            "plus55": (r.get("55 Ans et +") or "").strip().upper() == "TRUE",
-            "agent": (r.get("Agent") or "").strip(),
-            "statut": (r.get("Statut") or "").strip().lower(),
-            "lien_fb": (r.get("Lien Facebook") or "").strip(),
-            "photos": photos,
-        })
-    # Annonces sans photo retirées de l'affichage (demande de
-    # Frédéric, 2027-01-01) ; les lignes restent au classeur.
-    annonces = [a for a in annonces if a["photos"]]
-    for a in annonces:
-        a["slug"] = sl_imm.unique(a["nom"])
-    # Annonces avec photo en premier (demande de Frédéric, 2027-01-01)
-    # Vendues/louées affichées avec bandeau, après les disponibles
-    # (demande de Frédéric, 2027-01-01).
-    def _tri_annonce(a):
-        return (1 if a["statut"] in ("vendu", "loué", "loue") else 0,
-                0 if a["photos"] else 1)
-    vendre = sorted((a for a in annonces if a["kind"] == "vendre"),
-                    key=_tri_annonce)
-    louer = sorted((a for a in annonces if a["kind"] == "louer"),
-                   key=_tri_annonce)
-
-    def bandeau(a):
-        if a["statut"] == "vendu":
-            return '<span class="bandeau-vendu">VENDU</span>'
-        if a["statut"] in ("loué", "loue"):
-            return '<span class="bandeau-vendu">LOUÉ</span>'
-        return ""
-
-    def carte_annonce(a):
-        img = visuel(a["photos"][0], a["nom"]) if a["photos"] else visuel("", a["nom"])
-        if bandeau(a):
-            img = f'<span class="photo-bandeau">{img}{bandeau(a)}</span>'
-        p = prix_fmt(a["prix"], a["unite"])
-        meta = " · ".join(x for x in [
-            a["ville"], f"{a['chambres']} ch." if a["chambres"] else "",
-            "55 ans et +" if a["plus55"] else ""] if x)
-        return (f'<a class="carte" href="/immobilier/{a["slug"]}.html">{img}'
-                f'<span class="cat">{ech(p) if p else "Prix sur demande"}</span>'
-                f'<h3>{ech(a["nom"])}</h3><p class="ville">{ech(meta)}</p></a>')
-
+    # Deux gros boutons en haut : cliquer inverse la priorité des
+    # sections, sans scroller (demande de Frédéric, 2027-01-01).
     contenu = f"""<h1>Immobilier</h1>
 <p class="sous-titre">Annonces de la communauté francophone : à vendre et à louer.</p>
+<div class="bascule-immobilier">
+<button type="button" id="btn-vendre" class="actif">🏠 À vendre ({len(vendre)})</button>
+<button type="button" id="btn-louer">🔑 À louer ({len(louer)})</button>
+</div>
+<div id="sections-immobilier">
+<section id="section-vendre">
 <div class="titre-section"><h2>À vendre ({len(vendre)})</h2><a class="btn" href="/compte.html?proposer=bien&amp;type=vendre">🏠 Mettre votre propriété à vendre</a></div>
 <div class="grille">{''.join(carte_annonce(a) for a in vendre)}</div>
+</section>
+<section id="section-louer">
 <div class="titre-section"><h2>À louer ({len(louer)})</h2><a class="btn" href="/compte.html?proposer=bien&amp;type=louer">🏠 Mettre votre propriété à louer</a></div>
-<div class="grille">{''.join(carte_annonce(a) for a in louer)}</div>"""
+<div class="grille">{''.join(carte_annonce(a) for a in louer)}</div>
+</section>
+</div>
+<script>
+(function(){{
+  var boite=document.getElementById('sections-immobilier');
+  var sv=document.getElementById('section-vendre');
+  var sl=document.getElementById('section-louer');
+  var bv=document.getElementById('btn-vendre');
+  var bl=document.getElementById('btn-louer');
+  function priorite(premiere){{
+    if(premiere==='louer'){{boite.appendChild(sv);boite.insertBefore(sl,sv);}}
+    else{{boite.appendChild(sl);boite.insertBefore(sv,sl);}}
+    bv.classList.toggle('actif',premiere==='vendre');
+    bl.classList.toggle('actif',premiere==='louer');
+  }}
+  bv.addEventListener('click',function(){{priorite('vendre');}});
+  bl.addEventListener('click',function(){{priorite('louer');}});
+}})();
+</script>"""
     ecrire("immobilier.html", page(
         "Immobilier francophone — à vendre et à louer | FrancoPhare",
         f"Immobilier pour les francophones : {len(vendre)} propriété(s) à vendre et {len(louer)} à louer. FrancoPhare.",
