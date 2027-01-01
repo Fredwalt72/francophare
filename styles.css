@@ -100,8 +100,9 @@ a.carte .note{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp
    Deux champs côte à côte comme au répertoire, bouton Rechercher
    en dessous pleine largeur dans le même bloc (2027-01-01). */
 .hero-recherche{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);
-width:min(680px,100%);margin:16px 0 0}
+width:calc(100% + 32px);margin:16px 0 0}
 .hero-recherche input[type=search],.hero-recherche select{width:100%;min-width:0;flex:none}
+@media (max-width:640px){.hero-recherche{grid-template-columns:minmax(0,1fr)}}
 .hero-recherche .btn{grid-column:1/-1;width:100%;font-size:1.15rem;font-weight:700;padding:16px 22px;border:2.5px solid var(--petrole);border-radius:12px;min-height:60px;cursor:pointer}
 .hero-texte .carte-banniere{margin-top:16px;text-align:left;background:rgba(10,92,110,.72);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(3px)}
 .hero-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
