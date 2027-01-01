@@ -494,6 +494,20 @@ width:calc(100% + 32px);margin:16px 0 0}
 @media (max-width:360px){.tuile-app .ic{width:34px;height:34px;font-size:17px}}
 .defile{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
 .defile .carte{flex:0 0 270px;scroll-snap-align:start}
+/* Bandeau des entreprises pionnières (demande de Frédéric, 2027-01-01) :
+   miniatures qui passent de gauche à droite, petit logo pionnier sur
+   chacune, clic vers la fiche. CSS seul, pause au survol. */
+.bandeau-pionnieres{overflow:hidden;margin:6px 0 2px}
+.bandeau-pionnieres .piste{display:flex;gap:14px;width:max-content;animation:pionnieres 36s linear infinite;will-change:transform;padding:4px 0 10px}
+.bandeau-pionnieres:hover .piste,.bandeau-pionnieres:focus-within .piste{animation-play-state:paused}
+@keyframes pionnieres{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.mini-pionniere{flex:0 0 150px;background:#fff;border:1px solid var(--bord);border-radius:12px;padding:10px;text-decoration:none;color:var(--texte);box-shadow:0 1px 3px rgba(7,65,79,.08);position:relative}
+.mini-pionniere img.photo{width:100%;height:92px;object-fit:cover;border-radius:8px;display:block;margin:0}
+.mini-pionniere .sans-photo{height:92px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--petrole);color:#fff;font-size:1.8rem;font-weight:800}
+.mini-pionniere .logo-pionnier{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.35);margin:0}
+.mini-pionniere .nom{display:block;margin-top:8px;font-weight:700;font-size:.88rem;line-height:1.25;color:var(--petrole-fonce)}
+.mini-pionniere .ville{display:block;font-size:.8rem;color:var(--muted);margin-top:2px}
+@media (prefers-reduced-motion:reduce){.bandeau-pionnieres{overflow-x:auto}.bandeau-pionnieres .piste{animation:none}}
 .tuile-app{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:12px 4px;text-align:center;text-decoration:none;color:var(--texte);display:block;box-shadow:0 1px 3px rgba(7,65,79,.08);min-width:0}
 .tuile-app .ic{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:#E1EEF0;font-size:22px;margin:0 auto 5px}
 .tuile-app .lb{display:block;font-weight:600;font-size:.9rem;white-space:nowrap}
@@ -4297,6 +4311,25 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
                      "&current=temperature_2m,weather_code"
                      "&daily=temperature_2m_max,temperature_2m_min"
                      "&timezone=America%2FNew_York&forecast_days=1")
+    # Bandeau pionnières : toutes les fiches Pionnier du classeur,
+    # vraies photos d'abord, piste doublée pour la boucle sans coupure.
+    pionnieres = sorted((e for e in entreprises if e.get("pionnier")),
+                        key=lambda e: (not a_photo(e), e["nom"]))
+    def mini_pionniere(e, copie=False):
+        vis = (f'<img class="photo" src="{ech(e["image"])}" alt="" loading="lazy">'
+               if a_photo(e) else
+               f'<span class="sans-photo">{ech(initiales(e["nom"]))}</span>')
+        aria = ' aria-hidden="true" tabindex="-1"' if copie else ""
+        return (f'<a class="mini-pionniere" href="/entreprises/{e["slug"]}.html"{aria}>{vis}'
+                f'<img class="logo-pionnier" src="/badge-pionnier.png" alt="Pionnier">'
+                f'<span class="nom">{ech(e["nom"])}</span>'
+                f'<span class="ville">{ech(e["ville"])}</span></a>')
+    piste_pionnieres = "".join(mini_pionniere(e) for e in pionnieres)
+    piste_pionnieres += "".join(mini_pionniere(e, copie=True) for e in pionnieres)
+    bandeau_pionnieres = (
+        f'<h2>Nos entreprises pionnières</h2>'
+        f'<div class="bandeau-pionnieres"><div class="piste">{piste_pionnieres}</div></div>'
+        if pionnieres else "")
     opts_vil_hero = "".join(f'<option value="{ech(v)}">{ech(v)}</option>' for v in villes)
     nb_epingles = len(points)
     contenu = f"""<div class="hero-photo">
@@ -4326,6 +4359,7 @@ fetch("{url_meteo}").then(function(r){{return r.json();}}).then(function(d){{
 <a class="tuile-app" href="/journaux.html"><span class="ic">📰</span><span class="lb">Journaux</span></a>
 </div>
 <p class="liens-discrets">Aussi sur <a href="{APPSTORE_URL}" rel="noopener" target="_blank">App Store</a> · <a href="{PLAY_URL}" rel="noopener" target="_blank">Google Play</a> · <a href="{FB_URL}">Facebook</a> — même compte que sur le site.</p>
+{bandeau_pionnieres}
 <h2>Prochains événements</h2>
 <div class="defile" id="prochains"></div>
 <p><a href="/evenements.html">Tous les événements →</a></p>
