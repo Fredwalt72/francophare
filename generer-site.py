@@ -432,6 +432,9 @@ text-decoration:none;font-weight:700;font-size:.95rem}
 main{max-width:1060px;margin:0 auto;padding:24px 16px 56px}
 h1{color:var(--petrole-fonce);font-size:1.6rem;margin-bottom:6px}
 h2{color:var(--petrole);font-size:1.2rem;margin:28px 0 10px}
+.titre-section{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:28px 0 12px}
+.titre-section h2{margin:0}
+.titre-section .btn{padding:8px 14px;font-size:.95rem}
 .sous-titre{color:var(--muted);margin-bottom:18px}
 .filtres{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
 .filtres input,.filtres select{font:inherit;padding:10px 12px;border:1px solid var(--bord);
@@ -4152,6 +4155,9 @@ afficher();
             "lien_fb": (r.get("Lien Facebook") or "").strip(),
             "photos": photos,
         })
+    # Annonces sans photo retirées de l'affichage (demande de
+    # Frédéric, 2027-01-01) ; les lignes restent au classeur.
+    annonces = [a for a in annonces if a["photos"]]
     for a in annonces:
         a["slug"] = sl_imm.unique(a["nom"])
     # Annonces avec photo en premier (demande de Frédéric, 2027-01-01)
@@ -4172,11 +4178,9 @@ afficher();
 
     contenu = f"""<h1>Immobilier</h1>
 <p class="sous-titre">Annonces de la communauté francophone : à vendre et à louer.</p>
-<h2>À vendre ({len(vendre)})</h2>
-<p><a class="btn" href="/compte.html?proposer=bien&amp;type=vendre">🏠 Mettre votre propriété à vendre</a></p>
+<div class="titre-section"><h2>À vendre ({len(vendre)})</h2><a class="btn" href="/compte.html?proposer=bien&amp;type=vendre">🏠 Mettre votre propriété à vendre</a></div>
 <div class="grille">{''.join(carte_annonce(a) for a in vendre)}</div>
-<h2>À louer ({len(louer)})</h2>
-<p><a class="btn" href="/compte.html?proposer=bien&amp;type=louer">🏠 Mettre votre propriété à louer</a></p>
+<div class="titre-section"><h2>À louer ({len(louer)})</h2><a class="btn" href="/compte.html?proposer=bien&amp;type=louer">🏠 Mettre votre propriété à louer</a></div>
 <div class="grille">{''.join(carte_annonce(a) for a in louer)}</div>"""
     ecrire("immobilier.html", page(
         "Immobilier francophone — à vendre et à louer | FrancoPhare",
