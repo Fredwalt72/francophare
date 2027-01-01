@@ -83,9 +83,9 @@
   <url><loc>https://francophare.com/entreprises/jose-irala-hollywood.html</loc></url>
   <url><loc>https://francophare.com/entreprises/lbea-tax-sunrise.html</loc></url>
   <url><loc>https://francophare.com/entreprises/marcoux-cpa-pa-fort-lauderdale.html</loc></url>
-  <url><loc>https://francophare.com/entreprises/raymond-chabot-gt-services-financiers-juridiques.html</loc></url>
+  <url><loc>https://francophare.com/entreprises/raymond-chabot-gt-financiers-juridiques.html</loc></url>
   <url><loc>https://francophare.com/entreprises/snowbird-taxes-florida.html</loc></url>
-  <url><loc>https://francophare.com/entreprises/tax-firm-america-services-financiers-juridiques.html</loc></url>
+  <url><loc>https://francophare.com/entreprises/tax-firm-america-financiers-juridiques.html</loc></url>
   <url><loc>https://francophare.com/entreprises/ace-design-int-fort-lauderdale.html</loc></url>
   <url><loc>https://francophare.com/entreprises/american-bath-miami.html</loc></url>
   <url><loc>https://francophare.com/entreprises/america-s-window-pompano-beach.html</loc></url>
@@ -120,7 +120,7 @@
   <url><loc>https://francophare.com/entreprises/one-call-away-hollywood.html</loc></url>
   <url><loc>https://francophare.com/entreprises/stephane-chartrand-construction-renovation.html</loc></url>
   <url><loc>https://francophare.com/entreprises/acer-plumbing-miami.html</loc></url>
-  <url><loc>https://francophare.com/entreprises/swap-a-mortgage-services-financiers-juridiques.html</loc></url>
+  <url><loc>https://francophare.com/entreprises/swap-a-mortgage-financiers-juridiques.html</loc></url>
   <url><loc>https://francophare.com/entreprises/bistro-mobile-nano-restauration.html</loc></url>
   <url><loc>https://francophare.com/entreprises/boston-johnny-s-hallandale-b.html</loc></url>
   <url><loc>https://francophare.com/entreprises/burny-pit-stop-restauration.html</loc></url>
@@ -208,8 +208,8 @@
   <url><loc>https://francophare.com/entreprises/intergroupe-usa-miami.html</loc></url>
   <url><loc>https://francophare.com/entreprises/bell-lyons-north-bay-village.html</loc></url>
   <url><loc>https://francophare.com/entreprises/yes-oui-care-miami.html</loc></url>
-  <url><loc>https://francophare.com/entreprises/jessy-austin-services-financiers-juridiques.html</loc></url>
-  <url><loc>https://francophare.com/entreprises/severine-gualandi-services-financiers-juridiques.html</loc></url>
+  <url><loc>https://francophare.com/entreprises/jessy-austin-financiers-juridiques.html</loc></url>
+  <url><loc>https://francophare.com/entreprises/severine-gualandi-financiers-juridiques.html</loc></url>
   <url><loc>https://francophare.com/entreprises/the-square-foot-group-miami.html</loc></url>
   <url><loc>https://francophare.com/entreprises/miami-dream-miami.html</loc></url>
   <url><loc>https://francophare.com/entreprises/ingrid-hirschhorn-immobilier.html</loc></url>
@@ -343,7 +343,7 @@
   <url><loc>https://francophare.com/entreprises/1-on-1-real-estate-llc-hollywood.html</loc></url>
   <url><loc>https://francophare.com/entreprises/a-a-real-estate-design-group-sarasota.html</loc></url>
   <url><loc>https://francophare.com/entreprises/mouna-hilali-orlando.html</loc></url>
-  <url><loc>https://francophare.com/entreprises/darline-love-calixte-services-financiers-juridiques.html</loc></url>
+  <url><loc>https://francophare.com/entreprises/darline-love-calixte-financiers-juridiques.html</loc></url>
   <url><loc>https://francophare.com/entreprises/j-c-expert-auto-tech-davie.html</loc></url>
   <url><loc>https://francophare.com/entreprises/momentum-florida-daytona-beach.html</loc></url>
   <url><loc>https://francophare.com/entreprises/les-doigts-de-fee-hallandale-beach.html</loc></url>
@@ -351,10 +351,11 @@
   <url><loc>https://francophare.com/entreprises/nicolas-construction-llc-hollywood.html</loc></url>
   <url><loc>https://francophare.com/categories/animaux.html</loc></url>
   <url><loc>https://francophare.com/categories/automobile.html</loc></url>
-  <url><loc>https://francophare.com/categories/beaute.html</loc></url>
+  <url><loc>https://francophare.com/categories/beaute-coiffure.html</loc></url>
   <url><loc>https://francophare.com/categories/construction-renovation.html</loc></url>
   <url><loc>https://francophare.com/categories/divers.html</loc></url>
   <url><loc>https://francophare.com/categories/entretien.html</loc></url>
+  <url><loc>https://francophare.com/categories/financiers-juridiques.html</loc></url>
   <url><loc>https://francophare.com/categories/hebergement.html</loc></url>
   <url><loc>https://francophare.com/categories/immobilier.html</loc></url>
   <url><loc>https://francophare.com/categories/loisirs.html</loc></url>
@@ -362,7 +363,6 @@
   <url><loc>https://francophare.com/categories/medias.html</loc></url>
   <url><loc>https://francophare.com/categories/restauration.html</loc></url>
   <url><loc>https://francophare.com/categories/sante.html</loc></url>
-  <url><loc>https://francophare.com/categories/services-financiers-juridiques.html</loc></url>
   <url><loc>https://francophare.com/categories/transport.html</loc></url>
   <url><loc>https://francophare.com/categories/transports-vr.html</loc></url>
   <url><loc>https://francophare.com/categories/voyages.html</loc></url>
@@ -462,6 +462,9 @@
   <url><loc>https://francophare.com/services/construction-et-renovation-hollywood.html</loc></url>
   <url><loc>https://francophare.com/services/construction-et-renovation-miami.html</loc></url>
   <url><loc>https://francophare.com/services/construction-et-renovation-pompano-beach.html</loc></url>
+  <url><loc>https://francophare.com/services/avocats-comptables-et-services-financiers-fort-lauderdale.html</loc></url>
+  <url><loc>https://francophare.com/services/avocats-comptables-et-services-financiers-hollywood.html</loc></url>
+  <url><loc>https://francophare.com/services/avocats-comptables-et-services-financiers-miami.html</loc></url>
   <url><loc>https://francophare.com/services/hebergement-hollywood.html</loc></url>
   <url><loc>https://francophare.com/services/courtiers-immobiliers-boca-raton.html</loc></url>
   <url><loc>https://francophare.com/services/courtiers-immobiliers-delray-beach.html</loc></url>
@@ -476,7 +479,4 @@
   <url><loc>https://francophare.com/services/restaurants-miami.html</loc></url>
   <url><loc>https://francophare.com/services/dentistes-et-sante-hallandale.html</loc></url>
   <url><loc>https://francophare.com/services/dentistes-et-sante-hollywood.html</loc></url>
-  <url><loc>https://francophare.com/services/avocats-comptables-et-services-financiers-fort-lauderdale.html</loc></url>
-  <url><loc>https://francophare.com/services/avocats-comptables-et-services-financiers-hollywood.html</loc></url>
-  <url><loc>https://francophare.com/services/avocats-comptables-et-services-financiers-miami.html</loc></url>
 </urlset>
